@@ -13,10 +13,17 @@ dev: install
 test:
 	uv run pytest -s tests
 
+# gfpex is optional and not locked; --no-sync keeps the gfpex / kfnetlist installed by hand.
+test-pex:
+	uv run --no-sync python -c "import gfpex.gfpex"  # fail here, not skip in pytest, if gfpex or a dependency is missing
+	uv run --no-sync pytest tests/test_pex_gpdk.py -v
+
 test-notebooks:
 	@fail=0; \
 	for notebook in $$(find notebooks -name "*.ipynb" | sort); do \
 		case "$$notebook" in \
+			*inverter_design_tutorial*) \
+				echo "Skipping $$notebook (committed outputs; needs ngspice, gfpex and the gdsfactory-drc runner)"; continue;; \
 			*hfss_*|*hfss-*|*matlab_*|*matlab-*|*_meep*|*meep_*) \
 				echo "Skipping $$notebook (needs tools unavailable in CI)"; continue;; \
 			*30_mzi*) \
@@ -40,6 +47,8 @@ cells-regen:
 
 docs:
 	uv run python .github/write_cells.py
+	# committed outputs: running it needs ngspice, gfpex and the gdsfactory-drc runner (see the notebook)
+	uv run --extra docs jupyter nbconvert --to markdown --embed-images notebooks/inverter_design_tutorial.ipynb --output-dir docs
 	cp CHANGELOG.md docs/changelog.md
 	cp README.md docs/index.md
 	uv run --extra docs zensical build -f docs/zensical.toml
@@ -54,4 +63,4 @@ update-pre:
 export-index:
 	@:
 
-.PHONY: install dev test test-force test-notebooks cells-check cells-regen docs build update-pre
+.PHONY: install dev test test-pex test-force test-notebooks cells-check cells-regen docs build update-pre

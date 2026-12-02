@@ -70,6 +70,22 @@ femwell = [
   "pandas",
   "tqdm"
 ]
+# inverter design tutorial (notebooks/inverter_design_tutorial.ipynb): schematic, simulation, DRC, LVS, PEX
+tutorial = [
+  "gflvs",
+  "kfnetlist",
+  "pymoo>=0.6.0",  # gflvs imports it but only lists it as a dev dep
+  "oxymorph",
+  "gfpex",
+  "circulax",
+  "kweb",
+  "starlette<1",  # kweb 2.0.4 calls the removed add_websocket_route
+  "fabcheck",
+  "pandas",
+  "matplotlib",
+  "jupyter",
+  "nbconvert[webpdf]"
+]
 
 [tool.codespell]
 ignore-words-list = "te, te/tm, ba, fpr, fpr_spacing, ro, nd, donot, schem, distrubuted, intered, thi, whe, Aline, Adrea"
@@ -99,7 +115,7 @@ num = 1000
 python_version = "3.12"
 
 [tool.pytest.ini_options]
-addopts = '--tb=short'
+addopts = '--tb=short --ignore=gpdk/pex'
 python_files = ["gpdk/*.py", "tests/*.py"]
 testpaths = ["gpdk/", "tests"]
 
@@ -174,12 +190,33 @@ constraint-dependencies = [
   "gsim>=0.10.0"
 ]
 exclude-newer = "7 days"
+# gflvs needs kfnetlist main (0.4.x, protobuf>=7.36) and numpy>=2.5.1: lift older caps for the whole project.
+override-dependencies = ["protobuf>=7.36", "kfnetlist>=0.4.1", "numpy>=2.5.1"]
 required-environments = [
   # Managed by GDSFactory+: required interpreter targets (linux-x86_64)
   "sys_platform == 'linux' and platform_machine == 'x86_64'"
 ]
 
+[[tool.uv.index]]
+# GDSFactory+ private registry. Credentials come from the environment:
+# UV_INDEX_GFP_PRIVATE_USERNAME=user, UV_INDEX_GFP_PRIVATE_PASSWORD=<GF+ API key>.
+name = "gfp-private"
+url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple"
+explicit = true
+
+[tool.uv.sources]
+gflvs = { index = "gfp-private" }
+gfpex = { index = "gfp-private" }
+oxymorph = { index = "gfp-private" }
+circulax = { git = "https://github.com/gdsfactory/circulax", branch = "development" }
+# rev (not branch) must match gflvs's own kfnetlist source, or uv sees two URLs
+kfnetlist = { git = "https://github.com/gdsfactory/kfnetlist.git", rev = "main" }
+
 [tool.uv.exclude-newer-package]
 # Admit only the published gsim 0.10.0 artifacts during the global cooldown.
 # Remove this override after 2026-11-20 21:04:12 UTC.
 gsim = "2026-11-13T21:04:12Z"
+# The GDSFactory+ registry publishes no upload dates, so the cooldown would drop these.
+gflvs = false
+gfpex = false
+oxymorph = false

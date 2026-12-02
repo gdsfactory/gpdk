@@ -3,8 +3,12 @@ docs_dir = "."
 extra_css = ["stylesheets/extra.css"]
 nav = [
   { "Home" = "index.md" },
+  { "Tutorial" = [
+    { "Inverter design" = "inverter_design_tutorial.md" }
+  ] },
   { "Reference" = [
     { "Cells" = "cells.md" },
+    { "PEX rules" = "gfpex-pex.md" },
     { "Changelog" = "changelog.md" }
   ] }
 ]
