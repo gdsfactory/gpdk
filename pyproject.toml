@@ -88,7 +88,7 @@ name = "gpdk"
 identifier = "gpdk"
 
 [tool.gdsfactoryplus.sidebar]
-default_libraries = ["doroutes", "gpdk"]
+default_libraries = ["__project__:gpdk/samples", "gpdk"]
 
 [tool.gdsfactoryplus.sim.wls]
 max = 1.6
