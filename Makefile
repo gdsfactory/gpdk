@@ -1,3 +1,6 @@
+# uv.lock is intentionally not committed; CI regenerates it at install time.
+UV_LOCK_UNTRACKED := 1
+
 install:
 	uv venv --python 3.12
 	uv sync --extra docs --extra dev
@@ -47,5 +50,8 @@ build:
 
 update-pre:
 	pre-commit autoupdate
+
+export-index:
+	@:
 
 .PHONY: install dev test test-force test-notebooks cells-check cells-regen docs build update-pre
