@@ -19,7 +19,7 @@ classifiers = [
 dependencies = [
   "gdsfactory~=9.51.0",
   "gplugins[sax]~=2.1.0",
-  "doroutes>=1.5,<1.6",
+  "doroutes>=1.5,<1.7",
   "playdough>=0.5.2,<0.7.0",
   "pdk-schema~=0.3.0",
   "pytz"
