@@ -1,0 +1,43 @@
+[build-system]
+build-backend = "flit_core.buildapi"
+requires = ["flit_core>=3.2,<5"]
+
+[project]
+dependencies = ["gpdk[active,femwell]==0.0.2", "gdsfactoryplus"]
+description = "Photonics Full examples for the Generic PDK"
+name = "photonics-full"
+readme = "README.md"
+requires-python = "~=3.12.0"
+version = "0.0.0"
+
+[tool.elvis]
+short-layers = [[49, 0]]
+
+[tool.elvis.equivalent-ports]
+pad = ["e1", "e2", "e3", "e4", "pad"]
+
+[tool.gdsfactoryplus.drc]
+pdk = "demopdk"
+timeout = 300
+
+[tool.gdsfactoryplus.lvs]
+engine = "elvis"
+pdk.name = "gpdk"
+
+[tool.gdsfactoryplus.pdk]
+name = "gpdk"
+
+[tool.gdsfactoryplus.project]
+identifier = "gpdk"
+
+[tool.gdsfactoryplus.sidebar]
+default_libraries = ["__project__:photonics_full", "gpdk"]
+
+[tool.gdsfactoryplus.sim.wls]
+max = 1.6
+min = 1.5
+num = 3000
+
+[tool.uv]
+# CI tests the exact PDK pin as soon as the package is published.
+exclude-newer-package = { gpdk = false }
