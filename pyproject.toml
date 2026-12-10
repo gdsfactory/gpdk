@@ -55,7 +55,7 @@ docs = [
   "nbconvert",
   "soupsieve>=4.0",  # Security floor for nbconvert's Beautiful Soup dependency.
   "mkdocstrings[python]>=0.27.0",
-  "zensical>=0.0.40,<0.1.0"
+  "zensical>=0.0.40,<0.2.0"
 ]
 # Renders and executes the notebooks under notebooks/ (the femwell stack).
 # tidy3d is intentionally excluded: it pins filelock<4, which reverts the
