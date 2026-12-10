@@ -1,12 +1,14 @@
 """Smoke tests for the package skeleton."""
 
+from importlib.metadata import version
+
 import gpdk
 
 
-def test_version_is_string_literal():
-    """The package exposes a version string."""
+def test_version_matches_distribution():
+    """The package exposes the installed distribution version."""
     assert isinstance(gpdk.__version__, str)
-    assert gpdk.__version__ == "0.0.1"
+    assert gpdk.__version__ == version("gpdk")
 
 
 def test_paths_point_inside_the_package():
