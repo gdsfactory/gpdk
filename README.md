@@ -1,4 +1,4 @@
-# gpdk 0.0.1
+# gpdk 0.0.2
 
 The generic PDK for [gdsfactory](https://github.com/gdsfactory/gdsfactory), packaged as a
 standalone PDK.
