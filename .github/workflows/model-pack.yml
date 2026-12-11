@@ -75,17 +75,13 @@ jobs:
           binary="$bundle/bin/openvaf-r"
           if [[ "$RUNNER_OS" == Windows ]]; then binary="$binary.exe"; fi
           python packages/gpdk-va-models/build.py --openvaf "$binary" --compiler-provenance "$(cat packages/gpdk-va-models/compiler.json)" --compiler-runtime-provenance "$(cat "$bundle/provenance.json")" --output build/models
-      - name: Install locked verification environment
+      - name: Verify native descriptors and basic Circulax numerical cases
         if: runner.os == 'Linux'
-        run: pixi install --locked --manifest-path tools/model-verification/pixi.toml
-      - name: Build pinned VACASK verifier
-        if: runner.os == 'Linux'
+        env:
+          JAX_PLATFORMS: cpu
         run: |
-          pixi run --manifest-path tools/model-verification/pixi.toml python packages/gpdk-va-models/prepare_vacask.py --source build/vacask-verifier --openvaf build/openvaf-source/target/release/openvaf-r
-      - name: Verify native descriptors and basic VACASK numerical cases
-        if: runner.os == 'Linux'
-        run: |
-          pixi run --manifest-path tools/model-verification/pixi.toml python packages/gpdk-va-models/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json --vacask build/vacask-verifier/build/simulator/vacask
+          python -m pip install uv
+          uv run --project tools/model-verification --locked python packages/gpdk-va-models/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json --circulax
       - name: Verify native descriptors
         if: runner.os != 'Linux'
         run: python packages/gpdk-va-models/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json

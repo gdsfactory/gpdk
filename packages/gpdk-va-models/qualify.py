@@ -1,128 +1,127 @@
-"""Verify native model descriptors and optional basic VACASK numerical cases."""
+"""Verify native model descriptors and optional basic Circulax numerical cases."""
 
 import argparse
 import json
 import math
 import runpy
-import subprocess
 from pathlib import Path
 
 BUILDER = runpy.run_path(str(Path(__file__).with_name("build.py")))
 
 
-def read_raw(path):
-    """Read the real or complex ASCII raw format used by these small fixtures."""
-    header, values = path.read_text().split("Values:\n", 1)
-    variables = [
-        line.split()[1]
-        for line in header.split("Variables:\n", 1)[1].splitlines()
-        if line.strip()
-    ]
-    tokens = values.split()
-    count = int(header.split("No. Points:", 1)[1].split()[0])
-    if len(tokens) != count * (len(variables) + 1):
-        raise ValueError("unexpected raw point/variable count")
-    result = {name: [] for name in variables}
-    for i in range(count):
-        offset = i * (len(variables) + 1)
-        if int(tokens[offset]) != i:
-            raise ValueError("unexpected raw point index")
-        for name, value in zip(
-            variables, tokens[offset + 1 : offset + 1 + len(variables)], strict=True
-        ):
-            parts = value.split(",")
-            result[name].append(complex(*map(float, parts)))
-    if not count or any(
-        not math.isfinite(v.real) or not math.isfinite(v.imag)
-        for values in result.values()
-        for v in values
-    ):
-        raise ValueError("empty or non-finite simulator result")
-    return result
-
-
 def close(actual, expected, tolerance):
-    """Reject incorrect simulator values, rather than only checking process exit."""
+    """Reject non-finite or incorrect results, rather than only process failures."""
     error = abs(actual - expected)
-    if error > tolerance:
+    if not math.isfinite(error) or error > tolerance:
         raise ValueError(f"numerical mismatch: {actual} vs {expected}, error {error}")
     return error
 
 
-def vacask_checks(binary, manifest, metadata, work):
-    """Load every shipped model, then check DC, AC and transient reference cases."""
-    provenance = json.loads(binary.with_name("gpdk-provenance.json").read_text())
-    pin = json.loads(Path(__file__).with_name("vacask.json").read_text())
-    if any(provenance.get(k) != v for k, v in pin.items()) or provenance.get(
-        "binary_sha256"
-    ) != BUILDER["digest"](binary):
-        raise ValueError("VACASK binary must match the pinned build provenance")
-    for name in ("dc.raw", "ac.raw", "tran.raw"):
-        (work / name).unlink(missing_ok=True)
-    loads = "\n".join(
-        f'load "{(manifest.parent / a["path"]).as_posix()}"'
-        for a in metadata["artifacts"]
-    )
-    netlist = f"""GPDK producer verification
+def circulax_checks(manifest, catalog):
+    """Verify shipped OSDI 0.5 models through Circulax against analytic cases."""
+    from importlib.metadata import version
 
-ground 0
-{loads}
-model r cl_resistor
-model c cl_capacitor
-model d cl_diode
-model v vsource
-vd (divider_in 0) v dc=2
-r1 (divider_in divider_out) r resistance_ohm=1000
-r2 (divider_out 0) r resistance_ohm=1000
-vdiode (diode_in 0) v dc=0.1
-d1 (diode_in 0) d
-vs (rc_in 0) v dc=0 mag=1 type="pulse" val0=0 val1=1 delay=0 rise=1p
-r3 (rc_in rc_out) r resistance_ohm=100000
-c1 (rc_out 0) c
-control
-  abort always
-  options rawfile="ascii" reltol=1e-6 vntol=1e-9 abstol=1e-14
-  analysis dc op
-  analysis ac ac from=1 to=10k mode="dec" points=5
-  analysis tran tran stop=5m step=1u maxstep=10u icmode="op"
-endc
-"""
-    (work / "verify.sim").write_text(netlist)
-    command = [str(binary.resolve()), "-n", "1", "-b", "1", "verify.sim"]
-    completed = subprocess.run(
-        command, cwd=work, text=True, capture_output=True, timeout=120
+    import jax
+
+    jax.config.update("jax_enable_x64", True)
+    import jax.numpy as jnp
+    from circulax import compile_circuit, osdi_component
+    from circulax.components.electronic import CurrentSource, VoltageSource
+
+    artifacts = {a["id"]: a for a in json.loads(manifest.read_text())["artifacts"]}
+    models = {
+        m["id"]: osdi_component(
+            str(manifest.parent / artifacts[m["id"]]["path"]),
+            tuple(m["ports"]),
+            version="0.5",
+            default_params={"$mfactor": 1.0, **m["parameters"]},
+        )
+        for m in catalog["models"]
+    }
+    models.update(vsource=VoltageSource, isource=CurrentSource, ground=lambda: 0)
+
+    def compile_net(instances, connections):
+        return compile_circuit(
+            {
+                "instances": {**instances, "gnd": {"component": "ground"}},
+                "connections": connections,
+            },
+            models,
+            backend="dense",
+            is_complex=False,
+            g_leak=0.0,
+            rtol=1e-9,
+            atol=1e-12,
+        )
+
+    divider = compile_net(
+        {
+            "v": {"component": "vsource", "settings": {"V": 2.0}},
+            "r1": {"component": "resistor", "settings": {"resistance_ohm": 1000.0}},
+            "r2": {"component": "resistor", "settings": {"resistance_ohm": 1000.0}},
+        },
+        {"gnd,p1": ("v,p2", "r2,n"), "v,p1": "r1,p", "r1,n": "r2,p"},
     )
-    (work / "vacask.log").write_text(completed.stdout + completed.stderr)
-    completed.check_returncode()
-    dc = read_raw(work / "dc.raw")
-    divider = close(dc["divider_out"][0], 1, 1e-8)
-    diode = close(-dc["vdiode:flow(br)"][0], 1e-14 * math.expm1(0.1 / 0.02585), 1e-15)
-    ac = read_raw(work / "ac.raw")
+    divider_error = close(float(divider.dc()[divider.port_map["r2,p"]]), 1.0, 1e-8)
+    diode = compile_net(
+        {
+            "v": {"component": "vsource", "settings": {"V": 0.1}},
+            "d": {"component": "diode"},
+        },
+        {"gnd,p1": ("v,p2", "d,n"), "v,p1": "d,p"},
+    )
+    diode_error = close(
+        -float(diode.dc()[diode.port_map["v,i_src"]]),
+        1e-14 * math.expm1(0.1 / 0.02585),
+        1e-15,
+    )
+    rc = compile_net(
+        {
+            "i": {"component": "isource", "settings": {"I": 0.0}},
+            "r": {"component": "resistor", "settings": {"resistance_ohm": 100000.0}},
+            "c": {"component": "capacitor"},
+        },
+        {"gnd,p1": ("i,p1", "r,n", "c,n"), "i,p2": ("r,p", "c,p")},
+    )
+    frequencies = jnp.logspace(0, 4, 21)
+    response = rc.ac_response(freqs=frequencies, sources={"i": 1e-5})
+    values = response["solution"][:, rc.port_map["r,p"]]
     ac_error = max(
-        close(v, 1 / (1 + 2j * math.pi * f.real * 1e-3), 1e-6)
-        for f, v in zip(ac["frequency"], ac["rc_out"], strict=True)
+        close(complex(v), 1 / (1 + 2j * math.pi * float(f) * 1e-3), 1e-6)
+        for f, v in zip(frequencies, values, strict=True)
     )
-    tran = read_raw(work / "tran.raw")
-    if len(tran["time"]) < 10 or tran["time"][-1].real < 0.005:
+    times = jnp.linspace(0.0, 0.005, 51)
+    y0 = rc.dc().at[rc.port_map["r,p"]].set(1.0)
+    solution = rc.transient(
+        t0=0.0,
+        t1=0.005,
+        dt0=1e-6,
+        y0=y0,
+        saveat=times,
+        max_steps=10000,
+    )
+    values = solution.ys[:, rc.port_map["r,p"]]
+    if len(values) != len(times):
         raise ValueError("transient did not cover the expected interval")
-    tran_error = max(
-        close(v, 1 - math.exp(-t.real / 1e-3), 0.002)
-        for t, v in zip(tran["time"], tran["rc_out"], strict=True)
+    transient_error = max(
+        close(float(v), math.exp(-float(t) / 1e-3), 0.002)
+        for t, v in zip(times, values, strict=True)
     )
     return {
         "status": "pass",
-        "binary_sha256": BUILDER["digest"](binary),
-        "provenance": provenance,
+        "versions": {name: version(name) for name in ("circulax", "bosdi", "jax")},
+        "osdi_version": "0.5",
+        "loaded_models": sorted(artifacts),
         "errors": {
-            "divider_dc": divider,
-            "diode_dc": diode,
+            "divider_dc": divider_error,
+            "diode_dc": diode_error,
             "rc_ac": ac_error,
-            "rc_transient": tran_error,
+            "rc_transient_decay": transient_error,
         },
     }
 
 
-def qualify(manifest, evidence, vacask=None):
+def qualify(manifest, evidence, circulax=False):
     """Write a passing receipt only after checking these exact native artifacts."""
     evidence.parent.mkdir(parents=True, exist_ok=True)
     evidence.unlink(missing_ok=True)
@@ -155,12 +154,10 @@ def qualify(manifest, evidence, vacask=None):
         "manifest_sha256": BUILDER["digest"](manifest),
         "scope": "Basic producer verification; not full model qualification",
         "descriptors": checked,
-        "vacask": {"status": "not_run"},
+        "circulax": {"status": "not_run"},
     }
-    if vacask:
-        work = evidence.parent / "vacask-check"
-        work.mkdir(exist_ok=True)
-        receipt["vacask"] = vacask_checks(vacask, manifest, metadata, work)
+    if circulax:
+        receipt["circulax"] = circulax_checks(manifest, catalog)
     evidence.write_text(json.dumps(receipt, indent=2) + "\n")
     return receipt
 
@@ -170,9 +167,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
-    parser.add_argument("--vacask", type=Path)
+    parser.add_argument(
+        "--circulax", action="store_true", help="run Circulax OSDI 0.5 numerical checks"
+    )
     args = parser.parse_args()
-    qualify(args.pack, args.evidence, args.vacask)
+    qualify(args.pack, args.evidence, args.circulax)
 
 
 if __name__ == "__main__":

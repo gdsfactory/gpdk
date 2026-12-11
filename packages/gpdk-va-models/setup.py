@@ -79,8 +79,8 @@ def qualified_pack():
     target = next(iter(targets))
     if sorted(receipt.get("descriptors", [])) != sorted(a["id"] for a in artifacts):
         raise ValueError("verification must cover every model descriptor exactly once")
-    if target.endswith("linux") and receipt.get("vacask", {}).get("status") != "pass":
-        raise ValueError("Linux wheels require basic VACASK numerical verification")
+    if target.endswith("linux") and receipt.get("circulax", {}).get("status") != "pass":
+        raise ValueError("Linux wheels require basic Circulax numerical verification")
     catalog = json.loads((pack / "catalog.json").read_text())
     if len(artifacts) != len(catalog["models"]) or {a["id"] for a in artifacts} != {
         m["id"] for m in catalog["models"]

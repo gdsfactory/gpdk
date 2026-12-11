@@ -51,3 +51,7 @@ Install it on its own for simulation, or select `gpdk[verilog-a]` alongside
 layout tools. Import it as `gpdk_va_models`; `manifest()` returns the installed
 manifest path and its release-pinned SHA-256 identity. No model is compiled
 at installation or import time. Verilog-A support is optional.
+
+Circulax verifies the compiled OSDI 0.5 models in CI, with basic DC, AC and
+transient checks against analytic results. See the model package guide for
+verification coverage and examples.

@@ -68,16 +68,17 @@ compiles all 35 models for a generic CPU, and loads every binary to check its
 OSDI ABI, descriptor name and terminal count. Native binary architecture and
 SHA-256 checks precede loading. Each wheel contains these exact verified files.
 
-On Linux, CI additionally builds the public VACASK revision pinned in
-`vacask.json`, using the locked `tools/model-verification/pixi.lock` environment. A pinned
-build-only patch selects shared Boost libraries for that environment; it changes
-no simulator equations. VACASK loads every model and checks a resistor divider,
-diode DC current, RC AC transfer and RC transient step response against analytic
-values. The numerical results must pass before publishing Linux artifacts.
-macOS and Windows currently receive descriptor/load checks, without VACASK
-numerical checks. `qualification.json` describes the bounded coverage; broader
-photonic, delay, parameter-domain, noise and nonlinear dynamic verification
-remains future work. This is basic producer verification, not full qualification.
+On Linux, CI uses Circulax with its OSDI/BOSDI integration to load every model
+explicitly as OSDI 0.5 and check a resistor divider, diode DC current, RC AC
+transfer and RC transient decay against analytic values. The verification
+versions and dependencies are pinned in `tools/model-verification/uv.lock`.
+The numerical results must pass before publishing Linux artifacts. Circulax is
+a verification dependency; the model wheel itself has no runtime dependencies.
+
+macOS and Windows currently receive descriptor/load checks. `qualification.json`
+describes the bounded coverage; broader photonic, delay, parameter-domain, noise
+and nonlinear dynamic verification remains future work. This is basic producer
+verification, not full qualification.
 
 The native dependency audit rejects non-system libraries and checks the declared
 minimum runtime versions (glibc 2.34, macOS 13, Windows x86_64). Distribution uses
@@ -91,9 +92,8 @@ build prerequisite, not an installed-package dependency:
 
 ```sh
 python packages/gpdk-va-models/build.py --openvaf /path/to/openvaf-r --output build/models
-pixi install --locked --manifest-path tools/model-verification/pixi.toml
-pixi run --manifest-path tools/model-verification/pixi.toml python packages/gpdk-va-models/prepare_vacask.py --source build/vacask-verifier --openvaf /path/to/openvaf-r
-pixi run --manifest-path tools/model-verification/pixi.toml python packages/gpdk-va-models/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json --vacask build/vacask-verifier/build/simulator/vacask
+uv sync --locked --project tools/model-verification
+uv run --locked --project tools/model-verification python packages/gpdk-va-models/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json --circulax
 python packages/gpdk-va-models/distribute.py --manifest build/models/manifest.json --qualification build/models/qualification.json --release-tag gpdk-candidate --output build/audited
 ```
 

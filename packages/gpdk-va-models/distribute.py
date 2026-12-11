@@ -115,8 +115,10 @@ def package(
     target = next(iter(targets))
     if sorted(receipt.get("descriptors", [])) != sorted(a["id"] for a in artifacts):
         raise ValueError("verification must cover every model descriptor exactly once")
-    if target.endswith("linux") and receipt.get("vacask", {}).get("status") != "pass":
-        raise ValueError("Linux artifacts require basic VACASK numerical verification")
+    if target.endswith("linux") and receipt.get("circulax", {}).get("status") != "pass":
+        raise ValueError(
+            "Linux artifacts require basic Circulax numerical verification"
+        )
     catalog = json.loads((manifest.parent / "catalog.json").read_text())
     if {a["id"] for a in artifacts} != {m["id"] for m in catalog["models"]} or len(
         artifacts
