@@ -15,6 +15,7 @@ import tempfile
 from pathlib import Path
 
 PACK = Path(__file__).resolve().parent
+SOURCES = PACK / "src-python/gpdk_va_models"
 
 
 def digest(path: Path) -> str:
@@ -122,7 +123,7 @@ def build(
         )
     catalog = json.loads((PACK / "catalog.json").read_text())
     declared = {m["source"] for m in catalog["models"]}
-    actual = {s.relative_to(PACK).as_posix() for s in PACK.glob("*/*.va")}
+    actual = {s.relative_to(SOURCES).as_posix() for s in SOURCES.glob("*/*.va")}
     if declared != actual:
         raise ValueError("catalog must cover every source exactly")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -143,7 +144,7 @@ def build(
             command = [
                 str(compiler),
                 *options,
-                str(PACK / model["source"]),
+                str(SOURCES / model["source"]),
                 "-o",
                 str(artifact),
             ]
@@ -198,8 +199,8 @@ def build(
                 [str(compiler), *options, model["source"], "-o", relative.as_posix()]
             )
         inputs = {
-            s.relative_to(PACK).as_posix(): digest(s)
-            for s in sorted(PACK.rglob("*"))
+            s.relative_to(SOURCES).as_posix(): digest(s)
+            for s in sorted(SOURCES.rglob("*"))
             if s.is_file() and s.suffix in {".va", ".vams"}
         }
         manifest = {
@@ -242,7 +243,7 @@ def build(
         for name in ["LICENSE", "NOTICE", "catalog.json"]:
             (stage / name).write_bytes((PACK / name).read_bytes())
         (stage / "photonic-NOTICE").write_bytes(
-            (PACK / "photonics/NOTICE").read_bytes()
+            (SOURCES / "photonics/NOTICE").read_bytes()
         )
         stage.rename(output)
     return output / "manifest.json"

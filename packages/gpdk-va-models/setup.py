@@ -14,6 +14,7 @@ from setuptools.command.build_py import build_py
 from setuptools.command.editable_wheel import editable_wheel
 
 ROOT = Path(__file__).resolve().parent
+SOURCES = ROOT / "src-python/gpdk_va_models"
 BUILD = ROOT.parents[1] / "build/gpdk-va-models"
 BUILD.mkdir(parents=True, exist_ok=True)
 validate_binary = runpy.run_path(str(ROOT / "build.py"))["validate_binary"]
@@ -61,8 +62,10 @@ def qualified_pack():
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != provenance[key]:
             raise ValueError(f"qualified pack differs from current {name}")
     inputs = {
-        path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in ROOT.rglob("*")
+        path.relative_to(SOURCES).as_posix(): hashlib.sha256(
+            path.read_bytes()
+        ).hexdigest()
+        for path in SOURCES.rglob("*")
         if path.is_file() and path.suffix in {".va", ".vams"}
     }
     if inputs != json.loads(provenance["source_include_hashes_json"]):
@@ -127,23 +130,15 @@ class ModelBuild(build_py):
             super().run()
             return
         pack, files, pin, _ = qualified_pack()
-        super().run()
         package = Path(self.build_lib) / "gpdk_va_models"
+        if package.exists():
+            shutil.rmtree(package)
+        super().run()
         data = package / "data"
-        if data.exists():
-            shutil.rmtree(data)
         for name in files:
             destination = data / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(pack / name, destination)
-        sources = package / "sources"
-        if sources.exists():
-            shutil.rmtree(sources)
-        for path in sorted(ROOT.rglob("*")):
-            if path.is_file() and path.suffix in {".va", ".vams"}:
-                destination = sources / path.relative_to(ROOT)
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, destination)
         (package / "_identity.py").write_text(f'MANIFEST_SHA256 = "{pin}"\n')
 
 

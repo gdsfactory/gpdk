@@ -6,7 +6,7 @@ requires = ["setuptools>=77", "wheel>=0.45"]
 dependencies = []
 description = "Precompiled generic GPDK Verilog-A models for OSDI 0.5 hosts"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE", "photonics/NOTICE"]
+license-files = ["LICENSE", "NOTICE", "src-python/gpdk_va_models/photonics/NOTICE"]
 name = "gpdk-va-models"
 requires-python = ">=3.12"
 version = "0.0.1"
@@ -14,3 +14,6 @@ version = "0.0.1"
 [tool.setuptools]
 package-dir = { "" = "src-python" }
 packages = ["gpdk_va_models"]
+
+[tool.setuptools.package-data]
+gpdk_va_models = ["electronics/*.va", "photonics/*.va", "photonics/*.vams", "photonics/NOTICE", "photonics/LICENSE"]

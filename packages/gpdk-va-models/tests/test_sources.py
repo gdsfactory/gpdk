@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 PACK = Path(__file__).resolve().parents[1]
+SOURCES = PACK / "src-python/gpdk_va_models"
 SPEC = importlib.util.spec_from_file_location("base_va_build", PACK / "build.py")
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
@@ -27,10 +28,10 @@ class BaseModelsVa(unittest.TestCase):
         self.assertEqual(len(catalog["former_catalog_disposition"]), 26)
         self.assertEqual(
             {m["source"] for m in models},
-            {p.relative_to(PACK).as_posix() for p in PACK.glob("*/*.va")},
+            {p.relative_to(SOURCES).as_posix() for p in SOURCES.glob("*/*.va")},
         )
         for model in models:
-            source = (PACK / model["source"]).read_text()
+            source = (SOURCES / model["source"]).read_text()
             declared = {
                 k: float(v)
                 for k, v in re.findall(r"parameter real (\w+)=([^;]+);", source)

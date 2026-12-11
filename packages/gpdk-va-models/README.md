@@ -1,7 +1,9 @@
 # Generic Verilog-A models
 
 GPDK owns the Verilog-A sources, catalog, licenses, compiler pins and model
-wheel build. The sources live in `electronics/` and `photonics/`.
+wheel build. The sources live in `src-python/gpdk_va_models/electronics/` and
+`src-python/gpdk_va_models/photonics/`. The installed package preserves that
+same `electronics/` and `photonics/` layout.
 
 Installing `gpdk[verilog-a]` adds the matching `gpdk-va-models` platform wheel.
 Simulator users can install `gpdk-va-models` alone, without layout dependencies.
@@ -13,6 +15,15 @@ manifest path and the SHA-256 identity pinned when the wheel was built:
 import gpdk_va_models
 
 path, sha256 = gpdk_va_models.manifest()
+```
+
+The installed sources are accessible with Python's resource API:
+
+```python
+from importlib.resources import files
+
+resistor = files("gpdk_va_models") / "electronics" / "resistor.va"
+waveguide = files("gpdk_va_models") / "photonics" / "waveguide.va"
 ```
 
 The manifest describes each OSDI 0.5 binary, its descriptor, terminals,
@@ -43,7 +54,7 @@ explicitly with an OpenVAF-r build for their platform, then load the resulting
 OSDI files in their simulator. For example, from a source checkout:
 
 ```sh
-openvaf-r --target_cpu generic packages/gpdk-va-models/electronics/resistor.va -o resistor.osdi
+openvaf-r --target_cpu generic packages/gpdk-va-models/src-python/gpdk_va_models/electronics/resistor.va -o resistor.osdi
 ```
 
 Keep the shared `.vams` includes alongside the photonic sources. The supplied
