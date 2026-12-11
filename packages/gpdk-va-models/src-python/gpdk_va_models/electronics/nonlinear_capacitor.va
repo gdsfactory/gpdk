@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+
+module cl_nonlinear_capacitor(p, n);
+    inout p, n;
+    electrical p, n;
+    (* type="instance" *) parameter real length_um=50;
+    (* type="instance" *) parameter real cap_coef0=3.4000000000000001e-10;
+    (* type="instance" *) parameter real cap_coef1=1.2619999999999999e-10;
+    (* type="instance" *) parameter real cap_coef2=4.7899999999999997e-11;
+    (* type="instance" *) parameter real cap_coef3=1.1500000000000001e-11;
+    (* type="instance" *) parameter real cap_coef4=1.5839999999999999e-12;
+    (* type="instance" *) parameter real cap_coef5=1.136e-13;
+    (* type="instance" *) parameter real cap_coef6=3.2710000000000001e-15;
+    real v,tmp;
+    analog begin
+        v=V(p,n);
+        tmp=cap_coef6;
+        tmp=tmp*v+cap_coef5;
+        tmp=tmp*v+cap_coef4;
+        tmp=tmp*v+cap_coef3;
+        tmp=tmp*v+cap_coef2;
+        tmp=tmp*v+cap_coef1;
+        tmp=tmp*v+cap_coef0;
+        I(p,n) <+ ddt((length_um*1e-6)*tmp*v);
+    end
+endmodule

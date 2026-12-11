@@ -38,3 +38,20 @@ models for every layer.
 The project silicon card used by gsim is valid from 1.357 to 11.04 µm. This is
 not an O-band material model. A material name in the stack does not guarantee
 that a matching optical model is available for that solver.
+
+## Circuit models without layout tools
+
+`gpdk-py-models` provides the SAX models and their lookup data independently of
+layout tools. Import it as `gpdk_py_models`. Install `gpdk-py-models[active]` for
+its Circulax active models. GPDK includes the Python package by default and
+keeps the existing `gpdk.models` imports as compatibility exports.
+
+`gpdk-va-models` provides the [Verilog-A sources and precompiled OSDI models](packages/gpdk-va-models/README.md).
+Install it on its own for simulation, or select `gpdk[verilog-a]` alongside
+layout tools. Import it as `gpdk_va_models`; `manifest()` returns the installed
+manifest path and its release-pinned SHA-256 identity. No model is compiled
+at installation or import time. Verilog-A support is optional.
+
+Circulax verifies the compiled OSDI 0.5 models in CI, with basic DC, AC and
+transient checks against analytic results. See the model package guide for
+verification coverage and examples.

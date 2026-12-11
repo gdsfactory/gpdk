@@ -1,0 +1,187 @@
+"""Source inventory and transactional standalone-pack build checks."""
+
+import importlib.util
+import json
+import os
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+PACK = Path(__file__).resolve().parents[1]
+SOURCES = PACK / "src-python/gpdk_va_models"
+SPEC = importlib.util.spec_from_file_location("base_va_build", PACK / "build.py")
+builder = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(builder)
+
+
+class BaseModelsVa(unittest.TestCase):
+    """Verify source inventory and transactional target-aware builds."""
+
+    def test_complete_declared_inventory_and_unit_defaults(self):
+        """Preserve every source, parameter default and physical declaration."""
+        catalog = json.loads((PACK / "catalog.json").read_text())
+        models = catalog["models"]
+        self.assertEqual(len(models), 35)
+        self.assertEqual(len(catalog["former_catalog_disposition"]), 26)
+        self.assertEqual(
+            {m["source"] for m in models},
+            {p.relative_to(SOURCES).as_posix() for p in SOURCES.glob("*/*.va")},
+        )
+        for model in models:
+            source = (SOURCES / model["source"]).read_text()
+            declared = {
+                k: float(v)
+                for k, v in re.findall(r"parameter real (\w+)=([^;]+);", source)
+            }
+            self.assertEqual(model["parameters"], declared, model["id"])
+            self.assertEqual(set(declared), set(model["parameter_units"]))
+            self.assertEqual(set(declared), set(model["parameter_domains"]))
+            self.assertFalse(model["pure_recomputing_eval"])
+        self.assertEqual(
+            sum(m["origin"] == "maintained_verilog_a_source" for m in models), 24
+        )
+
+    @unittest.skipIf(os.name == "nt", "fixture executable uses a POSIX shebang")
+    def test_browser_linker_keeps_its_dispatch_name(self):
+        """Keep the explicit Wasm linker identity and reject malformed output."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            linker = root / "lld"
+            linker.write_text("fixture")
+            wasm_ld = root / "wasm-ld"
+            wasm_ld.symlink_to(linker)
+            compiler = root / "compiler"
+            compiler.write_text(
+                f"#!{sys.executable}\n"
+                "import os,sys\nfrom pathlib import Path\n"
+                "if '--version' in sys.argv: print('fixture compiler')\n"
+                "else:\n"
+                " assert Path(os.environ['OPENVAF_WASM_LD']).name == 'wasm-ld'\n"
+                " assert sys.argv[1:3] == ['--target','wasm32-unknown-emscripten']\n"
+                " Path(sys.argv[-1]).write_bytes(bytes([0,97,115,109,1,0,0,0]))\n"
+            )
+            compiler.chmod(0o755)
+            manifest = builder.build(
+                compiler,
+                root / "pack",
+                target="browser",
+                wasm_ld=wasm_ld,
+                compiler_provenance="source+patch-sha256",
+                compiler_runtime_provenance='{"runtime":"sha256"}',
+            )
+            data = json.loads(manifest.read_text())
+            self.assertEqual(len(data["artifacts"]), 35)
+            self.assertEqual(
+                data["provenance"]["compiler_provenance"], "source+patch-sha256"
+            )
+            self.assertEqual(
+                data["provenance"]["compiler_runtime_provenance"],
+                '{"runtime":"sha256"}',
+            )
+            source = next(model for model in data["models"] if model["id"] == "source")
+            self.assertEqual(source["optical_role"], "matched_source")
+            self.assertEqual(
+                {a["target"] for a in data["artifacts"]}, {"wasm32-unknown-emscripten"}
+            )
+            self.assertIn("header only", data["provenance"]["validation"])
+            self.assertEqual(data["provenance"]["wasm_ld"], str(wasm_ld.absolute()))
+            self.assertEqual(
+                data["provenance"]["wasm_ld_sha256"], builder.digest(linker)
+            )
+            # Compiler success alone must not publish a malformed browser pack.
+            compiler.write_text(
+                compiler.read_text().replace(
+                    "bytes([0,97,115,109,1,0,0,0])", "b'not wasm'"
+                )
+            )
+            with self.assertRaisesRegex(ValueError, "WebAssembly module"):
+                builder.build(
+                    compiler, root / "bad-pack", target="browser", wasm_ld=wasm_ld
+                )
+            self.assertFalse((root / "bad-pack").exists())
+
+    def test_browser_requires_an_explicit_existing_linker(self):
+        """Reject missing browser toolchains before compiling."""
+        with self.assertRaisesRegex(ValueError, "explicit Emscripten"):
+            builder.build(Path("missing"), Path("missing-output"), target="browser")
+        with self.assertRaisesRegex(ValueError, "linker does not exist"):
+            builder.build(
+                Path("missing"),
+                Path("missing-output"),
+                target="browser",
+                wasm_ld=Path("missing-linker"),
+            )
+
+    def test_native_target_matches_rust_platform_names(self):
+        """Normalize platform names to the public loader contract."""
+        for machine, system, expected in [
+            ("AMD64", "win32", "x86_64-windows"),
+            ("arm64", "darwin", "aarch64-macos"),
+            ("x86_64", "darwin", "x86_64-macos"),
+            ("x86_64", "linux", "x86_64-linux"),
+        ]:
+            with (
+                mock.patch.object(builder.platform, "machine", return_value=machine),
+                mock.patch.object(builder.sys, "platform", system),
+            ):
+                self.assertEqual(builder.native_target(), expected)
+
+    def test_mislabeled_binary_rejected_before_loading(self):
+        """Reject the wrong binary format before executing its callbacks."""
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "model.osdi"
+            elf = bytearray(64)
+            elf[:6] = b"\x7fELF\x02\x01"
+            elf[18:20] = (62).to_bytes(2, "little")
+            path.write_bytes(elf)
+            builder.validate_binary(path, "x86_64-linux")
+            with self.assertRaisesRegex(ValueError, "architecture"):
+                builder.validate_binary(path, "x86_64-windows")
+            with self.assertRaisesRegex(ValueError, "unsupported"):
+                builder.validate_binary(path, "aarch64-windows")
+
+    def test_macos_architectures_cannot_be_interchanged(self):
+        """Distinguish native macOS architectures."""
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "model.osdi"
+            for target, cpu, other in (
+                ("x86_64-macos", 0x01000007, "aarch64-macos"),
+                ("aarch64-macos", 0x0100000C, "x86_64-macos"),
+            ):
+                macho = bytearray(32)
+                macho[:4] = b"\xcf\xfa\xed\xfe"
+                macho[4:8] = cpu.to_bytes(4, "little")
+                path.write_bytes(macho)
+                builder.validate_binary(path, target)
+                with self.assertRaisesRegex(ValueError, "architecture"):
+                    builder.validate_binary(path, other)
+
+    @unittest.skipIf(os.name == "nt", "fixture executable uses a POSIX shebang")
+    def test_failed_compilation_does_not_publish_manifest_or_partial_pack(self):
+        """Preserve installed artifacts when a new build fails."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            compiler = root / "compiler"
+            compiler.write_text(
+                f'#!{sys.executable}\nimport sys\nif "--version" in sys.argv: print("fixture compiler")\nelse: sys.exit(7)\n'
+            )
+            compiler.chmod(0o755)
+            with self.assertRaises(RuntimeError):
+                builder.build(compiler, root / "output")
+            self.assertFalse((root / "output").exists())
+            self.assertEqual([p.name for p in root.iterdir()], ["compiler"])
+            existing = root / "output"
+            existing.mkdir()
+            (existing / "manifest.json").write_text("preserve installed manifest")
+            with self.assertRaises(ValueError):
+                builder.build(compiler, existing)
+            self.assertEqual(
+                (existing / "manifest.json").read_text(), "preserve installed manifest"
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+
+module cl_mirror(p0_re, p0_im, p1_re, p1_im);
+    inout p0_re, p0_im, p1_re, p1_im;
+    cl_optical p0_re, p0_im, p1_re, p1_im;
+    cl_optical_amplitude inc0, inc1;
+    (* type="instance" *) parameter real r0=1;
+    (* type="instance" *) parameter real reflection=0;
+    real a2,a3;
+    real b0,b1,b2,b3;
+    real t,k;
+    analog begin
+        t=sqrt(1-reflection); k=sqrt(reflection);
+        a2=(OpticalPotential(p1_re)/sqrt(r0)-t*OpticalAmplitude(inc0)+k*(OpticalPotential(p1_im)/sqrt(r0)-t*OpticalAmplitude(inc1)))/(1+reflection);
+        a3=(OpticalPotential(p1_im)/sqrt(r0)-t*OpticalAmplitude(inc1)-k*(OpticalPotential(p1_re)/sqrt(r0)-t*OpticalAmplitude(inc0)))/(1+reflection);
+        b0=-k*OpticalAmplitude(inc1)+t*a2;
+        b1=k*OpticalAmplitude(inc0)+t*a3;
+        b2=-k*a3+t*OpticalAmplitude(inc0);
+        b3=k*a2+t*OpticalAmplitude(inc1);
+        OpticalFlow(p0_re) <+ (OpticalAmplitude(inc0)-b0)/sqrt(r0);
+        OpticalResidual(inc0) <+ OpticalAmplitude(inc0)+b0-OpticalPotential(p0_re)/sqrt(r0);
+        OpticalFlow(p0_im) <+ (OpticalAmplitude(inc1)-b1)/sqrt(r0);
+        OpticalResidual(inc1) <+ OpticalAmplitude(inc1)+b1-OpticalPotential(p0_im)/sqrt(r0);
+        OpticalFlow(p1_re) <+ (OpticalPotential(p1_re)/sqrt(r0)-2*b2)/sqrt(r0);
+        OpticalFlow(p1_im) <+ (OpticalPotential(p1_im)/sqrt(r0)-2*b3)/sqrt(r0);
+    end
+endmodule

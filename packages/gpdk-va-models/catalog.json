@@ -1,0 +1,3041 @@
+{
+  "id": "gpdk-generic-models",
+  "version": "0.2.0",
+  "models": [
+    {
+      "id": "capacitor",
+      "descriptor": "cl_capacitor",
+      "source": "electronics/capacitor.va",
+      "domain": "electronics",
+      "ports": [
+        "p",
+        "n"
+      ],
+      "parameters": {
+        "capacitance_F": 1e-08,
+        "gamma": 0.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "capacitance_F": "F",
+        "gamma": "1/V^2"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": true,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "capacitance_F": "nonnegative",
+        "gamma": "nonnegative"
+      }
+    },
+    {
+      "id": "diode",
+      "descriptor": "cl_diode",
+      "source": "electronics/diode.va",
+      "domain": "electronics",
+      "ports": [
+        "p",
+        "n"
+      ],
+      "parameters": {
+        "saturation_current_A": 1e-14,
+        "ideality": 1.0,
+        "thermal_voltage_V": 0.02585
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "saturation_current_A": "A",
+        "ideality": "1",
+        "thermal_voltage_V": "V"
+      },
+      "canonical_contract": {
+        "name": "diode",
+        "domain": "electronics",
+        "ports": [
+          "p",
+          "n"
+        ],
+        "variables": [
+          "p",
+          "n"
+        ],
+        "optical_ports": 0,
+        "parameters": {
+          "saturation_current_A": 1e-14,
+          "ideality": 1,
+          "thermal_voltage_V": 0.02585
+        },
+        "delay": false,
+        "passive": null,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "V",
+          "V"
+        ],
+        "row_units": [
+          "A",
+          "A"
+        ],
+        "optical_coordinate_convention": null,
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "voltage",
+          "voltage"
+        ],
+        "row_kinds": [
+          "current",
+          "current"
+        ],
+        "incident_ports": 0
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "saturation_current_A": "positive",
+        "ideality": "positive",
+        "thermal_voltage_V": "positive"
+      }
+    },
+    {
+      "id": "inductor",
+      "descriptor": "cl_inductor",
+      "source": "electronics/inductor.va",
+      "domain": "electronics",
+      "ports": [
+        "p",
+        "n"
+      ],
+      "parameters": {
+        "inductance_H": 1e-09
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "inductance_H": "H"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": true,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {
+        "L": "inductance_H"
+      },
+      "origin": "new_verilog_a_port",
+      "parameter_domains": {
+        "inductance_H": "positive"
+      }
+    },
+    {
+      "id": "nmos",
+      "descriptor": "cl_nmos",
+      "source": "electronics/nmos.va",
+      "domain": "electronics",
+      "ports": [
+        "d",
+        "g",
+        "s"
+      ],
+      "parameters": {
+        "transconductance_A_per_V2": 2e-05,
+        "width_m": 1e-05,
+        "length_m": 1e-06,
+        "threshold_voltage_V": 1.0,
+        "channel_modulation_per_V": 0.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "transconductance_A_per_V2": "A/V^2",
+        "width_m": "m",
+        "length_m": "m",
+        "threshold_voltage_V": "V",
+        "channel_modulation_per_V": "1/V"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {
+        "Kp": "transconductance_A_per_V2",
+        "W": "width_m",
+        "L": "length_m",
+        "Vth": "threshold_voltage_V",
+        "lam": "channel_modulation_per_V"
+      },
+      "origin": "new_verilog_a_port",
+      "parameter_domains": {
+        "transconductance_A_per_V2": "nonnegative",
+        "width_m": "positive",
+        "length_m": "positive",
+        "threshold_voltage_V": "finite",
+        "channel_modulation_per_V": "nonnegative"
+      }
+    },
+    {
+      "id": "nonlinear_capacitor",
+      "descriptor": "cl_nonlinear_capacitor",
+      "source": "electronics/nonlinear_capacitor.va",
+      "domain": "electronics",
+      "ports": [
+        "p",
+        "n"
+      ],
+      "parameters": {
+        "length_um": 50.0,
+        "cap_coef0": 3.4e-10,
+        "cap_coef1": 1.262e-10,
+        "cap_coef2": 4.79e-11,
+        "cap_coef3": 1.15e-11,
+        "cap_coef4": 1.584e-12,
+        "cap_coef5": 1.136e-13,
+        "cap_coef6": 3.271e-15
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "length_um": "um",
+        "cap_coef0": "F/(m*V^0)",
+        "cap_coef1": "F/(m*V^1)",
+        "cap_coef2": "F/(m*V^2)",
+        "cap_coef3": "F/(m*V^3)",
+        "cap_coef4": "F/(m*V^4)",
+        "cap_coef5": "F/(m*V^5)",
+        "cap_coef6": "F/(m*V^6)"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": true,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "length_um": "nonnegative",
+        "cap_coef0": "finite",
+        "cap_coef1": "finite",
+        "cap_coef2": "finite",
+        "cap_coef3": "finite",
+        "cap_coef4": "finite",
+        "cap_coef5": "finite",
+        "cap_coef6": "finite"
+      }
+    },
+    {
+      "id": "opamp",
+      "descriptor": "cl_opamp",
+      "source": "electronics/opamp.va",
+      "domain": "electronics",
+      "ports": [
+        "out_p",
+        "out_m",
+        "in_p",
+        "in_m"
+      ],
+      "parameters": {
+        "voltage_gain": 1000000.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "voltage_gain": "1"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {
+        "A": "voltage_gain"
+      },
+      "origin": "new_verilog_a_port",
+      "parameter_domains": {
+        "voltage_gain": "finite"
+      }
+    },
+    {
+      "id": "pmos",
+      "descriptor": "cl_pmos",
+      "source": "electronics/pmos.va",
+      "domain": "electronics",
+      "ports": [
+        "d",
+        "g",
+        "s"
+      ],
+      "parameters": {
+        "transconductance_A_per_V2": 1e-05,
+        "width_m": 2e-05,
+        "length_m": 1e-06,
+        "threshold_voltage_V": -1.0,
+        "channel_modulation_per_V": 0.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "transconductance_A_per_V2": "A/V^2",
+        "width_m": "m",
+        "length_m": "m",
+        "threshold_voltage_V": "V",
+        "channel_modulation_per_V": "1/V"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {
+        "Kp": "transconductance_A_per_V2",
+        "W": "width_m",
+        "L": "length_m",
+        "Vth": "threshold_voltage_V",
+        "lam": "channel_modulation_per_V"
+      },
+      "origin": "new_verilog_a_port",
+      "parameter_domains": {
+        "transconductance_A_per_V2": "nonnegative",
+        "width_m": "positive",
+        "length_m": "positive",
+        "threshold_voltage_V": "finite",
+        "channel_modulation_per_V": "nonnegative"
+      }
+    },
+    {
+      "id": "resistor",
+      "descriptor": "cl_resistor",
+      "source": "electronics/resistor.va",
+      "domain": "electronics",
+      "ports": [
+        "p",
+        "n"
+      ],
+      "parameters": {
+        "resistance_ohm": 1000.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "resistance_ohm": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "resistance_ohm": "positive"
+      }
+    },
+    {
+      "id": "transmission_line",
+      "descriptor": "cl_transmission_line",
+      "source": "electronics/transmission_line.va",
+      "domain": "electronics",
+      "ports": [
+        "p1",
+        "p2"
+      ],
+      "parameters": {
+        "delay_s": 1e-09,
+        "impedance_ohm": 50.0,
+        "amplitude_transmission": 1.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "delay_s": "s",
+        "impedance_ohm": "Ohm",
+        "amplitude_transmission": "1"
+      },
+      "canonical_contract": {
+        "qualified_selection": "va.transmission_line; exact native scalar artifact identified in specs/evidence/compiled-fixed-line-20261120.json",
+        "ordered_terminals": [
+          "p1",
+          "p2"
+        ],
+        "reference": "each terminal voltage is relative to circuit ground",
+        "wave_unit": "V",
+        "internal_incident_voltage_coordinates": [
+          "a1",
+          "a2"
+        ],
+        "terminal_current_sign": "positive into device at each ordered terminal: (a-b)/impedance_ohm",
+        "delayed_F_only": true,
+        "Q": "zero",
+        "prehistory": "held original-topology DC solution",
+        "parameter_mapping": "explicit rename tau -> delay_s, z0 -> impedance_ohm, attenuation -> amplitude_transmission; scale1; no implicit raw OSDI aliases",
+        "admitted_host": "x86_64-linux native scalar OSDI0.5 only; checked BOSDI and browser not executed for this artifact"
+      },
+      "pure_recomputing_eval": false,
+      "delay": true,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {
+        "tau": "delay_s",
+        "z0": "impedance_ohm",
+        "attenuation": "amplitude_transmission"
+      },
+      "origin": "new_verilog_a_port",
+      "parameter_domains": {
+        "delay_s": "nonnegative",
+        "impedance_ohm": "positive",
+        "amplitude_transmission": "finite"
+      }
+    },
+    {
+      "id": "zener_diode",
+      "descriptor": "cl_zener_diode",
+      "source": "electronics/zener_diode.va",
+      "domain": "electronics",
+      "ports": [
+        "p",
+        "neg"
+      ],
+      "parameters": {
+        "breakdown_voltage_V": 5.0,
+        "saturation_current_A": 1e-12,
+        "ideality": 1.0,
+        "thermal_voltage_V": 0.02585
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "breakdown_voltage_V": "V",
+        "saturation_current_A": "A",
+        "ideality": "1",
+        "thermal_voltage_V": "V"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {
+        "Vz": "breakdown_voltage_V",
+        "Is": "saturation_current_A",
+        "n": "ideality",
+        "Vt": "thermal_voltage_V"
+      },
+      "origin": "new_verilog_a_port",
+      "parameter_domains": {
+        "breakdown_voltage_V": "nonnegative",
+        "saturation_current_A": "positive",
+        "ideality": "positive",
+        "thermal_voltage_V": "positive"
+      }
+    },
+    {
+      "id": "attenuator",
+      "descriptor": "cl_attenuator",
+      "source": "photonics/attenuator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "loss_dB": 3.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "loss_dB": "dB"
+      },
+      "canonical_contract": {
+        "name": "attenuator",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "inc0",
+          "inc1"
+        ],
+        "optical_ports": 2,
+        "parameters": {
+          "r0": 1,
+          "loss_dB": 3
+        },
+        "delay": false,
+        "passive": true,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 1
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "loss_dB": "nonnegative"
+      }
+    },
+    {
+      "id": "combiner",
+      "descriptor": "cl_combiner",
+      "source": "photonics/combiner.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "coupling": 0.5
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "coupling": "1"
+      },
+      "canonical_contract": {
+        "name": "combiner",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im",
+          "inc0",
+          "inc1"
+        ],
+        "optical_ports": 3,
+        "parameters": {
+          "r0": 1,
+          "coupling": 0.5
+        },
+        "delay": false,
+        "passive": true,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 1
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "coupling": "unit_interval"
+      }
+    },
+    {
+      "id": "complex_linear_attenuator",
+      "descriptor": "cl_complex_linear_attenuator",
+      "source": "photonics/complex_linear_attenuator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "amplitude": 0.8,
+        "phase_rad": 0.3
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "amplitude": "1",
+        "phase_rad": "rad"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {
+        "phase": "phase_rad"
+      },
+      "origin": "new_verilog_a_port",
+      "parameter_domains": {
+        "r0": "positive",
+        "amplitude": "nonnegative",
+        "phase_rad": "finite"
+      }
+    },
+    {
+      "id": "coupler",
+      "descriptor": "cl_coupler",
+      "source": "photonics/coupler.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im",
+        "p3_re",
+        "p3_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "coupling": 0.5
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "coupling": "1"
+      },
+      "canonical_contract": {
+        "name": "coupler",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im",
+          "p3_re",
+          "p3_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im",
+          "p3_re",
+          "p3_im",
+          "inc0",
+          "inc1",
+          "inc2",
+          "inc3"
+        ],
+        "optical_ports": 4,
+        "parameters": {
+          "r0": 1,
+          "coupling": 0.5
+        },
+        "delay": false,
+        "passive": true,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 2
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "coupling": "unit_interval"
+      }
+    },
+    {
+      "id": "edfa",
+      "descriptor": "cl_edfa",
+      "source": "photonics/edfa.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "gain_dB": 3.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "gain_dB": "dB"
+      },
+      "canonical_contract": {
+        "name": "edfa",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im"
+        ],
+        "optical_ports": 2,
+        "parameters": {
+          "r0": 1,
+          "gain_dB": 3
+        },
+        "delay": false,
+        "passive": false,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow"
+        ],
+        "incident_ports": 0
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "gain_dB": "nonnegative"
+      }
+    },
+    {
+      "id": "isolator",
+      "descriptor": "cl_isolator",
+      "source": "photonics/isolator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "isolation_dB": 20.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "isolation_dB": "dB"
+      },
+      "canonical_contract": {
+        "name": "isolator",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "inc0",
+          "inc1"
+        ],
+        "optical_ports": 2,
+        "parameters": {
+          "r0": 1,
+          "isolation_dB": 20
+        },
+        "delay": false,
+        "passive": true,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 1
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "isolation_dB": "nonnegative"
+      }
+    },
+    {
+      "id": "laser",
+      "descriptor": "cl_laser",
+      "source": "photonics/laser.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "power_dBm": 10.0,
+        "wavelength_nm": 1550.0,
+        "reference_wavelength_nm": 1550.0,
+        "phase_rad": 0.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "power_dBm": "dBm",
+        "wavelength_nm": "nm",
+        "reference_wavelength_nm": "nm",
+        "phase_rad": "rad"
+      },
+      "canonical_contract": {
+        "name": "laser",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im"
+        ],
+        "optical_ports": 1,
+        "parameters": {
+          "r0": 1,
+          "power_dBm": 10,
+          "wavelength_nm": 1550.0,
+          "reference_wavelength_nm": 1550.0,
+          "phase_rad": 0
+        },
+        "delay": false,
+        "passive": null,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow"
+        ],
+        "incident_ports": 0
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": true,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "power_dBm": "finite",
+        "wavelength_nm": "positive",
+        "reference_wavelength_nm": "positive",
+        "phase_rad": "finite"
+      }
+    },
+    {
+      "id": "legacy_reflective_splitter",
+      "descriptor": "cl_legacy_reflective_splitter",
+      "source": "photonics/legacy_reflective_splitter.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "coupling": 0.5,
+        "reflectionone": 0.1,
+        "reflectiontwo1": 0.1,
+        "reflectiontwo2": 0.1
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "coupling": "1",
+        "reflectionone": "1",
+        "reflectiontwo1": "1",
+        "reflectiontwo2": "1"
+      },
+      "canonical_contract": {
+        "name": "legacy_reflective_splitter",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im",
+          "inc0",
+          "inc1",
+          "inc2",
+          "inc3",
+          "inc4",
+          "inc5"
+        ],
+        "optical_ports": 3,
+        "parameters": {
+          "r0": 1,
+          "coupling": 0.5,
+          "reflectionone": 0.1,
+          "reflectiontwo1": 0.1,
+          "reflectiontwo2": 0.1
+        },
+        "delay": false,
+        "passive": false,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 3
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "coupling": "unit_interval",
+        "reflectionone": "finite",
+        "reflectiontwo1": "finite",
+        "reflectiontwo2": "finite"
+      }
+    },
+    {
+      "id": "loopback",
+      "descriptor": "cl_loopback",
+      "source": "photonics/loopback.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "coupling": 0.5
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "coupling": "1"
+      },
+      "canonical_contract": {
+        "name": "loopback",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im",
+          "inc0",
+          "inc1"
+        ],
+        "optical_ports": 3,
+        "parameters": {
+          "r0": 1,
+          "coupling": 0.5
+        },
+        "delay": false,
+        "passive": true,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 1
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "coupling": "unit_interval"
+      }
+    },
+    {
+      "id": "mirror",
+      "descriptor": "cl_mirror",
+      "source": "photonics/mirror.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "reflection": 0.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "reflection": "1"
+      },
+      "canonical_contract": {
+        "name": "mirror",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "inc0",
+          "inc1"
+        ],
+        "optical_ports": 2,
+        "parameters": {
+          "r0": 1,
+          "reflection": 0
+        },
+        "delay": false,
+        "passive": true,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 1
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "reflection": "unit_interval"
+      }
+    },
+    {
+      "id": "nonlinear_attenuator",
+      "descriptor": "cl_nonlinear_attenuator",
+      "source": "photonics/nonlinear_attenuator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "loss_dB": 0.0,
+        "gamma": 1.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "loss_dB": "dB",
+        "gamma": "1/W"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "loss_dB": "nonnegative",
+        "gamma": "nonnegative"
+      }
+    },
+    {
+      "id": "pcw",
+      "descriptor": "cl_pcw",
+      "source": "photonics/pcw.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "length_um": 100.0,
+        "neff": 2.31,
+        "n_group": 20.0,
+        "loss_dB_cm": 2.0,
+        "wavelength_nm": 1550.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "length_um": "um",
+        "neff": "1",
+        "n_group": "1",
+        "loss_dB_cm": "dB/cm",
+        "wavelength_nm": "nm"
+      },
+      "canonical_contract": {
+        "name": "pcw",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "inc0",
+          "inc1",
+          "inc2",
+          "inc3"
+        ],
+        "optical_ports": 2,
+        "parameters": {
+          "r0": 1,
+          "length_um": 100.0,
+          "neff": 2.31,
+          "n_group": 20,
+          "loss_dB_cm": 2,
+          "wavelength_nm": 1550.0
+        },
+        "delay": true,
+        "passive": null,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 2
+      },
+      "pure_recomputing_eval": false,
+      "delay": true,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "length_um": "nonnegative",
+        "neff": "finite",
+        "n_group": "nonnegative",
+        "loss_dB_cm": "nonnegative",
+        "wavelength_nm": "positive"
+      }
+    },
+    {
+      "id": "pcw_phase_modulator",
+      "descriptor": "cl_pcw_phase_modulator",
+      "source": "photonics/pcw_phase_modulator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "drive"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "length_um": 100.0,
+        "neff": 2.31,
+        "n_group": 20.0,
+        "loss_dB_cm": 2.0,
+        "wavelength_nm": 1550.0,
+        "delta_neff_per_V": 0.0002,
+        "delta_loss_per_m_V": 10.0,
+        "reference_n_group": 20.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "length_um": "um",
+        "neff": "1",
+        "n_group": "1",
+        "loss_dB_cm": "dB/cm",
+        "wavelength_nm": "nm",
+        "delta_neff_per_V": "1/V",
+        "delta_loss_per_m_V": "1/(m*V)",
+        "reference_n_group": "1"
+      },
+      "canonical_contract": {
+        "name": "pcw_phase_modulator",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "drive"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "drive",
+          "inc0",
+          "inc1",
+          "inc2",
+          "inc3"
+        ],
+        "optical_ports": 2,
+        "parameters": {
+          "r0": 1,
+          "length_um": 100.0,
+          "neff": 2.31,
+          "n_group": 20,
+          "loss_dB_cm": 2,
+          "wavelength_nm": 1550.0,
+          "delta_neff_per_V": 0.0002,
+          "delta_loss_per_m_V": 10,
+          "reference_n_group": 20
+        },
+        "delay": true,
+        "passive": null,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "V",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "A",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "voltage",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "current",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 2
+      },
+      "pure_recomputing_eval": false,
+      "delay": true,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "length_um": "nonnegative",
+        "neff": "finite",
+        "n_group": "nonnegative",
+        "loss_dB_cm": "nonnegative",
+        "wavelength_nm": "positive",
+        "delta_neff_per_V": "finite",
+        "delta_loss_per_m_V": "finite",
+        "reference_n_group": "positive"
+      }
+    },
+    {
+      "id": "phase_modulator",
+      "descriptor": "cl_phase_modulator",
+      "source": "photonics/phase_modulator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "drive"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "length_um": 100.0,
+        "neff": 2.31,
+        "n_group": 4.34,
+        "loss_dB_cm": 2.0,
+        "wavelength_nm": 1550.0,
+        "delta_neff_per_V": 0.0002,
+        "delta_loss_per_m_V": 10.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "length_um": "um",
+        "neff": "1",
+        "n_group": "1",
+        "loss_dB_cm": "dB/cm",
+        "wavelength_nm": "nm",
+        "delta_neff_per_V": "1/V",
+        "delta_loss_per_m_V": "1/(m*V)"
+      },
+      "canonical_contract": {
+        "name": "phase_modulator",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "drive"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "drive",
+          "inc0",
+          "inc1",
+          "inc2",
+          "inc3"
+        ],
+        "optical_ports": 2,
+        "parameters": {
+          "r0": 1,
+          "length_um": 100.0,
+          "neff": 2.31,
+          "n_group": 4.34,
+          "loss_dB_cm": 2,
+          "wavelength_nm": 1550.0,
+          "delta_neff_per_V": 0.0002,
+          "delta_loss_per_m_V": 10
+        },
+        "delay": true,
+        "passive": null,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "V",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "A",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "voltage",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "current",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 2
+      },
+      "pure_recomputing_eval": false,
+      "delay": true,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "length_um": "nonnegative",
+        "neff": "finite",
+        "n_group": "nonnegative",
+        "loss_dB_cm": "nonnegative",
+        "wavelength_nm": "positive",
+        "delta_neff_per_V": "finite",
+        "delta_loss_per_m_V": "finite"
+      }
+    },
+    {
+      "id": "phase_shifter",
+      "descriptor": "cl_phase_shifter",
+      "source": "photonics/phase_shifter.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "phase_rad": 1.5707963267948966
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "phase_rad": "rad"
+      },
+      "canonical_contract": {
+        "name": "phase_shifter",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "inc0",
+          "inc1"
+        ],
+        "optical_ports": 2,
+        "parameters": {
+          "r0": 1,
+          "phase_rad": 1.5707963267948966
+        },
+        "delay": false,
+        "passive": true,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 1
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "phase_rad": "finite"
+      }
+    },
+    {
+      "id": "photodetector",
+      "descriptor": "cl_photodetector",
+      "source": "photonics/photodetector.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "out"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "responsivity_A_per_W": 1.0,
+        "bandwidth_Hz": 30000000000.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "responsivity_A_per_W": "A/W",
+        "bandwidth_Hz": "Hz"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": true,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "responsivity_A_per_W": "nonnegative",
+        "bandwidth_Hz": "positive"
+      }
+    },
+    {
+      "id": "source",
+      "optical_role": "matched_source",
+      "descriptor": "cl_source",
+      "source": "photonics/source.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "drive"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "ur": 0.0,
+        "ui": 0.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "ur": "sqrt(W)",
+        "ui": "sqrt(W)"
+      },
+      "canonical_contract": {
+        "name": "source",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "drive"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "drive"
+        ],
+        "optical_ports": 1,
+        "parameters": {
+          "r0": 1,
+          "ur": 0,
+          "ui": 0
+        },
+        "delay": false,
+        "passive": null,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "V"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "A"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "voltage"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "current"
+        ],
+        "incident_ports": 0
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "ur": "finite",
+        "ui": "finite"
+      }
+    },
+    {
+      "id": "splitter",
+      "descriptor": "cl_splitter",
+      "source": "photonics/splitter.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "coupling": 0.5
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "coupling": "1"
+      },
+      "canonical_contract": {
+        "name": "splitter",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im",
+          "inc0",
+          "inc1"
+        ],
+        "optical_ports": 3,
+        "parameters": {
+          "r0": 1,
+          "coupling": 0.5
+        },
+        "delay": false,
+        "passive": true,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 1
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "coupling": "unit_interval"
+      }
+    },
+    {
+      "id": "terminator",
+      "descriptor": "cl_terminator",
+      "source": "photonics/terminator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im"
+      ],
+      "parameters": {
+        "r0": 1.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm"
+      },
+      "canonical_contract": {
+        "name": "terminator",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im"
+        ],
+        "optical_ports": 1,
+        "parameters": {
+          "r0": 1
+        },
+        "delay": false,
+        "passive": true,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow"
+        ],
+        "incident_ports": 0
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive"
+      }
+    },
+    {
+      "id": "tunable_filter",
+      "descriptor": "cl_tunable_filter",
+      "source": "photonics/tunable_filter.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "wavelength_nm": 1551.0,
+        "reference_wavelength_nm": 1550.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "wavelength_nm": "nm",
+        "reference_wavelength_nm": "nm"
+      },
+      "canonical_contract": {
+        "name": "tunable_filter",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "s0",
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8",
+          "s9",
+          "s10",
+          "s11",
+          "s12",
+          "s13",
+          "s14",
+          "s15",
+          "s16",
+          "s17",
+          "s18",
+          "s19",
+          "s20",
+          "s21",
+          "s22",
+          "s23"
+        ],
+        "optical_ports": 2,
+        "parameters": {
+          "r0": 1,
+          "wavelength_nm": 1551.0,
+          "reference_wavelength_nm": 1550.0
+        },
+        "delay": false,
+        "passive": null,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 0
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": true,
+      "absolute_time": true,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "wavelength_nm": "positive",
+        "reference_wavelength_nm": "positive"
+      }
+    },
+    {
+      "id": "waveguide",
+      "descriptor": "cl_waveguide",
+      "source": "photonics/waveguide.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "length_um": 100.0,
+        "neff": 2.31,
+        "n_group": 4.34,
+        "loss_dB_cm": 2.0,
+        "wavelength_nm": 1550.0
+      },
+      "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "length_um": "um",
+        "neff": "1",
+        "n_group": "1",
+        "loss_dB_cm": "dB/cm",
+        "wavelength_nm": "nm"
+      },
+      "canonical_contract": {
+        "name": "waveguide",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "inc0",
+          "inc1",
+          "inc2",
+          "inc3"
+        ],
+        "optical_ports": 2,
+        "parameters": {
+          "r0": 1,
+          "length_um": 100.0,
+          "neff": 2.31,
+          "n_group": 4.34,
+          "loss_dB_cm": 2,
+          "wavelength_nm": 1550.0
+        },
+        "delay": true,
+        "passive": null,
+        "unknown_jacobian": true,
+        "rust_parameter_jvp": true,
+        "verilog_a_parameter_jvp": false,
+        "ase": false,
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)"
+        ],
+        "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
+        "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude"
+        ],
+        "incident_ports": 2
+      },
+      "pure_recomputing_eval": false,
+      "delay": true,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "maintained_verilog_a_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "length_um": "nonnegative",
+        "neff": "finite",
+        "n_group": "nonnegative",
+        "loss_dB_cm": "nonnegative",
+        "wavelength_nm": "positive"
+      }
+    },
+    {
+      "id": "bessel1",
+      "descriptor": "cl_bessel1",
+      "source": "electronics/bessel1.va",
+      "domain": "electronics",
+      "ports": [
+        "inp",
+        "out"
+      ],
+      "parameters": {
+        "f3db_Hz": 10000000000.0
+      },
+      "parameter_contract": "Unity DC gain; positive magnitude -3 dB bandwidth. See docs/bandwidth-models.md for phase, drive and loss conventions.",
+      "parameter_units": {
+        "f3db_Hz": "Hz"
+      },
+      "canonical_contract": {
+        "name": "bessel1",
+        "domain": "electronics",
+        "ports": [
+          "inp",
+          "out"
+        ],
+        "variables": [
+          "inp",
+          "out",
+          "i_out"
+        ],
+        "variable_units": [
+          "V",
+          "V",
+          "A"
+        ],
+        "row_units": [
+          "A",
+          "A",
+          "V"
+        ],
+        "variable_kinds": [
+          "voltage",
+          "voltage",
+          "current"
+        ],
+        "row_kinds": [
+          "current",
+          "current",
+          "voltage"
+        ],
+        "optical_ports": 0,
+        "incident_ports": 0,
+        "parameters": {
+          "f3db_Hz": 10000000000.0
+        },
+        "delay": false,
+        "passive": null
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": true,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "generic_bandwidth_source",
+      "parameter_domains": {
+        "f3db_Hz": "positive"
+      }
+    },
+    {
+      "id": "bessel2",
+      "descriptor": "cl_bessel2",
+      "source": "electronics/bessel2.va",
+      "domain": "electronics",
+      "ports": [
+        "inp",
+        "out"
+      ],
+      "parameters": {
+        "f3db_Hz": 10000000000.0,
+        "quality_factor": 0.5773502691896258
+      },
+      "parameter_contract": "Unity DC gain; positive magnitude -3 dB bandwidth. See docs/bandwidth-models.md for phase, drive and loss conventions.",
+      "parameter_units": {
+        "f3db_Hz": "Hz",
+        "quality_factor": "1"
+      },
+      "canonical_contract": {
+        "name": "bessel2",
+        "domain": "electronics",
+        "ports": [
+          "inp",
+          "out"
+        ],
+        "variables": [
+          "inp",
+          "out",
+          "i_out",
+          "x"
+        ],
+        "variable_units": [
+          "V",
+          "V",
+          "A",
+          "V"
+        ],
+        "row_units": [
+          "A",
+          "A",
+          "V",
+          "A"
+        ],
+        "variable_kinds": [
+          "voltage",
+          "voltage",
+          "current",
+          "voltage"
+        ],
+        "row_kinds": [
+          "current",
+          "current",
+          "voltage",
+          "current"
+        ],
+        "optical_ports": 0,
+        "incident_ports": 0,
+        "parameters": {
+          "f3db_Hz": 10000000000.0,
+          "quality_factor": 0.5773502691896258
+        },
+        "delay": false,
+        "passive": null
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": true,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "generic_bandwidth_source",
+      "parameter_domains": {
+        "f3db_Hz": "positive",
+        "quality_factor": "positive"
+      }
+    },
+    {
+      "id": "bessel3",
+      "descriptor": "cl_bessel3",
+      "source": "electronics/bessel3.va",
+      "domain": "electronics",
+      "ports": [
+        "inp",
+        "out"
+      ],
+      "parameters": {
+        "f3db_Hz": 35000000000.0
+      },
+      "parameter_contract": "Unity DC gain; positive magnitude -3 dB bandwidth. See docs/bandwidth-models.md for phase, drive and loss conventions.",
+      "parameter_units": {
+        "f3db_Hz": "Hz"
+      },
+      "canonical_contract": {
+        "name": "bessel3",
+        "domain": "electronics",
+        "ports": [
+          "inp",
+          "out"
+        ],
+        "variables": [
+          "inp",
+          "out",
+          "i_out",
+          "x",
+          "z"
+        ],
+        "variable_units": [
+          "V",
+          "V",
+          "A",
+          "V",
+          "V"
+        ],
+        "row_units": [
+          "A",
+          "A",
+          "V",
+          "A",
+          "A"
+        ],
+        "variable_kinds": [
+          "voltage",
+          "voltage",
+          "current",
+          "voltage",
+          "voltage"
+        ],
+        "row_kinds": [
+          "current",
+          "current",
+          "voltage",
+          "current",
+          "current"
+        ],
+        "optical_ports": 0,
+        "incident_ports": 0,
+        "parameters": {
+          "f3db_Hz": 35000000000.0
+        },
+        "delay": false,
+        "passive": null
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": true,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "generic_bandwidth_source",
+      "parameter_domains": {
+        "f3db_Hz": "positive"
+      }
+    },
+    {
+      "id": "push_pull_mzm",
+      "descriptor": "cl_push_pull_mzm",
+      "source": "photonics/push_pull_mzm.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im",
+        "drive_p",
+        "drive_n"
+      ],
+      "parameters": {
+        "r0": 1.0,
+        "f3db_Hz": 35000000000.0,
+        "vpi_V": 1.0,
+        "bias_phase_rad": 0.0,
+        "splitter_coupling": 0.5,
+        "combiner_coupling": 0.5,
+        "splitter_loss_dB": 0.0,
+        "combiner_loss_dB": 0.0,
+        "arm_loss_dB": 0.0
+      },
+      "parameter_contract": "Reciprocal lumped two-output optical MZM. Unity-DC-gain Bessel3 electrical drive response; positive magnitude -3 dB electrical bandwidth. See docs/bandwidth-models.md for optical phase, loss and imbalance conventions.",
+      "parameter_units": {
+        "r0": "Ohm",
+        "f3db_Hz": "Hz",
+        "vpi_V": "V",
+        "bias_phase_rad": "rad",
+        "splitter_coupling": "1",
+        "combiner_coupling": "1",
+        "splitter_loss_dB": "dB",
+        "combiner_loss_dB": "dB",
+        "arm_loss_dB": "dB"
+      },
+      "canonical_contract": {
+        "name": "push_pull_mzm",
+        "domain": "photonics",
+        "ports": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im",
+          "drive_p",
+          "drive_n"
+        ],
+        "variables": [
+          "p0_re",
+          "p0_im",
+          "p1_re",
+          "p1_im",
+          "p2_re",
+          "p2_im",
+          "drive_p",
+          "drive_n",
+          "a0r",
+          "a0i",
+          "a1r",
+          "a1i",
+          "a2r",
+          "a2i",
+          "vf",
+          "x",
+          "z"
+        ],
+        "variable_units": [
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "sqrt(W*Ohm)",
+          "V",
+          "V",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "V",
+          "V",
+          "V"
+        ],
+        "row_units": [
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "sqrt(W/Ohm)",
+          "A",
+          "A",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "sqrt(W)",
+          "A",
+          "A",
+          "A"
+        ],
+        "variable_kinds": [
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "optical_potential",
+          "voltage",
+          "voltage",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "voltage",
+          "voltage",
+          "voltage"
+        ],
+        "row_kinds": [
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "optical_flow",
+          "current",
+          "current",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "optical_amplitude",
+          "current",
+          "current",
+          "current"
+        ],
+        "optical_ports": 3,
+        "incident_ports": 3,
+        "parameters": {
+          "r0": 1.0,
+          "f3db_Hz": 35000000000.0,
+          "vpi_V": 1.0,
+          "bias_phase_rad": 0.0,
+          "splitter_coupling": 0.5,
+          "combiner_coupling": 0.5,
+          "splitter_loss_dB": 0.0,
+          "combiner_loss_dB": 0.0,
+          "arm_loss_dB": 0.0
+        },
+        "delay": false,
+        "passive": null
+      },
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": true,
+      "absolute_time": false,
+      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "reference_parameter_names": {},
+      "origin": "generic_bandwidth_source",
+      "parameter_domains": {
+        "r0": "positive",
+        "f3db_Hz": "positive",
+        "vpi_V": "positive",
+        "bias_phase_rad": "finite",
+        "splitter_coupling": "unit_interval",
+        "combiner_coupling": "unit_interval",
+        "splitter_loss_dB": "nonnegative",
+        "combiner_loss_dB": "nonnegative",
+        "arm_loss_dB": "nonnegative"
+      }
+    }
+  ],
+  "former_catalog_disposition": {
+    "capacitor": "included",
+    "diode": "included",
+    "inductor": "included",
+    "nonlinear_capacitor": "included",
+    "resistor": "included",
+    "attenuator": "included",
+    "combiner": "included",
+    "complex_linear_attenuator": "included",
+    "coupler": "included",
+    "edfa": "included",
+    "isolator": "included",
+    "laser": "included",
+    "legacy_reflective_splitter": "included",
+    "loopback": "included",
+    "mirror": "included",
+    "nonlinear_attenuator": "included",
+    "pcw": "included",
+    "pcw_phase_modulator": "included",
+    "phase_modulator": "included",
+    "phase_shifter": "included",
+    "photodetector": "included",
+    "source": "included",
+    "splitter": "included",
+    "terminator": "included",
+    "tunable_filter": "included",
+    "waveguide": "included"
+  },
+  "additional_former_builtin_models": [
+    "nmos",
+    "pmos",
+    "zener_diode",
+    "opamp",
+    "transmission_line"
+  ],
+  "host_gates": {
+    "native_scalar_osdi": "explicit qualification required",
+    "bosdi": "separate checked bridge qualification required",
+    "browser": "unqualified",
+    "parameter_ad": false,
+    "purity": false
+  },
+  "unit_contract": "PR #70 (5605dc1): explicit unit suffixes, physical equations/defaults preserved. New ports expose the documented reference-name mapping; runtime uses declared names only."
+}

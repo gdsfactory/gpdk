@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+
+module cl_diode(p, n);
+    inout p, n;
+    electrical p, n;
+    (* type="instance" *) parameter real saturation_current_A=1e-14;
+    (* type="instance" *) parameter real ideality=1;
+    (* type="instance" *) parameter real thermal_voltage_V=0.025850000000000001;
+    real v,tmp;
+    analog begin
+        v=min(5.0,max(-5.0,V(p,n)));
+        I(p,n) <+ saturation_current_A*(exp(v/(ideality*thermal_voltage_V))-1);
+    end
+endmodule

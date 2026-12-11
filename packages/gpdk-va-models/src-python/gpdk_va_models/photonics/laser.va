@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+
+module cl_laser(p0_re, p0_im);
+    inout p0_re, p0_im;
+    cl_optical p0_re, p0_im;
+    (* type="instance" *) parameter real r0=1;
+    (* type="instance" *) parameter real power_dBm=10;
+    (* type="instance" *) parameter real wavelength_nm=1550;
+    (* type="instance" *) parameter real reference_wavelength_nm=1550;
+    (* type="instance" *) parameter real phase_rad=0;
+    real b0,b1;
+    real phi,g;
+    analog begin
+        g=sqrt(exp(power_dBm*2.302585092994046/10)/1000);
+        phi=phase_rad+6.283185307179586*299792458*(1/(wavelength_nm*1e-9)-1/(reference_wavelength_nm*1e-9))*$abstime;
+        b0=g*cos(phi);
+        b1=g*sin(phi);
+        OpticalFlow(p0_re) <+ OpticalPotential(p0_re)/r0-2*b0/sqrt(r0);
+        OpticalFlow(p0_im) <+ OpticalPotential(p0_im)/r0-2*b1/sqrt(r0);
+    end
+endmodule

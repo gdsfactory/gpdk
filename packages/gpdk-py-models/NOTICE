@@ -1,0 +1,9 @@
+GPDK Python model library
+
+The model implementations and lookup data were moved from gpdk/models.
+Copyright (c) 2024 gdsfactory. Distributed under the MIT license in LICENSE.
+
+Runtime model dependencies:
+SAX: https://github.com/flaport/sax
+Circulax (optional): https://github.com/gdsfactory/circulax
+Their respective licenses apply to those separate dependencies.

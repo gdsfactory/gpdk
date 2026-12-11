@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+
+// Port of components/complex_linear_attenuator.rs; positive phase_rad convention.
+module cl_complex_linear_attenuator(p0_re, p0_im, p1_re, p1_im);
+    inout p0_re, p0_im, p1_re, p1_im;
+    cl_optical p0_re, p0_im, p1_re, p1_im;
+    cl_optical_amplitude inc0, inc1, inc2, inc3;
+    (* type="instance" *) parameter real r0=1;
+    (* type="instance" *) parameter real amplitude=0.8;
+    (* type="instance" *) parameter real phase_rad=0.3;
+    real t,u,b0,b1,b2,b3;
+    analog begin
+        t=amplitude*cos(phase_rad); u=amplitude*sin(phase_rad);
+        b0=t*OpticalAmplitude(inc2)-u*OpticalAmplitude(inc3);
+        b1=u*OpticalAmplitude(inc2)+t*OpticalAmplitude(inc3);
+        b2=t*OpticalAmplitude(inc0)-u*OpticalAmplitude(inc1);
+        b3=u*OpticalAmplitude(inc0)+t*OpticalAmplitude(inc1);
+        OpticalFlow(p0_re) <+ (OpticalAmplitude(inc0)-b0)/sqrt(r0);
+        OpticalResidual(inc0) <+ OpticalAmplitude(inc0)+b0-OpticalPotential(p0_re)/sqrt(r0);
+        OpticalFlow(p0_im) <+ (OpticalAmplitude(inc1)-b1)/sqrt(r0);
+        OpticalResidual(inc1) <+ OpticalAmplitude(inc1)+b1-OpticalPotential(p0_im)/sqrt(r0);
+        OpticalFlow(p1_re) <+ (OpticalAmplitude(inc2)-b2)/sqrt(r0);
+        OpticalResidual(inc2) <+ OpticalAmplitude(inc2)+b2-OpticalPotential(p1_re)/sqrt(r0);
+        OpticalFlow(p1_im) <+ (OpticalAmplitude(inc3)-b3)/sqrt(r0);
+        OpticalResidual(inc3) <+ OpticalAmplitude(inc3)+b3-OpticalPotential(p1_im)/sqrt(r0);
+    end
+endmodule

@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+
+module cl_phase_shifter(p0_re, p0_im, p1_re, p1_im);
+    inout p0_re, p0_im, p1_re, p1_im;
+    cl_optical p0_re, p0_im, p1_re, p1_im;
+    cl_optical_amplitude inc0, inc1;
+    (* type="instance" *) parameter real r0=1;
+    (* type="instance" *) parameter real phase_rad=1.5707963267948966;
+    real a2,a3;
+    real b0,b1,b2,b3;
+    real tr,ti;
+    analog begin
+        tr=cos(-phase_rad);
+        ti=sin(-phase_rad);
+        b2=tr*OpticalAmplitude(inc0)-ti*OpticalAmplitude(inc1);
+        b3=ti*OpticalAmplitude(inc0)+tr*OpticalAmplitude(inc1);
+        a2=OpticalPotential(p1_re)/sqrt(r0)-b2;
+        a3=OpticalPotential(p1_im)/sqrt(r0)-b3;
+        b0=tr*a2-ti*a3;
+        b1=ti*a2+tr*a3;
+        OpticalFlow(p0_re) <+ (OpticalAmplitude(inc0)-b0)/sqrt(r0);
+        OpticalResidual(inc0) <+ OpticalAmplitude(inc0)+b0-OpticalPotential(p0_re)/sqrt(r0);
+        OpticalFlow(p0_im) <+ (OpticalAmplitude(inc1)-b1)/sqrt(r0);
+        OpticalResidual(inc1) <+ OpticalAmplitude(inc1)+b1-OpticalPotential(p0_im)/sqrt(r0);
+        OpticalFlow(p1_re) <+ (OpticalPotential(p1_re)/sqrt(r0)-2*b2)/sqrt(r0);
+        OpticalFlow(p1_im) <+ (OpticalPotential(p1_im)/sqrt(r0)-2*b3)/sqrt(r0);
+    end
+endmodule

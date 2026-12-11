@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+module cl_nmos(d, g, s);
+    inout d, g, s;
+    electrical d, g, s;
+    real gate,drain,threshold,over,shape;
+    (* type="instance" *) parameter real transconductance_A_per_V2=2e-5;
+    (* type="instance" *) parameter real width_m=10e-6;
+    (* type="instance" *) parameter real length_m=1e-6;
+    (* type="instance" *) parameter real threshold_voltage_V=1;
+    (* type="instance" *) parameter real channel_modulation_per_V=0;
+    analog begin
+        gate=1*V(g,s); drain=1*V(d,s);
+        threshold=threshold_voltage_V; over=gate-threshold;
+        if (gate<=threshold) shape=0;
+        else if (drain<over) shape=over*drain-0.5*drain*drain;
+        else shape=0.5*over*over;
+        I(d,s) <+ 1*transconductance_A_per_V2*(width_m/length_m)*shape*(1+channel_modulation_per_V*drain);
+    end
+endmodule

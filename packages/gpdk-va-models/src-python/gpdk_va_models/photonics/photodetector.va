@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+
+module cl_photodetector(p0_re, p0_im, out);
+    inout p0_re, p0_im, out;
+    cl_optical p0_re, p0_im;
+    electrical out;
+    cl_current_state s0;
+    (* type="instance" *) parameter real r0=1;
+    (* type="instance" *) parameter real responsivity_A_per_W=1;
+    (* type="instance" *) parameter real bandwidth_Hz=30000000000;
+    real power_in;
+    analog begin
+        power_in=(OpticalPotential(p0_re)*OpticalPotential(p0_re)+OpticalPotential(p0_im)*OpticalPotential(p0_im))/r0;
+        I(out) <+ -StateCurrent(s0);
+        CurrentResidual(s0) <+ StateCurrent(s0)-responsivity_A_per_W*power_in;
+        CurrentResidual(s0) <+ ddt(StateCurrent(s0)/(6.283185307179586*bandwidth_Hz));
+        OpticalFlow(p0_re) <+ OpticalPotential(p0_re)/r0;
+        OpticalFlow(p0_im) <+ OpticalPotential(p0_im)/r0;
+    end
+endmodule

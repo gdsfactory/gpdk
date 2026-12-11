@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+
+module cl_resistor(p, n);
+    inout p, n;
+    electrical p, n;
+    (* type="instance" *) parameter real resistance_ohm=1000;
+    analog begin
+        I(p,n) <+ V(p,n)/resistance_ohm;
+    end
+endmodule

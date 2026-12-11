@@ -1,2 +1,4 @@
 *.gds binary
 *.oas binary
+
+/packages/gpdk-va-models/** text eol=lf

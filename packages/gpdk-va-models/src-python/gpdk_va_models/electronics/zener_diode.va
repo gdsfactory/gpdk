@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+module cl_zener_diode(p, neg);
+    inout p, neg;
+    electrical p, neg;
+    real v,thermal,current;
+    (* type="instance" *) parameter real breakdown_voltage_V=5;
+    (* type="instance" *) parameter real saturation_current_A=1e-12;
+    (* type="instance" *) parameter real ideality=1;
+    (* type="instance" *) parameter real thermal_voltage_V=0.02585;
+    analog begin
+        v=V(p,neg); thermal=ideality*thermal_voltage_V;
+        current=saturation_current_A*(exp(v/thermal)-1);
+        if (v < -breakdown_voltage_V) current=current-saturation_current_A*(exp(-(v+breakdown_voltage_V)/thermal)-1);
+        I(p,neg) <+ current;
+    end
+endmodule
