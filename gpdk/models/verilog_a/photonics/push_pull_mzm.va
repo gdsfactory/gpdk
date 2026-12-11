@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: Apache-2.0
+// Reciprocal lumped push-pull MZM: ideal drive sensing, third-order Bessel
+// bandwidth, real splitter, quadrature 2x2 combiner, two accessible outputs.
+// Internal optical nets are analytically eliminated; no propagation delay or PN law.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+module cl_push_pull_mzm(p0_re, p0_im, p1_re, p1_im, p2_re, p2_im, drive_p, drive_n);
+    inout p0_re, p0_im, p1_re, p1_im, p2_re, p2_im, drive_p, drive_n;
+    cl_optical p0_re, p0_im, p1_re, p1_im, p2_re, p2_im;
+    electrical drive_p, drive_n, vf, x, z;
+    cl_optical_amplitude a0r,a0i,a1r,a1i,a2r,a2i;
+    (* type="instance" *) parameter real r0=1.0;
+    (* type="instance" *) parameter real f3db_Hz=35000000000.0;
+    (* type="instance" *) parameter real vpi_V=1.0;
+    (* type="instance" *) parameter real bias_phase_rad=0.0;
+    (* type="instance" *) parameter real splitter_coupling=0.5;
+    (* type="instance" *) parameter real combiner_coupling=0.5;
+    (* type="instance" *) parameter real splitter_loss_dB=0.0;
+    (* type="instance" *) parameter real combiner_loss_dB=0.0;
+    (* type="instance" *) parameter real arm_loss_dB=0.0;
+    real w,phi,loss,su,sl,cu,cl,t1r,t1i,t2r,t2i,b0r,b0i,b1r,b1i,b2r,b2i;
+    analog begin
+        w=6.283185307179586*f3db_Hz/1.7556723686812106;
+        I(vf) <+ V(vf)-V(drive_p,drive_n)+V(x)+0.4*V(z)+ddt(V(z))/(15*w);
+        I(x) <+ V(x)-ddt(V(vf))/w;
+        I(z) <+ V(z)-ddt(V(x))/w;
+        phi=0.5*(bias_phase_rad+3.141592653589793*V(vf)/vpi_V);
+        loss=pow(10,-(splitter_loss_dB+combiner_loss_dB+arm_loss_dB)/20);
+        su=sqrt(splitter_coupling); sl=sqrt(1-splitter_coupling);
+        cu=sqrt(combiner_coupling); cl=sqrt(1-combiner_coupling);
+        // Splitter has real amplitudes; combiner uses [[cu,-j*cl],[-j*cl,cu]].
+        // Upper/lower arms have exp(+j*phi), exp(-j*phi).
+        t1r=loss*(su*cu*cos(phi)-sl*cl*sin(phi));
+        t1i=loss*(su*cu*sin(phi)-sl*cl*cos(phi));
+        t2r=loss*(su*cl*sin(phi)+sl*cu*cos(phi));
+        t2i=-loss*(su*cl*cos(phi)+sl*cu*sin(phi));
+        b0r=t1r*OpticalAmplitude(a1r)-t1i*OpticalAmplitude(a1i)+t2r*OpticalAmplitude(a2r)-t2i*OpticalAmplitude(a2i);
+        b0i=t1i*OpticalAmplitude(a1r)+t1r*OpticalAmplitude(a1i)+t2i*OpticalAmplitude(a2r)+t2r*OpticalAmplitude(a2i);
+        OpticalFlow(p0_re) <+ (OpticalAmplitude(a0r)-b0r)/sqrt(r0);
+        OpticalResidual(a0r) <+ OpticalAmplitude(a0r)+b0r-OpticalPotential(p0_re)/sqrt(r0);
+        OpticalFlow(p0_im) <+ (OpticalAmplitude(a0i)-b0i)/sqrt(r0);
+        OpticalResidual(a0i) <+ OpticalAmplitude(a0i)+b0i-OpticalPotential(p0_im)/sqrt(r0);
+        b1r=t1r*OpticalAmplitude(a0r)-t1i*OpticalAmplitude(a0i);
+        b1i=t1i*OpticalAmplitude(a0r)+t1r*OpticalAmplitude(a0i);
+        OpticalFlow(p1_re) <+ (OpticalAmplitude(a1r)-b1r)/sqrt(r0);
+        OpticalResidual(a1r) <+ OpticalAmplitude(a1r)+b1r-OpticalPotential(p1_re)/sqrt(r0);
+        OpticalFlow(p1_im) <+ (OpticalAmplitude(a1i)-b1i)/sqrt(r0);
+        OpticalResidual(a1i) <+ OpticalAmplitude(a1i)+b1i-OpticalPotential(p1_im)/sqrt(r0);
+        b2r=t2r*OpticalAmplitude(a0r)-t2i*OpticalAmplitude(a0i);
+        b2i=t2i*OpticalAmplitude(a0r)+t2r*OpticalAmplitude(a0i);
+        OpticalFlow(p2_re) <+ (OpticalAmplitude(a2r)-b2r)/sqrt(r0);
+        OpticalResidual(a2r) <+ OpticalAmplitude(a2r)+b2r-OpticalPotential(p2_re)/sqrt(r0);
+        OpticalFlow(p2_im) <+ (OpticalAmplitude(a2i)-b2i)/sqrt(r0);
+        OpticalResidual(a2i) <+ OpticalAmplitude(a2i)+b2i-OpticalPotential(p2_im)/sqrt(r0);
+    end
+endmodule

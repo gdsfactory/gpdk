@@ -1,0 +1,71 @@
+# Generic Verilog-A models
+
+GPDK owns the Verilog-A sources, catalog, licenses, compiler pins and model
+wheel build. The sources live in `electronics/` and `photonics/`.
+
+Installing GPDK also installs the matching `gpdk-models` platform wheel.
+Simulator users can install `gpdk-models` alone, without layout dependencies.
+The companion has no Python runtime dependencies and never compiles or downloads
+models during installation. Its `manifest()` function returns the installed
+manifest path and the SHA-256 identity pinned when the wheel was built:
+
+```python
+import gpdk_models
+
+path, sha256 = gpdk_models.manifest()
+```
+
+The manifest describes each OSDI 0.5 binary, its descriptor, terminals,
+parameters, target and checksum. A simulator can load these files directly.
+Descriptor names and physical equations are unchanged; the pack identity is
+`gpdk-generic-models@0.2.0`. The pack schema version is independent of the Python
+package version. GPDK and its companion package use matching release versions.
+
+## Producer verification
+
+CI builds the pinned `cdaunt/OpenVAF` fork with its locked compiler toolchain,
+compiles all 35 models for a generic CPU, and loads every binary to check its
+OSDI ABI, descriptor name and terminal count. Native binary architecture and
+SHA-256 checks precede loading. Each wheel contains these exact verified files.
+
+On Linux, CI additionally builds the public VACASK revision pinned in
+`vacask.json`, using the locked `tools/model-verification/pixi.lock` environment. A pinned
+build-only patch selects shared Boost libraries for that environment; it changes
+no simulator equations. VACASK loads every model and checks a resistor divider,
+diode DC current, RC AC transfer and RC transient step response against analytic
+values. The numerical results must pass before publishing Linux artifacts.
+macOS and Windows currently receive descriptor/load checks, without VACASK
+numerical checks. `qualification.json` describes the bounded coverage; broader
+photonic, delay, parameter-domain, noise and nonlinear dynamic verification
+remains future work. This is basic producer verification, not full qualification.
+
+The native dependency audit rejects non-system libraries and checks the declared
+minimum runtime versions (glibc 2.34, macOS 13, Windows x86_64). Distribution uses
+platform wheels independent of Python's extension ABI. Native archives and
+checksums are also attached to GPDK releases.
+
+## Local reproduction
+
+Select an explicit OpenVAF-r executable built from `compiler.json`. It is a
+build prerequisite, not an installed-package dependency:
+
+```sh
+python gpdk/models/verilog_a/build.py --openvaf /path/to/openvaf-r --output build/models
+pixi install --locked --manifest-path tools/model-verification/pixi.toml
+pixi run --manifest-path tools/model-verification/pixi.toml python gpdk/models/verilog_a/prepare_vacask.py --source build/vacask-verifier --openvaf /path/to/openvaf-r
+pixi run --manifest-path tools/model-verification/pixi.toml python gpdk/models/verilog_a/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json --vacask build/vacask-verifier/build/simulator/vacask
+python gpdk/models/verilog_a/distribute.py --manifest build/models/manifest.json --qualification build/models/qualification.json --release-tag gpdk-candidate --output build/audited
+```
+
+Extract the audited archive into a fresh directory, set `GPDK_MODELS_PACK` to
+that directory, then run `python -m build --wheel gpdk/models/verilog_a`.
+The wheel builder rejects absent verification, mismatched source/catalog/builder
+hashes, incomplete inventories, wrong architectures and changed binaries.
+Companion build output is stored outside the GPDK package tree.
+
+For source development, `uv` explicitly selects the local editable companion
+through GPDK's source override. This contains sources only; calling `manifest()`
+requires an installed artifact wheel and gives a clear error otherwise.
+Tag release workflows publish companion wheels before the main package and
+support retrying an existing tag. Package publication follows the repository's
+normal version-bump and release process.

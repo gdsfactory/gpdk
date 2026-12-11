@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+
+module cl_capacitor(p, n);
+    inout p, n;
+    electrical p, n;
+    (* type="instance" *) parameter real capacitance_F=1e-08;
+    (* type="instance" *) parameter real gamma=0;
+    analog begin
+        I(p,n) <+ ddt(capacitance_F*(V(p,n)+gamma*V(p,n)*V(p,n)*V(p,n)));
+    end
+endmodule

@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+
+module cl_tunable_filter(p0_re, p0_im, p1_re, p1_im);
+    inout p0_re, p0_im, p1_re, p1_im;
+    cl_optical p0_re, p0_im, p1_re, p1_im;
+    cl_optical_amplitude s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23;
+    (* type="instance" *) parameter real r0=1;
+    (* type="instance" *) parameter real wavelength_nm=1551;
+    (* type="instance" *) parameter real reference_wavelength_nm=1550;
+    real a0,a1,a2,a3;
+    real b0,b1,b2,b3;
+    real theta,c,s;
+    analog begin
+        theta=6.283185307179586*299792458*(1/(wavelength_nm*1e-9)-1/(reference_wavelength_nm*1e-9))*$abstime;
+        c=cos(theta); s=sin(theta);
+        b0=0.2347141585877207*(c*OpticalAmplitude(s17)-s*OpticalAmplitude(s23));
+        b1=0.2347141585877207*(s*OpticalAmplitude(s17)+c*OpticalAmplitude(s23));
+        b2=0.2347141585877207*(c*OpticalAmplitude(s5)-s*OpticalAmplitude(s11));
+        b3=0.2347141585877207*(s*OpticalAmplitude(s5)+c*OpticalAmplitude(s11));
+        a0=OpticalPotential(p0_re)/sqrt(r0)-b0;
+        a1=OpticalPotential(p0_im)/sqrt(r0)-b1;
+        a2=OpticalPotential(p1_re)/sqrt(r0)-b2;
+        a3=OpticalPotential(p1_im)/sqrt(r0)-b3;
+        OpticalResidual(s0) <+ 3.034545479782387*OpticalAmplitude(s0)+4.604233134433859*OpticalAmplitude(s1)+4.428868818445329*OpticalAmplitude(s2)+2.840122475453116*OpticalAmplitude(s3)+1.154657487839621*OpticalAmplitude(s4)+0.2347141585877208*OpticalAmplitude(s5)-(c*a0+s*a1);
+        OpticalResidual(s0) <+ 1e-12*ddt(OpticalAmplitude(s0));
+        OpticalResidual(s1) <+ -OpticalAmplitude(s0);
+        OpticalResidual(s1) <+ 1e-12*ddt(OpticalAmplitude(s1));
+        OpticalResidual(s2) <+ -OpticalAmplitude(s1);
+        OpticalResidual(s2) <+ 1e-12*ddt(OpticalAmplitude(s2));
+        OpticalResidual(s3) <+ -OpticalAmplitude(s2);
+        OpticalResidual(s3) <+ 1e-12*ddt(OpticalAmplitude(s3));
+        OpticalResidual(s4) <+ -OpticalAmplitude(s3);
+        OpticalResidual(s4) <+ 1e-12*ddt(OpticalAmplitude(s4));
+        OpticalResidual(s5) <+ -OpticalAmplitude(s4);
+        OpticalResidual(s5) <+ 1e-12*ddt(OpticalAmplitude(s5));
+        OpticalResidual(s6) <+ 3.034545479782387*OpticalAmplitude(s6)+4.604233134433859*OpticalAmplitude(s7)+4.428868818445329*OpticalAmplitude(s8)+2.840122475453116*OpticalAmplitude(s9)+1.154657487839621*OpticalAmplitude(s10)+0.2347141585877208*OpticalAmplitude(s11)-(c*a1-s*a0);
+        OpticalResidual(s6) <+ 1e-12*ddt(OpticalAmplitude(s6));
+        OpticalResidual(s7) <+ -OpticalAmplitude(s6);
+        OpticalResidual(s7) <+ 1e-12*ddt(OpticalAmplitude(s7));
+        OpticalResidual(s8) <+ -OpticalAmplitude(s7);
+        OpticalResidual(s8) <+ 1e-12*ddt(OpticalAmplitude(s8));
+        OpticalResidual(s9) <+ -OpticalAmplitude(s8);
+        OpticalResidual(s9) <+ 1e-12*ddt(OpticalAmplitude(s9));
+        OpticalResidual(s10) <+ -OpticalAmplitude(s9);
+        OpticalResidual(s10) <+ 1e-12*ddt(OpticalAmplitude(s10));
+        OpticalResidual(s11) <+ -OpticalAmplitude(s10);
+        OpticalResidual(s11) <+ 1e-12*ddt(OpticalAmplitude(s11));
+        OpticalResidual(s12) <+ 3.034545479782387*OpticalAmplitude(s12)+4.604233134433859*OpticalAmplitude(s13)+4.428868818445329*OpticalAmplitude(s14)+2.840122475453116*OpticalAmplitude(s15)+1.154657487839621*OpticalAmplitude(s16)+0.2347141585877208*OpticalAmplitude(s17)-(c*a2+s*a3);
+        OpticalResidual(s12) <+ 1e-12*ddt(OpticalAmplitude(s12));
+        OpticalResidual(s13) <+ -OpticalAmplitude(s12);
+        OpticalResidual(s13) <+ 1e-12*ddt(OpticalAmplitude(s13));
+        OpticalResidual(s14) <+ -OpticalAmplitude(s13);
+        OpticalResidual(s14) <+ 1e-12*ddt(OpticalAmplitude(s14));
+        OpticalResidual(s15) <+ -OpticalAmplitude(s14);
+        OpticalResidual(s15) <+ 1e-12*ddt(OpticalAmplitude(s15));
+        OpticalResidual(s16) <+ -OpticalAmplitude(s15);
+        OpticalResidual(s16) <+ 1e-12*ddt(OpticalAmplitude(s16));
+        OpticalResidual(s17) <+ -OpticalAmplitude(s16);
+        OpticalResidual(s17) <+ 1e-12*ddt(OpticalAmplitude(s17));
+        OpticalResidual(s18) <+ 3.034545479782387*OpticalAmplitude(s18)+4.604233134433859*OpticalAmplitude(s19)+4.428868818445329*OpticalAmplitude(s20)+2.840122475453116*OpticalAmplitude(s21)+1.154657487839621*OpticalAmplitude(s22)+0.2347141585877208*OpticalAmplitude(s23)-(c*a3-s*a2);
+        OpticalResidual(s18) <+ 1e-12*ddt(OpticalAmplitude(s18));
+        OpticalResidual(s19) <+ -OpticalAmplitude(s18);
+        OpticalResidual(s19) <+ 1e-12*ddt(OpticalAmplitude(s19));
+        OpticalResidual(s20) <+ -OpticalAmplitude(s19);
+        OpticalResidual(s20) <+ 1e-12*ddt(OpticalAmplitude(s20));
+        OpticalResidual(s21) <+ -OpticalAmplitude(s20);
+        OpticalResidual(s21) <+ 1e-12*ddt(OpticalAmplitude(s21));
+        OpticalResidual(s22) <+ -OpticalAmplitude(s21);
+        OpticalResidual(s22) <+ 1e-12*ddt(OpticalAmplitude(s22));
+        OpticalResidual(s23) <+ -OpticalAmplitude(s22);
+        OpticalResidual(s23) <+ 1e-12*ddt(OpticalAmplitude(s23));
+        OpticalFlow(p0_re) <+ (OpticalPotential(p0_re)/sqrt(r0)-2*b0)/sqrt(r0);
+        OpticalFlow(p0_im) <+ (OpticalPotential(p0_im)/sqrt(r0)-2*b1)/sqrt(r0);
+        OpticalFlow(p1_re) <+ (OpticalPotential(p1_re)/sqrt(r0)-2*b2)/sqrt(r0);
+        OpticalFlow(p1_im) <+ (OpticalPotential(p1_im)/sqrt(r0)-2*b3)/sqrt(r0);
+    end
+endmodule

@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+
+module cl_coupler(p0_re, p0_im, p1_re, p1_im, p2_re, p2_im, p3_re, p3_im);
+    inout p0_re, p0_im, p1_re, p1_im, p2_re, p2_im, p3_re, p3_im;
+    cl_optical p0_re, p0_im, p1_re, p1_im, p2_re, p2_im, p3_re, p3_im;
+    cl_optical_amplitude inc0, inc1, inc2, inc3;
+    (* type="instance" *) parameter real r0=1;
+    (* type="instance" *) parameter real coupling=0.5;
+    real a4,a5,a6,a7;
+    real b0,b1,b2,b3,b4,b5,b6,b7;
+    real t,k;
+    analog begin
+        t=sqrt(1-coupling); k=sqrt(coupling);
+        b4=t*OpticalAmplitude(inc0)+k*OpticalAmplitude(inc3);
+        b5=t*OpticalAmplitude(inc1)-k*OpticalAmplitude(inc2);
+        b6=t*OpticalAmplitude(inc2)+k*OpticalAmplitude(inc1);
+        b7=t*OpticalAmplitude(inc3)-k*OpticalAmplitude(inc0);
+        a4=OpticalPotential(p2_re)/sqrt(r0)-b4;
+        a5=OpticalPotential(p2_im)/sqrt(r0)-b5;
+        a6=OpticalPotential(p3_re)/sqrt(r0)-b6;
+        a7=OpticalPotential(p3_im)/sqrt(r0)-b7;
+        b0=t*a4+k*a7;
+        b1=t*a5-k*a6;
+        b2=t*a6+k*a5;
+        b3=t*a7-k*a4;
+        OpticalFlow(p0_re) <+ (OpticalAmplitude(inc0)-b0)/sqrt(r0);
+        OpticalResidual(inc0) <+ OpticalAmplitude(inc0)+b0-OpticalPotential(p0_re)/sqrt(r0);
+        OpticalFlow(p0_im) <+ (OpticalAmplitude(inc1)-b1)/sqrt(r0);
+        OpticalResidual(inc1) <+ OpticalAmplitude(inc1)+b1-OpticalPotential(p0_im)/sqrt(r0);
+        OpticalFlow(p1_re) <+ (OpticalAmplitude(inc2)-b2)/sqrt(r0);
+        OpticalResidual(inc2) <+ OpticalAmplitude(inc2)+b2-OpticalPotential(p1_re)/sqrt(r0);
+        OpticalFlow(p1_im) <+ (OpticalAmplitude(inc3)-b3)/sqrt(r0);
+        OpticalResidual(inc3) <+ OpticalAmplitude(inc3)+b3-OpticalPotential(p1_im)/sqrt(r0);
+        OpticalFlow(p2_re) <+ (OpticalPotential(p2_re)/sqrt(r0)-2*b4)/sqrt(r0);
+        OpticalFlow(p2_im) <+ (OpticalPotential(p2_im)/sqrt(r0)-2*b5)/sqrt(r0);
+        OpticalFlow(p3_re) <+ (OpticalPotential(p3_re)/sqrt(r0)-2*b6)/sqrt(r0);
+        OpticalFlow(p3_im) <+ (OpticalPotential(p3_im)/sqrt(r0)-2*b7)/sqrt(r0);
+    end
+endmodule

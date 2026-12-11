@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+module cl_inductor(p, n);
+    inout p, n;
+    electrical p, n;
+    (* type="instance" *) parameter real inductance_H=1e-9;
+    analog begin
+        V(p,n) <+ inductance_H*ddt(I(p,n));
+    end
+endmodule

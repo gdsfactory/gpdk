@@ -38,3 +38,10 @@ models for every layer.
 The project silicon card used by gsim is valid from 1.357 to 11.04 µm. This is
 not an O-band material model. A material name in the stack does not guarantee
 that a matching optical model is available for that solver.
+
+## Compiled circuit models
+
+The generic Verilog-A sources live in [Verilog-A models](gpdk/models/verilog_a/README.md).
+GPDK depends on the matching `gpdk-models` platform wheel, so a released GPDK
+installation includes compiled models without a local model compiler. Standalone
+OSDI simulator users can install only `gpdk-models` to avoid layout dependencies.

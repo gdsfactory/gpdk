@@ -1,0 +1,125 @@
+name: Compiled GPDK models
+on:
+  pull_request:
+    paths:
+      - 'gpdk/models/verilog_a/**'
+      - 'tools/model-verification/**'
+      - 'pyproject.toml'
+      - '.github/workflows/model-pack.yml'
+      - '.github/workflows/release.yml'
+      - '.gitattributes'
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref containing the model sources to publish
+        type: string
+        required: false
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-linux
+          - os: macos-15
+            target: aarch64-macos
+          - os: macos-15-intel
+            target: x86_64-macos
+          - os: windows-2022
+            target: x86_64-windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: rustup toolchain install 1.94.0 --profile minimal
+      - run: python -m pip install build setuptools wheel
+      - run: python -m unittest discover -s gpdk/models/verilog_a/tests -v
+      - name: Fetch and verify pinned compiler inputs
+        run: python gpdk/models/verilog_a/prepare_compiler.py build/openvaf-source
+      - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
+        with:
+          pixi-version: v0.76.1
+          manifest-path: build/openvaf-source/pixi.toml
+          locked: true
+          cache: false
+      - name: Build and verify portable compiler
+        working-directory: build/openvaf-source
+        run: |
+          pixi run build
+          binary=target/release/openvaf-r
+          if [[ "$RUNNER_OS" == Windows ]]; then binary="$binary.exe"; fi
+          pixi run python ci/compiler/check_metadata.py "$binary" build/metadata-check
+          pixi run python ci/compiler/package.py "$binary" '${{ matrix.target }}'
+          for archive in build/compiler-dist/openvaf-r-osdi05-*.zip; do
+            python ci/compiler/verify_portable.py "$archive" .pixi/envs/default
+          done
+      - name: Compile GPDK sources
+        run: |
+          commit=$(git -C build/openvaf-source rev-parse HEAD)
+          bundle="build/openvaf-source/build/openvaf-r-osdi05-${{ matrix.target }}-$commit"
+          binary="$bundle/bin/openvaf-r"
+          if [[ "$RUNNER_OS" == Windows ]]; then binary="$binary.exe"; fi
+          python gpdk/models/verilog_a/build.py --openvaf "$binary" --compiler-provenance "$(cat gpdk/models/verilog_a/compiler.json)" --compiler-runtime-provenance "$(cat "$bundle/provenance.json")" --output build/models
+      - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
+        if: runner.os == 'Linux'
+        with:
+          pixi-version: v0.76.1
+          manifest-path: tools/model-verification/pixi.toml
+          locked: true
+          cache: false
+      - name: Build pinned VACASK verifier
+        if: runner.os == 'Linux'
+        run: |
+          pixi run --manifest-path tools/model-verification/pixi.toml python gpdk/models/verilog_a/prepare_vacask.py --source build/vacask-verifier --openvaf build/openvaf-source/target/release/openvaf-r
+      - name: Verify native descriptors and basic VACASK numerical cases
+        if: runner.os == 'Linux'
+        run: |
+          pixi run --manifest-path tools/model-verification/pixi.toml python gpdk/models/verilog_a/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json --vacask build/vacask-verifier/build/simulator/vacask
+      - name: Verify native descriptors
+        if: runner.os != 'Linux'
+        run: python gpdk/models/verilog_a/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json
+      - name: Audit native runtime dependencies
+        run: |
+          inspector=build/openvaf-source/.pixi/envs/default/Library/bin/llvm-objdump.exe
+          python gpdk/models/verilog_a/distribute.py --manifest build/models/manifest.json --qualification build/models/qualification.json --release-tag gpdk-candidate --output build/audited --windows-objdump "$inspector"
+          python -c "import pathlib,tarfile; a=next(pathlib.Path('build/audited').glob('*.tar.gz')); tarfile.open(a).extractall('build/qualified', filter='data')"
+      - name: Build platform wheel from exact qualified artifacts
+        env:
+          GPDK_MODELS_PACK: ${{ github.workspace }}/build/qualified
+        run: python -m build --wheel --outdir dist gpdk/models/verilog_a
+      - name: Verify installed wheel without source/build tools
+        run: |
+          python -m venv build/consumer
+          python_path=build/consumer/bin/python
+          if [[ "$RUNNER_OS" == Windows ]]; then python_path=build/consumer/Scripts/python.exe; fi
+          "$python_path" -m pip install --no-deps dist/*.whl
+          "$python_path" -I -c "import gpdk_models; path,pin=gpdk_models.manifest(); assert path.is_file(); assert len(pin)==64"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gpdk-models-${{ matrix.target }}
+          path: |
+            dist/*.whl
+            build/audited/*.tar.gz
+          if-no-files-found: error
+      - name: Retain failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gpdk-models-failure-${{ matrix.target }}
+          path: build/models/
+          if-no-files-found: ignore

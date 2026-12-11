@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+
+module cl_terminator(p0_re, p0_im);
+    inout p0_re, p0_im;
+    cl_optical p0_re, p0_im;
+    (* type="instance" *) parameter real r0=1;
+    analog begin
+        OpticalFlow(p0_re) <+ OpticalPotential(p0_re)/r0;
+        OpticalFlow(p0_im) <+ OpticalPotential(p0_im)/r0;
+    end
+endmodule

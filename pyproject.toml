@@ -17,6 +17,7 @@ classifiers = [
   "Operating System :: OS Independent"
 ]
 dependencies = [
+  "gpdk-models==0.0.1",
   "gdsfactory~=9.51.0",
   "gplugins[sax]~=2.1.0",
   "doroutes>=1.5,<1.7",
@@ -72,7 +73,7 @@ femwell = [
 ]
 
 [tool.codespell]
-ignore-words-list = "te, te/tm, ba, fpr, fpr_spacing, ro, nd, donot, schem, distrubuted, intered, thi, whe, Aline, Adrea"
+ignore-words-list = "te, te/tm, ba, fpr, fpr_spacing, ro, nd, donot, schem, distrubuted, intered, thi, whe, Aline, Adrea, inout"
 
 [tool.gdsfactoryplus]
 name = "gpdk"
@@ -144,7 +145,7 @@ convention = "google"
 "*" = ["klayout/**/*", "gds/**/*"]
 
 [tool.tbump]
-file = [{ src = "README.md" }, { src = "pyproject.toml" }, { src = "gpdk/__init__.py" }]
+file = [{ src = "README.md" }, { src = "pyproject.toml" }, { src = "gpdk/__init__.py" }, { src = "gpdk/models/verilog_a/pyproject.toml" }]
 
 [tool.tbump.git]
 message_template = "Bump to {new_version}"
@@ -183,3 +184,8 @@ required-environments = [
 # Admit only the published gsim 0.10.0 artifacts during the global cooldown.
 # Remove this override after 2026-11-20 21:04:12 UTC.
 gsim = "2026-11-13T21:04:12Z"
+
+[tool.uv.sources]
+# Source development can run layout checks before model wheels are released.
+# Published metadata retains the exact gpdk-models dependency above.
+gpdk-models = { path = "gpdk/models/verilog_a", editable = true }

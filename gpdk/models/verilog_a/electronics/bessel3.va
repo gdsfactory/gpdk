@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// Unity-gain, infinite-input-impedance, ideal voltage-output low-pass.
+// f3db_Hz is the magnitude -3 dB bandwidth, not a pole frequency.
+`include "disciplines.vams"
+module cl_bessel3(inp, out);
+    inout inp, out;
+    electrical inp, out, x, z;
+    (* type="instance" *) parameter real f3db_Hz=35000000000.0;
+    real w;
+    analog begin
+        w=6.283185307179586*f3db_Hz/1.7556723686812106;
+        V(out) <+ V(inp)-V(x)-0.4*V(z)-ddt(V(z))/(15*w);
+        I(x) <+ V(x)-ddt(V(out))/w;
+        I(z) <+ V(z)-ddt(V(x))/w;
+    end
+endmodule

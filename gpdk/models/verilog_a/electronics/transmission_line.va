@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+module cl_transmission_line(p1, p2);
+    inout p1, p2;
+    electrical p1, p2;
+    electrical a1,a2;
+    real b1,b2;
+    (* type="instance" *) parameter real delay_s=1e-9;
+    (* type="instance" *) parameter real impedance_ohm=50;
+    (* type="instance" *) parameter real amplitude_transmission=1;
+    analog begin
+        b1=absdelay(amplitude_transmission*V(a2),delay_s);
+        b2=absdelay(amplitude_transmission*V(a1),delay_s);
+        I(p1) <+ (V(a1)-b1)/impedance_ohm;
+        I(p2) <+ (V(a2)-b2)/impedance_ohm;
+        I(a1) <+ V(p1)-V(a1)-b1;
+        I(a2) <+ V(p2)-V(a2)-b2;
+    end
+endmodule

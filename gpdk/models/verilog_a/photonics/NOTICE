@@ -1,0 +1,16 @@
+GPDK generic model library
+
+The maintained Verilog-A model laws are ports from SAX or Circulax, as
+confirmed by the project owner on 2026-11-13. They are distributed under
+the Apache License, Version 2.0. Modifications include Verilog-A ports,
+physical optical terminals, dynamic states and accepted-history equations.
+
+Upstream attribution:
+SAX: https://github.com/flaport/sax
+Circulax: https://github.com/gdsfactory/circulax
+Copyright 2025 Floris Laporte (retained from both upstream LICENSE files).
+
+Reference checkouts inspected for their Apache-2.0 licenses:
+SAX f90441799eb3f533d03643e96322951da788a4e0
+Circulax 9a8a9daffd5687aec09e06d89234f5bab2524b4d
+These identify the license checks, not the original port revisions.

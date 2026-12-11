@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+
+module cl_legacy_reflective_splitter(p0_re, p0_im, p1_re, p1_im, p2_re, p2_im);
+    inout p0_re, p0_im, p1_re, p1_im, p2_re, p2_im;
+    cl_optical p0_re, p0_im, p1_re, p1_im, p2_re, p2_im;
+    cl_optical_amplitude inc0, inc1, inc2, inc3, inc4, inc5;
+    (* type="instance" *) parameter real r0=1;
+    (* type="instance" *) parameter real coupling=0.5;
+    (* type="instance" *) parameter real reflectionone=0.10000000000000001;
+    (* type="instance" *) parameter real reflectiontwo1=0.10000000000000001;
+    (* type="instance" *) parameter real reflectiontwo2=0.10000000000000001;
+    real b0,b1,b2,b3,b4,b5;
+    real t,k;
+    analog begin
+        t=sqrt(coupling); k=sqrt(1-coupling);
+        b0=t*OpticalAmplitude(inc2)+k*OpticalAmplitude(inc4)+reflectionone*OpticalAmplitude(inc0);
+        b1=t*OpticalAmplitude(inc3)+k*OpticalAmplitude(inc5)+reflectionone*OpticalAmplitude(inc1);
+        b2=t*OpticalAmplitude(inc0)+reflectiontwo1*OpticalAmplitude(inc2);
+        b3=t*OpticalAmplitude(inc1)+reflectiontwo1*OpticalAmplitude(inc3);
+        b4=k*OpticalAmplitude(inc0)+reflectiontwo2*OpticalAmplitude(inc4);
+        b5=k*OpticalAmplitude(inc1)+reflectiontwo2*OpticalAmplitude(inc5);
+        OpticalFlow(p0_re) <+ (OpticalAmplitude(inc0)-b0)/sqrt(r0);
+        OpticalResidual(inc0) <+ OpticalAmplitude(inc0)+b0-OpticalPotential(p0_re)/sqrt(r0);
+        OpticalFlow(p0_im) <+ (OpticalAmplitude(inc1)-b1)/sqrt(r0);
+        OpticalResidual(inc1) <+ OpticalAmplitude(inc1)+b1-OpticalPotential(p0_im)/sqrt(r0);
+        OpticalFlow(p1_re) <+ (OpticalAmplitude(inc2)-b2)/sqrt(r0);
+        OpticalResidual(inc2) <+ OpticalAmplitude(inc2)+b2-OpticalPotential(p1_re)/sqrt(r0);
+        OpticalFlow(p1_im) <+ (OpticalAmplitude(inc3)-b3)/sqrt(r0);
+        OpticalResidual(inc3) <+ OpticalAmplitude(inc3)+b3-OpticalPotential(p1_im)/sqrt(r0);
+        OpticalFlow(p2_re) <+ (OpticalAmplitude(inc4)-b4)/sqrt(r0);
+        OpticalResidual(inc4) <+ OpticalAmplitude(inc4)+b4-OpticalPotential(p2_re)/sqrt(r0);
+        OpticalFlow(p2_im) <+ (OpticalAmplitude(inc5)-b5)/sqrt(r0);
+        OpticalResidual(inc5) <+ OpticalAmplitude(inc5)+b5-OpticalPotential(p2_im)/sqrt(r0);
+    end
+endmodule

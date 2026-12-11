@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: Apache-2.0
+// Generic GPDK Verilog-A model; see NOTICE.
+`include "disciplines.vams"
+`include "photonic_disciplines.vams"
+
+module cl_edfa(p0_re, p0_im, p1_re, p1_im);
+    inout p0_re, p0_im, p1_re, p1_im;
+    cl_optical p0_re, p0_im, p1_re, p1_im;
+    (* type="instance" *) parameter real r0=1;
+    (* type="instance" *) parameter real gain_dB=3;
+    real amplitude_gain;
+    analog begin
+        amplitude_gain=exp(gain_dB*2.302585092994046/20);
+        OpticalFlow(p0_re) <+ OpticalPotential(p0_re)/r0;
+        OpticalFlow(p0_im) <+ OpticalPotential(p0_im)/r0;
+        OpticalFlow(p1_re) <+ (OpticalPotential(p1_re)-2*amplitude_gain*OpticalPotential(p0_re))/r0;
+        OpticalFlow(p1_im) <+ (OpticalPotential(p1_im)-2*amplitude_gain*OpticalPotential(p0_im))/r0;
+    end
+endmodule

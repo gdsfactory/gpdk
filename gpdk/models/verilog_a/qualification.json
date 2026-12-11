@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "scope": "Basic producer verification only; not full model or simulator qualification.",
+  "descriptor_checks": "Every model: OSDI 0.5 ABI, descriptor name, terminal count, native architecture and artifact SHA-256.",
+  "vacask_checks": [
+    "resistor divider DC",
+    "diode DC current",
+    "RC AC transfer",
+    "RC transient step response"
+  ],
+  "remaining": [
+    "Full parameter, bias and temperature domains",
+    "Photonic numerical behaviour including delay histories",
+    "Nonlinear dynamics, noise and harmonic-balance coverage"
+  ]
+}

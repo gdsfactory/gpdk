@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/cdaunt/OpenVAF.git",
+  "commit": "6e55ab924f23a2910a604c58f6fdac06030bb2c8",
+  "cargo_lock_sha256": "6db124da8b4eee30b0c8da06933d9c1c0554f8af2bbe47d0c278451b92600e4a",
+  "pixi_lock_sha256": "e6f84dbcf6f53ff104970238c9ac79178181140496e5442872a0b11b455f26de",
+  "pixi_manifest_sha256": "90a72cbb4649a82cdf07041ff592e83b6a0ba8e618b06f502a2bbe16fe035ba1",
+  "rust": "1.94.0",
+  "llvm_major": 21
+}
