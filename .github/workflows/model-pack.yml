@@ -2,7 +2,7 @@ name: Compiled GPDK models
 on:
   pull_request:
     paths:
-      - 'gpdk/models/verilog_a/**'
+      - 'packages/gpdk-va-models/**'
       - 'tools/model-verification/**'
       - 'pyproject.toml'
       - '.github/workflows/model-pack.yml'
@@ -48,9 +48,9 @@ jobs:
           python-version: '3.12'
       - run: rustup toolchain install 1.94.0 --profile minimal
       - run: python -m pip install build setuptools wheel
-      - run: python -m unittest discover -s gpdk/models/verilog_a/tests -v
+      - run: python -m unittest discover -s packages/gpdk-va-models/tests -v
       - name: Fetch and verify pinned compiler inputs
-        run: python gpdk/models/verilog_a/prepare_compiler.py build/openvaf-source
+        run: python packages/gpdk-va-models/prepare_compiler.py build/openvaf-source
       - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
         with:
           pixi-version: v0.76.1
@@ -74,30 +74,30 @@ jobs:
           bundle="build/openvaf-source/build/openvaf-r-osdi05-${{ matrix.target }}-$commit"
           binary="$bundle/bin/openvaf-r"
           if [[ "$RUNNER_OS" == Windows ]]; then binary="$binary.exe"; fi
-          python gpdk/models/verilog_a/build.py --openvaf "$binary" --compiler-provenance "$(cat gpdk/models/verilog_a/compiler.json)" --compiler-runtime-provenance "$(cat "$bundle/provenance.json")" --output build/models
+          python packages/gpdk-va-models/build.py --openvaf "$binary" --compiler-provenance "$(cat packages/gpdk-va-models/compiler.json)" --compiler-runtime-provenance "$(cat "$bundle/provenance.json")" --output build/models
       - name: Install locked verification environment
         if: runner.os == 'Linux'
         run: pixi install --locked --manifest-path tools/model-verification/pixi.toml
       - name: Build pinned VACASK verifier
         if: runner.os == 'Linux'
         run: |
-          pixi run --manifest-path tools/model-verification/pixi.toml python gpdk/models/verilog_a/prepare_vacask.py --source build/vacask-verifier --openvaf build/openvaf-source/target/release/openvaf-r
+          pixi run --manifest-path tools/model-verification/pixi.toml python packages/gpdk-va-models/prepare_vacask.py --source build/vacask-verifier --openvaf build/openvaf-source/target/release/openvaf-r
       - name: Verify native descriptors and basic VACASK numerical cases
         if: runner.os == 'Linux'
         run: |
-          pixi run --manifest-path tools/model-verification/pixi.toml python gpdk/models/verilog_a/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json --vacask build/vacask-verifier/build/simulator/vacask
+          pixi run --manifest-path tools/model-verification/pixi.toml python packages/gpdk-va-models/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json --vacask build/vacask-verifier/build/simulator/vacask
       - name: Verify native descriptors
         if: runner.os != 'Linux'
-        run: python gpdk/models/verilog_a/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json
+        run: python packages/gpdk-va-models/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json
       - name: Audit native runtime dependencies
         run: |
           inspector=build/openvaf-source/.pixi/envs/default/Library/bin/llvm-objdump.exe
-          python gpdk/models/verilog_a/distribute.py --manifest build/models/manifest.json --qualification build/models/qualification.json --release-tag gpdk-candidate --output build/audited --windows-objdump "$inspector"
+          python packages/gpdk-va-models/distribute.py --manifest build/models/manifest.json --qualification build/models/qualification.json --release-tag gpdk-candidate --output build/audited --windows-objdump "$inspector"
           python -c "import pathlib,tarfile; a=next(pathlib.Path('build/audited').glob('*.tar.gz')); tarfile.open(a).extractall('build/qualified', filter='data')"
       - name: Build platform wheel from exact qualified artifacts
         env:
           GPDK_VA_MODELS_PACK: ${{ github.workspace }}/build/qualified
-        run: python -m build --wheel --outdir dist gpdk/models/verilog_a
+        run: python -m build --wheel --outdir dist packages/gpdk-va-models
       - name: Verify installed wheel without source/build tools
         run: |
           python -m venv build/consumer

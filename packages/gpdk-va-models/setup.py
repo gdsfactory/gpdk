@@ -14,7 +14,7 @@ from setuptools.command.build_py import build_py
 from setuptools.command.editable_wheel import editable_wheel
 
 ROOT = Path(__file__).resolve().parent
-BUILD = ROOT.parents[2] / "build/gpdk-va-models"
+BUILD = ROOT.parents[1] / "build/gpdk-va-models"
 BUILD.mkdir(parents=True, exist_ok=True)
 validate_binary = runpy.run_path(str(ROOT / "build.py"))["validate_binary"]
 PLATFORMS = {
@@ -40,7 +40,7 @@ def qualified_pack():
     if receipt.get("status") != "pass" or receipt.get("manifest_sha256") != pin:
         raise ValueError("qualification must pass for these exact manifest bytes")
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    parent = tomllib.loads((ROOT.parents[2] / "pyproject.toml").read_text())["project"]
+    parent = tomllib.loads((ROOT.parents[1] / "pyproject.toml").read_text())["project"]
     if (
         parent["version"] != project["version"]
         or f"gpdk-va-models=={project['version']}"

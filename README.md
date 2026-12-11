@@ -46,7 +46,7 @@ layout tools. Import it as `gpdk_py_models`. Install `gpdk-py-models[active]` fo
 its Circulax active models. GPDK includes the Python package by default and
 keeps the existing `gpdk.models` imports as compatibility exports.
 
-`gpdk-va-models` provides the [Verilog-A sources and precompiled OSDI models](gpdk/models/verilog_a/README.md).
+`gpdk-va-models` provides the [Verilog-A sources and precompiled OSDI models](packages/gpdk-va-models/README.md).
 Install it on its own for simulation, or select `gpdk[verilog-a]` alongside
 layout tools. Import it as `gpdk_va_models`; `manifest()` returns the installed
 manifest path and its release-pinned SHA-256 identity. No model is compiled

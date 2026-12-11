@@ -146,7 +146,7 @@ convention = "google"
 "*" = ["klayout/**/*", "gds/**/*"]
 
 [tool.tbump]
-file = [{ src = "README.md" }, { src = "pyproject.toml" }, { src = "gpdk/__init__.py" }, { src = "gpdk/models/verilog_a/pyproject.toml" }, { src = "packages/gpdk-py-models/pyproject.toml" }]
+file = [{ src = "README.md" }, { src = "pyproject.toml" }, { src = "gpdk/__init__.py" }, { src = "packages/gpdk-va-models/pyproject.toml" }, { src = "packages/gpdk-py-models/pyproject.toml" }]
 
 [tool.tbump.git]
 message_template = "Bump to {new_version}"
@@ -190,4 +190,4 @@ gsim = "2026-11-13T21:04:12Z"
 gpdk-py-models = { path = "packages/gpdk-py-models", editable = true }
 # Source development can run layout checks before model wheels are released.
 # Published metadata retains the exact model distribution dependencies above.
-gpdk-va-models = { path = "gpdk/models/verilog_a", editable = true }
+gpdk-va-models = { path = "packages/gpdk-va-models", editable = true }

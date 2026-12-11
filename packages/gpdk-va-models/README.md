@@ -43,7 +43,7 @@ explicitly with an OpenVAF-r build for their platform, then load the resulting
 OSDI files in their simulator. For example, from a source checkout:
 
 ```sh
-openvaf-r --target_cpu generic gpdk/models/verilog_a/electronics/resistor.va -o resistor.osdi
+openvaf-r --target_cpu generic packages/gpdk-va-models/electronics/resistor.va -o resistor.osdi
 ```
 
 Keep the shared `.vams` includes alongside the photonic sources. The supplied
@@ -79,15 +79,15 @@ Select an explicit OpenVAF-r executable built from `compiler.json`. It is a
 build prerequisite, not an installed-package dependency:
 
 ```sh
-python gpdk/models/verilog_a/build.py --openvaf /path/to/openvaf-r --output build/models
+python packages/gpdk-va-models/build.py --openvaf /path/to/openvaf-r --output build/models
 pixi install --locked --manifest-path tools/model-verification/pixi.toml
-pixi run --manifest-path tools/model-verification/pixi.toml python gpdk/models/verilog_a/prepare_vacask.py --source build/vacask-verifier --openvaf /path/to/openvaf-r
-pixi run --manifest-path tools/model-verification/pixi.toml python gpdk/models/verilog_a/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json --vacask build/vacask-verifier/build/simulator/vacask
-python gpdk/models/verilog_a/distribute.py --manifest build/models/manifest.json --qualification build/models/qualification.json --release-tag gpdk-candidate --output build/audited
+pixi run --manifest-path tools/model-verification/pixi.toml python packages/gpdk-va-models/prepare_vacask.py --source build/vacask-verifier --openvaf /path/to/openvaf-r
+pixi run --manifest-path tools/model-verification/pixi.toml python packages/gpdk-va-models/qualify.py --pack build/models/manifest.json --evidence build/models/qualification.json --vacask build/vacask-verifier/build/simulator/vacask
+python packages/gpdk-va-models/distribute.py --manifest build/models/manifest.json --qualification build/models/qualification.json --release-tag gpdk-candidate --output build/audited
 ```
 
 Extract the audited archive into a fresh directory, set `GPDK_VA_MODELS_PACK` to
-that directory, then run `python -m build --wheel gpdk/models/verilog_a`.
+that directory, then run `python -m build --wheel packages/gpdk-va-models`.
 The wheel builder rejects absent verification, mismatched source/catalog/builder
 hashes, incomplete inventories, wrong architectures and changed binaries.
 Companion build output is stored outside the GPDK package tree.

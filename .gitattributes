@@ -1,4 +1,4 @@
 *.gds binary
 *.oas binary
 
-/gpdk/models/verilog_a/** text eol=lf
+/packages/gpdk-va-models/** text eol=lf
