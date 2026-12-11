@@ -25,7 +25,7 @@ class DeliveryTests(unittest.TestCase):
     def test_source_install_cannot_produce_an_empty_wheel(self):
         """A source-only checkout must not silently install unusable models."""
         with patch.dict(os.environ, {}, clear=True):
-            with self.assertRaisesRegex(ValueError, "GPDK_MODELS_PACK"):
+            with self.assertRaisesRegex(ValueError, "GPDK_VA_MODELS_PACK"):
                 self.packaging["qualified_pack"]()
 
     def test_passing_receipt_must_match_exact_manifest(self):
@@ -36,14 +36,14 @@ class DeliveryTests(unittest.TestCase):
             (pack / "qualification.json").write_text(
                 json.dumps({"status": "pass", "manifest_sha256": "0" * 64})
             )
-            with patch.dict(os.environ, {"GPDK_MODELS_PACK": str(pack)}):
+            with patch.dict(os.environ, {"GPDK_VA_MODELS_PACK": str(pack)}):
                 with self.assertRaisesRegex(ValueError, "exact manifest"):
                     self.packaging["qualified_pack"]()
 
     def test_installed_manifest_uses_embedded_pin(self):
         """Changing package data does not silently generate a new trusted identity."""
         spec = importlib.util.spec_from_file_location(
-            "gpdk_models", ROOT / "src-python/gpdk_models/__init__.py"
+            "gpdk_va_models", ROOT / "src-python/gpdk_va_models/__init__.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -55,11 +55,11 @@ class DeliveryTests(unittest.TestCase):
             pin = hashlib.sha256(manifest.read_bytes()).hexdigest()
             import types
 
-            identity = types.ModuleType("gpdk_models._identity")
+            identity = types.ModuleType("gpdk_va_models._identity")
             identity.MANIFEST_SHA256 = pin
             with (
                 patch.object(module, "__file__", str(root / "__init__.py")),
-                patch.dict("sys.modules", {"gpdk_models._identity": identity}),
+                patch.dict("sys.modules", {"gpdk_va_models._identity": identity}),
             ):
                 self.assertEqual(module.manifest(), (manifest, pin))
                 manifest.write_bytes(b"changed")

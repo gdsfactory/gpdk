@@ -17,9 +17,9 @@ classifiers = [
   "Operating System :: OS Independent"
 ]
 dependencies = [
-  "gpdk-models==0.0.1",
+  "gpdk-py-models==0.0.1",
   "gdsfactory~=9.51.0",
-  "gplugins[sax]~=2.1.0",
+  "gplugins~=2.1.0",
   "doroutes>=1.5,<1.7",
   "playdough>=0.5.2,<0.7.0",
   "pdk-schema~=0.3.0",
@@ -35,7 +35,7 @@ version = "0.0.1"
 
 [project.optional-dependencies]
 active = [
-  "circulax>=0.2.3"
+  "gpdk-py-models[active]==0.0.1"
 ]
 dev = [
   "jsondiff",
@@ -71,6 +71,7 @@ femwell = [
   "pandas",
   "tqdm"
 ]
+verilog-a = ["gpdk-va-models==0.0.1"]
 
 [tool.codespell]
 ignore-words-list = "te, te/tm, ba, fpr, fpr_spacing, ro, nd, donot, schem, distrubuted, intered, thi, whe, Aline, Adrea, inout"
@@ -145,7 +146,7 @@ convention = "google"
 "*" = ["klayout/**/*", "gds/**/*"]
 
 [tool.tbump]
-file = [{ src = "README.md" }, { src = "pyproject.toml" }, { src = "gpdk/__init__.py" }, { src = "gpdk/models/verilog_a/pyproject.toml" }]
+file = [{ src = "README.md" }, { src = "pyproject.toml" }, { src = "gpdk/__init__.py" }, { src = "gpdk/models/verilog_a/pyproject.toml" }, { src = "packages/gpdk-py-models/pyproject.toml" }]
 
 [tool.tbump.git]
 message_template = "Bump to {new_version}"
@@ -186,6 +187,7 @@ required-environments = [
 gsim = "2026-11-13T21:04:12Z"
 
 [tool.uv.sources]
+gpdk-py-models = { path = "packages/gpdk-py-models", editable = true }
 # Source development can run layout checks before model wheels are released.
-# Published metadata retains the exact gpdk-models dependency above.
-gpdk-models = { path = "gpdk/models/verilog_a", editable = true }
+# Published metadata retains the exact model distribution dependencies above.
+gpdk-va-models = { path = "gpdk/models/verilog_a", editable = true }

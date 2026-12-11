@@ -1,7 +1,7 @@
 """Cell metadata annotations for gpdk cells.
 
 Registers kfactory factory-metadata providers (``gf.kcl.metadata_for``) for
-every gpdk cell that has a SAX model in ``gpdk.models``: a Mosaic *device
+every gpdk cell that has a SAX model in ``gpdk_py_models``: a Mosaic *device
 type* (symbol), classification *tags*, a list of *ports* whose declared
 ``side`` matches the cell's real GDS port orientation (left=180, right=0,
 top=90, bottom=270) and whose order is clockwise-from-left within each side,
@@ -26,7 +26,7 @@ ports diverge from this snapshot. That is acceptable for schematic-capture
 specific GDS call), and ``tests/test_schematics.py`` validates the
 default-argument build.
 
-SAX model links (``metadata.models``) point at ``gpdk.models``: SAX binds
+SAX model links (``metadata.models``) point at ``gpdk_py_models``: SAX binds
 ports by name (both the schematic-circuit and layout paths) and
 ``sax.circuit`` resolves models by cell name, so each linked cell has a model
 in ``PDK.models`` keyed by the cell name whose SDict port keys are the cell's
@@ -62,10 +62,10 @@ _PORT_CROSS_SECTION = {
 _PORT_KINDS = {"optical", "electrical", "vertical_te", "vertical_tm"}
 
 # dotted path of the SAX models module referenced by sax_model() entries
-_MODULE = "gpdk.models"
+_MODULE = "gpdk_py_models"
 
 # dotted path of the circulax active models module
-_ACTIVE_MODULE = "gpdk.models.active"
+_ACTIVE_MODULE = "gpdk_py_models.active"
 
 
 def _port_specs(ports: list[dict]) -> list[dict]:

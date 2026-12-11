@@ -11,7 +11,7 @@ def manifest() -> tuple[Path, str]:
     except ModuleNotFoundError as error:
         raise RuntimeError(
             "This editable GPDK checkout has model sources only. Install a qualified "
-            "gpdk-models wheel to simulate; no model is compiled automatically."
+            "gpdk-va-models wheel to simulate; no model is compiled automatically."
         ) from error
 
     path = Path(__file__).parent / "data/manifest.json"

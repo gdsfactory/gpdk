@@ -1,0 +1,45 @@
+name: Standalone Python models
+on:
+  pull_request:
+    paths:
+      - 'packages/gpdk-py-models/**'
+      - 'gpdk/models/*.py'
+      - 'pyproject.toml'
+      - '.github/workflows/python-models.yml'
+      - '.github/workflows/release.yml'
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref containing the Python models to publish
+        type: string
+        required: false
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python_models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build
+      - run: python -m build --wheel --outdir python-wheels packages/gpdk-py-models
+      - name: Test installed models without layout dependencies
+        run: |
+          python -m venv build/python-consumer
+          build/python-consumer/bin/python -m pip install python-wheels/*.whl
+          build/python-consumer/bin/python -I -m unittest discover -s packages/gpdk-py-models/tests -v
+      - name: Test the optional active models
+        run: |
+          build/python-consumer/bin/python -m pip install 'gpdk-py-models[active]'
+          build/python-consumer/bin/python -I -m unittest discover -s packages/gpdk-py-models/tests -v
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gpdk-py-models
+          path: python-wheels/*.whl
+          if-no-files-found: error

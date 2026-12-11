@@ -3,23 +3,23 @@
 GPDK owns the Verilog-A sources, catalog, licenses, compiler pins and model
 wheel build. The sources live in `electronics/` and `photonics/`.
 
-Installing GPDK also installs the matching `gpdk-models` platform wheel.
-Simulator users can install `gpdk-models` alone, without layout dependencies.
+Installing `gpdk[verilog-a]` adds the matching `gpdk-va-models` platform wheel.
+Simulator users can install `gpdk-va-models` alone, without layout dependencies.
 The companion has no Python runtime dependencies and never compiles or downloads
 models during installation. Its `manifest()` function returns the installed
 manifest path and the SHA-256 identity pinned when the wheel was built:
 
 ```python
-import gpdk_models
+import gpdk_va_models
 
-path, sha256 = gpdk_models.manifest()
+path, sha256 = gpdk_va_models.manifest()
 ```
 
 The manifest describes each OSDI 0.5 binary, its descriptor, terminals,
 parameters, target and checksum. A simulator can load these files directly.
 Descriptor names and physical equations are unchanged; the pack identity is
 `gpdk-generic-models@0.2.0`. The pack schema version is independent of the Python
-package version. GPDK and its companion package use matching release versions.
+package version. GPDK and both model packages use matching release versions.
 
 ## Supported artifact platforms
 
@@ -35,7 +35,8 @@ musl, so marking only an operating system and CPU would not solve that limit.
 The audit checks actual GLIBC symbol versions before assigning the Linux wheel
 tag. Source builds never silently fall back to compiling models at install time.
 Use `uv sync` for development before the matching companion has been published;
-a plain `pip install -e .` needs an available matching model wheel.
+a plain `pip install -e .` needs the matching Python model wheel. Installing
+`gpdk[verilog-a]` additionally requires a supported VA wheel.
 
 Users on other hosts can download the Verilog-A sources and compile them
 explicitly with an OpenVAF-r build for their platform, then load the resulting
@@ -47,8 +48,7 @@ openvaf-r --target_cpu generic gpdk/models/verilog_a/electronics/resistor.va -o 
 
 Keep the shared `.vams` includes alongside the photonic sources. The supplied
 pack builder and wheel verification cover only the supported targets above;
-other builds require their own toolchain and verification. The companion stays
-a default dependency within the supported distribution scope.
+other builds require their own toolchain and verification. The companion is an optional dependency within the supported distribution scope.
 
 ## Producer verification
 
@@ -86,7 +86,7 @@ pixi run --manifest-path tools/model-verification/pixi.toml python gpdk/models/v
 python gpdk/models/verilog_a/distribute.py --manifest build/models/manifest.json --qualification build/models/qualification.json --release-tag gpdk-candidate --output build/audited
 ```
 
-Extract the audited archive into a fresh directory, set `GPDK_MODELS_PACK` to
+Extract the audited archive into a fresh directory, set `GPDK_VA_MODELS_PACK` to
 that directory, then run `python -m build --wheel gpdk/models/verilog_a`.
 The wheel builder rejects absent verification, mismatched source/catalog/builder
 hashes, incomplete inventories, wrong architectures and changed binaries.

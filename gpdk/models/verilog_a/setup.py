@@ -14,7 +14,7 @@ from setuptools.command.build_py import build_py
 from setuptools.command.editable_wheel import editable_wheel
 
 ROOT = Path(__file__).resolve().parent
-BUILD = ROOT.parents[2] / "build/gpdk-models"
+BUILD = ROOT.parents[2] / "build/gpdk-va-models"
 BUILD.mkdir(parents=True, exist_ok=True)
 validate_binary = runpy.run_path(str(ROOT / "build.py"))["validate_binary"]
 PLATFORMS = {
@@ -27,11 +27,11 @@ PLATFORMS = {
 
 def qualified_pack():
     """Check exact qualification, runtime audit, identity and safe artifact paths."""
-    selected = os.environ.get("GPDK_MODELS_PACK")
+    selected = os.environ.get("GPDK_VA_MODELS_PACK")
     if not selected:
         raise ValueError(
-            "GPDK_MODELS_PACK must select an audited, qualified pack directory. "
-            "Install a published gpdk-models wheel; source installation does not compile models."
+            "GPDK_VA_MODELS_PACK must select an audited, qualified pack directory. "
+            "Install a published gpdk-va-models wheel; source installation does not compile models."
         )
     pack = Path(selected).resolve(strict=True)
     manifest = json.loads((pack / "manifest.json").read_text())
@@ -43,9 +43,10 @@ def qualified_pack():
     parent = tomllib.loads((ROOT.parents[2] / "pyproject.toml").read_text())["project"]
     if (
         parent["version"] != project["version"]
-        or f"gpdk-models=={project['version']}" not in parent["dependencies"]
+        or f"gpdk-va-models=={project['version']}"
+        not in parent["optional-dependencies"]["verilog-a"]
     ):
-        raise ValueError("GPDK and gpdk-models versions/dependency must match")
+        raise ValueError("GPDK and gpdk-va-models versions/dependency must match")
     source_catalog = json.loads((ROOT / "catalog.json").read_text())
     if (manifest["id"], manifest["version"]) != (
         source_catalog["id"],
@@ -127,7 +128,7 @@ class ModelBuild(build_py):
             return
         pack, files, pin, _ = qualified_pack()
         super().run()
-        package = Path(self.build_lib) / "gpdk_models"
+        package = Path(self.build_lib) / "gpdk_va_models"
         data = package / "data"
         if data.exists():
             shutil.rmtree(data)
@@ -135,6 +136,14 @@ class ModelBuild(build_py):
             destination = data / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(pack / name, destination)
+        sources = package / "sources"
+        if sources.exists():
+            shutil.rmtree(sources)
+        for path in sorted(ROOT.rglob("*")):
+            if path.is_file() and path.suffix in {".va", ".vams"}:
+                destination = sources / path.relative_to(ROOT)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, destination)
         (package / "_identity.py").write_text(f'MANIFEST_SHA256 = "{pin}"\n')
 
 

@@ -129,7 +129,7 @@ def package(
     version = metadata["version"]
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version):
         raise ValueError("pack version must be a portable asset identifier")
-    archive_name = f"gpdk-models-{version}-{target}.tar.gz"
+    archive_name = f"gpdk-va-models-{version}-{target}.tar.gz"
     archive_path = output / archive_name
     if archive_path.exists():
         raise ValueError(f"preserve existing archive: {archive_path}")

@@ -96,7 +96,7 @@ jobs:
           python -c "import pathlib,tarfile; a=next(pathlib.Path('build/audited').glob('*.tar.gz')); tarfile.open(a).extractall('build/qualified', filter='data')"
       - name: Build platform wheel from exact qualified artifacts
         env:
-          GPDK_MODELS_PACK: ${{ github.workspace }}/build/qualified
+          GPDK_VA_MODELS_PACK: ${{ github.workspace }}/build/qualified
         run: python -m build --wheel --outdir dist gpdk/models/verilog_a
       - name: Verify installed wheel without source/build tools
         run: |
@@ -104,10 +104,10 @@ jobs:
           python_path=build/consumer/bin/python
           if [[ "$RUNNER_OS" == Windows ]]; then python_path=build/consumer/Scripts/python.exe; fi
           "$python_path" -m pip install --no-deps dist/*.whl
-          "$python_path" -I -c "import gpdk_models; path,pin=gpdk_models.manifest(); assert path.is_file(); assert len(pin)==64"
+          "$python_path" -I -c "import gpdk_va_models; path,pin=gpdk_va_models.manifest(); assert path.is_file(); assert len(pin)==64"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: gpdk-models-${{ matrix.target }}
+          name: gpdk-va-models-${{ matrix.target }}
           path: |
             dist/*.whl
             build/audited/*.tar.gz
@@ -116,6 +116,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: gpdk-models-failure-${{ matrix.target }}
+          name: gpdk-va-models-failure-${{ matrix.target }}
           path: build/models/
           if-no-files-found: ignore

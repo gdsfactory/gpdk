@@ -13,8 +13,12 @@ jobs:
     uses: ./.github/workflows/model-pack.yml
     with:
       ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+  python_models:
+    uses: ./.github/workflows/python-models.yml
+    with:
+      ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
   release_pypi:
-    needs: model_packs
+    needs: [model_packs, python_models]
     permissions:
       contents: write
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
@@ -30,9 +34,13 @@ jobs:
           cache-dependency-path: pyproject.toml
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          pattern: gpdk-models-*
+          pattern: gpdk-va-models-*
           path: model-wheels
           merge-multiple: true
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: gpdk-py-models
+          path: python-wheels
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -40,7 +48,7 @@ jobs:
       - name: Build and validate packages
         run: |
           make build
-          twine check model-wheels/*.whl dist/*
+          twine check python-wheels/*.whl model-wheels/*.whl dist/*
       - name: Attach qualified native archives and checksums
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,6 +61,7 @@ jobs:
           TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
           TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
         run: |
+          twine upload --skip-existing --verbose python-wheels/*.whl
           twine upload --skip-existing --verbose model-wheels/*.whl
           twine upload --skip-existing --verbose dist/*
   release_environment:

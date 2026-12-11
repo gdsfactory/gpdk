@@ -1,5 +1,6 @@
 """Tests for the sax circuit models."""
 
+import gpdk_py_models
 import jax
 import numpy as np
 import pytest
@@ -55,3 +56,17 @@ def test_composite_models_differentiate_in_gap(name):
     gradient = jax.grad(coupled_power)(gap)
     assert np.isfinite(gradient)
     assert gradient != 0
+
+
+def test_compatibility_exports_share_the_standalone_implementation():
+    """Existing model paths refer to the standalone functions without copies."""
+    from gpdk_py_models.gc import gc as standalone_gc
+
+    from gpdk.models.couplers import directional_coupler
+    from gpdk.models.gc import gc
+    from gpdk.models.waveguides import straight_strip
+
+    assert gpdk.models.get_models() == gpdk_py_models.get_models()
+    assert directional_coupler is gpdk_py_models.directional_coupler
+    assert straight_strip is gpdk_py_models.straight_strip
+    assert gc is standalone_gc
