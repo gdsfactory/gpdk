@@ -21,6 +21,35 @@ Descriptor names and physical equations are unchanged; the pack identity is
 `gpdk-generic-models@0.2.0`. The pack schema version is independent of the Python
 package version. GPDK and its companion package use matching release versions.
 
+## Supported artifact platforms
+
+| Platform | Model-wheel requirement |
+| --- | --- |
+| Linux | x86_64 with glibc 2.34 or newer |
+| macOS | arm64 or x86_64, macOS 13 or newer |
+| Windows | x86_64, Windows 10 / Server 2022 or newer |
+
+Linux ARM, Alpine/musl, Windows ARM and older runtimes do not currently have
+model wheels. Python dependency markers cannot distinguish glibc versions or
+musl, so marking only an operating system and CPU would not solve that limit.
+The audit checks actual GLIBC symbol versions before assigning the Linux wheel
+tag. Source builds never silently fall back to compiling models at install time.
+Use `uv sync` for development before the matching companion has been published;
+a plain `pip install -e .` needs an available matching model wheel.
+
+Users on other hosts can download the Verilog-A sources and compile them
+explicitly with an OpenVAF-r build for their platform, then load the resulting
+OSDI files in their simulator. For example, from a source checkout:
+
+```sh
+openvaf-r --target_cpu generic gpdk/models/verilog_a/electronics/resistor.va -o resistor.osdi
+```
+
+Keep the shared `.vams` includes alongside the photonic sources. The supplied
+pack builder and wheel verification cover only the supported targets above;
+other builds require their own toolchain and verification. The companion stays
+a default dependency within the supported distribution scope.
+
 ## Producer verification
 
 CI builds the pinned `cdaunt/OpenVAF` fork with its locked compiler toolchain,

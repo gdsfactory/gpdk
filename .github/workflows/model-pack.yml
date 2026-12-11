@@ -75,13 +75,9 @@ jobs:
           binary="$bundle/bin/openvaf-r"
           if [[ "$RUNNER_OS" == Windows ]]; then binary="$binary.exe"; fi
           python gpdk/models/verilog_a/build.py --openvaf "$binary" --compiler-provenance "$(cat gpdk/models/verilog_a/compiler.json)" --compiler-runtime-provenance "$(cat "$bundle/provenance.json")" --output build/models
-      - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
+      - name: Install locked verification environment
         if: runner.os == 'Linux'
-        with:
-          pixi-version: v0.76.1
-          manifest-path: tools/model-verification/pixi.toml
-          locked: true
-          cache: false
+        run: pixi install --locked --manifest-path tools/model-verification/pixi.toml
       - name: Build pinned VACASK verifier
         if: runner.os == 'Linux'
         run: |
