@@ -28,9 +28,28 @@ waveguide = files("gpdk_va_models") / "photonics" / "waveguide.va"
 
 The manifest describes each OSDI 0.5 binary, its descriptor, terminals,
 parameters, target and checksum. A simulator can load these files directly.
-Descriptor names and physical equations are unchanged; the pack identity is
+Descriptor names remain stable; the pack identity is
 `gpdk-generic-models@0.2.0`. The pack schema version is independent of the Python
 package version. GPDK and both model packages use matching release versions.
+
+## Waveguide carrier dispersion
+
+`cl_waveguide` takes `neff` at the fixed reference `center_wavelength_nm`
+(default 1550 nm). `wavelength_nm` is the operating carrier and can be swept
+independently. The first-order law is
+`n(lambda) = neff + (neff - n_group) * (lambda - center) / center`.
+It preserves the original phase at the reference and gives constant group index
+`n - lambda * dn/dlambda = n_group`, so interferometer fringe spacing follows
+`n_group`. This is a local dispersion approximation, not a broadband material fit.
+
+The existing envelope delay remains `length_um * 1e-6 * n_group / c`;
+AC modulation adds that delay to the carrier phase. Carrier and modulation
+frequencies are distinct. Previously the carrier phase used constant `neff`,
+so old artifacts give incorrect fringe spacing when `neff != n_group`.
+Rebuild and approve a new manifest pin to use this correction. For a fitted
+index at another reference, set `center_wavelength_nm` explicitly; do not bind
+it to the swept carrier. Caller requirements include a positive reference
+wavelength and nonnegative group delay; artifact domain enforcement is unqualified.
 
 ## Supported artifact platforms
 

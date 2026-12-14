@@ -12,12 +12,15 @@ module cl_waveguide(p0_re, p0_im, p1_re, p1_im);
     (* type="instance" *) parameter real neff=2.3100000000000001;
     (* type="instance" *) parameter real n_group=4.3399999999999999;
     (* type="instance" *) parameter real loss_dB_cm=2;
+    // neff is specified at this fixed reference, independently of the swept carrier.
+    (* type="instance" *) parameter real center_wavelength_nm=1550;
     (* type="instance" *) parameter real wavelength_nm=1550;
     real b0,b1,b2,b3;
     real out_now0,out_now1,out_now2,out_now3;
     real phi,g,tr,ti,ne,alpha;
     analog begin
-        ne=neff;
+        // n_group = n(lambda) - lambda*dn/dlambda for this first-order law.
+        ne=neff+(neff-n_group)*(wavelength_nm-center_wavelength_nm)/center_wavelength_nm;
         alpha=23.0258509299404568*loss_dB_cm;
         phi=-6.283185307179586*(length_um*1e-6)*ne/(wavelength_nm*1e-9);
         g=exp(-alpha*(length_um*1e-6)/2); tr=g*cos(phi); ti=g*sin(phi);
@@ -25,6 +28,7 @@ module cl_waveguide(p0_re, p0_im, p1_re, p1_im);
         out_now1=(ti*OpticalAmplitude(inc2)+tr*OpticalAmplitude(inc3));
         out_now2=(tr*OpticalAmplitude(inc0)-ti*OpticalAmplitude(inc1));
         out_now3=(ti*OpticalAmplitude(inc0)+tr*OpticalAmplitude(inc1));
+        // Envelope modulation delay; carrier dispersion above is not delayed again.
         b0=absdelay(out_now0, (length_um*1e-6)*n_group/299792458.0);
         b1=absdelay(out_now1, (length_um*1e-6)*n_group/299792458.0);
         b2=absdelay(out_now2, (length_um*1e-6)*n_group/299792458.0);

@@ -2488,7 +2488,8 @@
         "neff": 2.31,
         "n_group": 4.34,
         "loss_dB_cm": 2.0,
-        "wavelength_nm": 1550.0
+        "wavelength_nm": 1550.0,
+        "center_wavelength_nm": 1550.0
       },
       "parameter_contract": "Declared names, defaults, units and domains below preserve the canonical law. Raw OSDI has no inferred aliases. Domains are caller requirements; artifact enforcement is not qualified. Electrical-line amplitude_transmission and legacy reflective-splitter reflections are unrestricted finite coefficients.",
       "parameter_units": {
@@ -2497,7 +2498,8 @@
         "neff": "1",
         "n_group": "1",
         "loss_dB_cm": "dB/cm",
-        "wavelength_nm": "nm"
+        "wavelength_nm": "nm",
+        "center_wavelength_nm": "nm"
       },
       "canonical_contract": {
         "name": "waveguide",
@@ -2525,12 +2527,13 @@
           "neff": 2.31,
           "n_group": 4.34,
           "loss_dB_cm": 2,
-          "wavelength_nm": 1550.0
+          "wavelength_nm": 1550.0,
+          "center_wavelength_nm": 1550.0
         },
         "delay": true,
         "passive": null,
         "unknown_jacobian": true,
-        "rust_parameter_jvp": true,
+        "rust_parameter_jvp": false,
         "verilog_a_parameter_jvp": false,
         "ase": false,
         "variable_units": [
@@ -2581,7 +2584,7 @@
       "delay": true,
       "storage": false,
       "absolute_time": false,
-      "provenance": "Apache-2.0 generic model law; see source and NOTICE for upstream attribution.",
+      "provenance": "GPDK canonical Verilog-A waveguide. First-order carrier dispersion uses neff at center_wavelength_nm and n_group; absdelay retains envelope group delay. Supersedes the fixed-index carrier law copied from Circulox PR #89.",
       "reference_parameter_names": {},
       "origin": "maintained_verilog_a_source",
       "parameter_domains": {
@@ -2590,7 +2593,8 @@
         "neff": "finite",
         "n_group": "nonnegative",
         "loss_dB_cm": "nonnegative",
-        "wavelength_nm": "positive"
+        "wavelength_nm": "positive",
+        "center_wavelength_nm": "positive"
       }
     },
     {
