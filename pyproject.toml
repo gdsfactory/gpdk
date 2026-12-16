@@ -23,7 +23,11 @@ dependencies = [
   "doroutes>=1.5,<1.7",
   "playdough>=0.5.2,<0.7.0",
   "pdk-schema~=0.3.0",
-  "pytz"
+  "pytz",
+  "gflvs>=0.4.1",
+  "gfpex>=0.5.0",
+  "gfschema>=0.2.0",
+  "oxymorph"
 ]
 description = "Generic PDK for gdsfactory"
 keywords = ["eda", "photonics", "python", "pdk"]
@@ -71,6 +75,8 @@ femwell = [
   "pandas",
   "tqdm"
 ]
+# inverter design tutorial (notebooks/inverter_design_tutorial.ipynb): schematic, ngspice, DRC, LVS, PEX
+tutorial = ["fabcheck", "pandas", "matplotlib", "jupyter", "nbconvert"]
 verilog-a = ["gpdk-va-models==0.0.1"]
 
 [tool.codespell]
@@ -176,15 +182,24 @@ constraint-dependencies = [
   "gsim>=0.10.0"
 ]
 exclude-newer = "7 days"
+# gflvs needs protobuf>=7.35.1 (gfschema) and numpy>=2.5.1; these lift vlsir's protobuf<5 cap (via gdsfactoryplus),
+# which runs on protobuf 7.x, and tidy3d's numpy<2.5 cap for the whole project.
+override-dependencies = ["protobuf>=7.36", "numpy>=2.5.1"]
 required-environments = [
   # Managed by GDSFactory+: required interpreter targets (linux-x86_64)
   "sys_platform == 'linux' and platform_machine == 'x86_64'"
 ]
 
 [tool.uv.exclude-newer-package]
+# Admit the sign-off engines' 2026-12-15 PyPI releases (gflvs 0.4.1, gfpex 0.5.0) during the global cooldown.
+# Remove these overrides after 2026-12-22.
+gflvs = "2026-12-16T00:00:00Z"
+gfpex = "2026-12-16T00:00:00Z"
+gfschema = "2026-12-16T00:00:00Z"
 # Admit only the published gsim 0.10.0 artifacts during the global cooldown.
 # Remove this override after 2026-11-20 21:04:12 UTC.
 gsim = "2026-11-13T21:04:12Z"
+oxymorph = "2026-12-16T00:00:00Z"
 
 [tool.uv.sources]
 gpdk-py-models = { path = "packages/gpdk-py-models", editable = true }

@@ -62,6 +62,10 @@ class LAYER(gf.LayerEnum):
     M1_RES: Layer = (41, 11)
     M2_RES: Layer = (45, 11)
     M3_RES: Layer = (49, 11)
+    # top-level LVS pins: a labelled box on the metal's layer number (gpdk/lvs/rules.py PIN_LAYERS)
+    M1_PIN: Layer = (41, 10)  # logical pin marker, no mask
+    M2_PIN: Layer = (45, 10)  # logical pin marker, no mask
+    M3_PIN: Layer = (49, 10)  # logical pin marker, no mask
 
     DICING: Layer = (100, 0)
     NO_TILE_SI: Layer = (71, 0)

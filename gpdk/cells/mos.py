@@ -23,7 +23,7 @@ The total envelope is conserved (0.23/2 + 0.065 = 0.22/2 + 0.07 = 0.18).
 from __future__ import annotations
 
 from math import floor
-from typing import Literal
+from typing import Literal, TypedDict
 
 import gdsfactory as gf
 import klayout.db as kdb
@@ -32,7 +32,7 @@ from gdsfactory.typings import Strs
 
 from gpdk.layer_map import LAYER
 
-__all__ = ["nch", "pch"]
+__all__ = ["GF180_BULK_TAP_RULES", "BulkTapRules", "bulk_tap", "nch", "pch"]
 
 # ---------------------------------------------------------------------------
 # Grid snapping — Magic CIF output grid is 5 nm
@@ -923,3 +923,101 @@ def pch(
         patt_label: enable pattern labels (not used by the geometry).
     """
     return _mos("pch", l_gate, w_gate, nf, grw, gate_con_pos)
+
+
+# ---------------------------------------------------------------------------
+# Bulk (body) tap
+# ---------------------------------------------------------------------------
+
+
+class BulkTapRules(TypedDict):
+    """DRC values (um) a bulk tap is built from."""
+
+    contact_size: float
+    contact_space: float
+    active_enclosure_of_contact: float
+    metal1_enclosure_of_contact: float
+    implant_enclosure_of_active: float
+    nwell_enclosure_of_active: float
+    nwell_min_width: float
+
+
+# gpdk has no front-end design rules: these are the gf180mcu values (rule IDs from its DRM).
+GF180_BULK_TAP_RULES = BulkTapRules(
+    contact_size=0.22,  # CO.1
+    contact_space=0.25,  # CO.2a
+    active_enclosure_of_contact=0.07,  # CO.4
+    metal1_enclosure_of_contact=0.06,  # CO.6a (end-of-line value, applied on all sides)
+    implant_enclosure_of_active=0.16,  # NP.5b / PP.5b
+    nwell_enclosure_of_active=0.12,  # DF.4d_3.3V
+    nwell_min_width=0.86,  # NW.1a_3.3V
+)
+
+
+@gf.cell(tags=["electrical", "mos"])
+def bulk_tap(
+    doping: Literal["n", "p"] = "p",
+    width: float = 1.0,
+    rules: BulkTapRules = GF180_BULK_TAP_RULES,
+) -> gf.Component:
+    """Return a bulk tap: a row of contacts on N+ (n-well tap, PMOS body) or P+ (substrate tap, NMOS body) active.
+
+    Args:
+        doping: "n" for an N+ tap inside an n-well, "p" for a P+ substrate tap.
+        width: active length along x in um.
+        rules: DRC values the geometry is derived from.
+    """
+    size, space = rules["contact_size"], rules["contact_space"]
+    active_enclosure = rules["active_enclosure_of_contact"]
+    columns = max(1, floor((width - 2 * active_enclosure + space) / (size + space)))
+    width = max(width, columns * size + (columns - 1) * space + 2 * active_enclosure)
+    height = size + 2 * active_enclosure
+
+    c = gf.Component()
+    _rect(c, -width / 2, -height / 2, width / 2, height / 2, _L_COMP)
+    implant = rules["implant_enclosure_of_active"]
+    _rect(
+        c,
+        -width / 2 - implant,
+        -height / 2 - implant,
+        width / 2 + implant,
+        height / 2 + implant,
+        _L_NPLUS if doping == "n" else _L_PPLUS,
+    )
+    if doping == "n":
+        nwell = max(
+            rules["nwell_enclosure_of_active"], (rules["nwell_min_width"] - height) / 2
+        )
+        _rect(
+            c,
+            -width / 2 - nwell,
+            -height / 2 - nwell,
+            width / 2 + nwell,
+            height / 2 + nwell,
+            _L_NWELL,
+        )
+
+    span = columns * size + (columns - 1) * space
+    for i in range(columns):
+        x = -span / 2 + i * (size + space)
+        _rect(c, x, -size / 2, x + size, size / 2, _L_CONTACT)
+
+    metal = rules["metal1_enclosure_of_contact"]
+    metal_width = span + 2 * metal
+    _rect(
+        c,
+        -metal_width / 2,
+        -size / 2 - metal,
+        metal_width / 2,
+        size / 2 + metal,
+        _L_METAL1,
+    )
+    c.add_port(
+        "BULK",
+        center=(0, 0),
+        width=_snap(metal_width),
+        orientation=90,
+        layer=_L_METAL1,
+        port_type="electrical",
+    )
+    return c

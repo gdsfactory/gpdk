@@ -21,6 +21,8 @@ test-notebooks:
 				echo "Skipping $$notebook (needs tools unavailable in CI)"; continue;; \
 			*30_mzi*) \
 				echo "Skipping $$notebook (needs tidy3d, which pins filelock<4 against the repo security floor)"; continue;; \
+			*inverter_design_tutorial*) \
+				echo "Skipping $$notebook (needs ngspice and drctesting; docs/inverter_design_flow.md shows one run)"; continue;; \
 			esac; \
 		echo "Executing $$notebook"; \
 		uv run jupyter nbconvert --to notebook --execute "$$notebook" \
