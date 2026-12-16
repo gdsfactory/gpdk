@@ -8,7 +8,14 @@ standalone PDK.
 
 ## Installation
 
-    pip install gpdk
+    pip install gpdk                      # the PDK; never installs gdsfactoryplus
+    pip install "gpdk[gdsfactoryplus]"    # opt-in: GDSFactory+ integration (proprietary SDK, Python 3.12 wheels)
+
+playdough routing (`route_bundle_playdough`) and the playdough samples (`sample_mzi_tree`,
+`playdough_obstacle_routing.pic.yml`) need `gpdk[gdsfactoryplus]` and a GDSFactory+ licence.
+
+For contributors, `uv sync` / `make install` does not install the `gdsfactoryplus` extra; run
+`uv sync --extra gdsfactoryplus` to use `gfp` locally.
 
 ## Usage
 
