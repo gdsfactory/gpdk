@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: Apache-2.0
+`include "disciplines.vams"
+`include "optical_waves.vams"
+// Ordinary private electrical node, branch and nonzero Q coexist with waves.
+module helper_rc_source(p, drive);
+    inout [1:0] p;
+    inout drive;
+    optical [1:0] p;
+    electrical drive, filtered;
+    branch (drive, filtered) resistor;
+    parameter real port_references[0:0] = '{`GPDK_OPTICAL_REFERENCE};
+    parameter real resistance=1000 from (0:inf);
+    parameter real capacitance=1e-15 from (0:inf);
+    parameter real ur=0;
+    parameter real ui=0;
+    analog begin
+        I(resistor) <+ V(resistor)/resistance;
+        I(filtered) <+ ddt(capacitance*V(filtered));
+        // Fixed transduction 1 sqrt(W)/V for this demonstration.
+        `SOURCE(p,ur+V(filtered),ui,port_references[0])
+    end
+endmodule

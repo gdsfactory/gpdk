@@ -5,9 +5,9 @@
 
 module cl_tunable_filter(p0_re, p0_im, p1_re, p1_im);
     inout p0_re, p0_im, p1_re, p1_im;
-    cl_optical p0_re, p0_im, p1_re, p1_im;
-    cl_optical_amplitude s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23;
-    (* type="instance" *) parameter real r0=1;
+    optical p0_re, p0_im, p1_re, p1_im;
+    optical_amplitude s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23;
+    (* type="instance" *) parameter real port_references[0:1] = '{`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE};
     (* type="instance" *) parameter real wavelength_nm=1551;
     (* type="instance" *) parameter real reference_wavelength_nm=1550;
     real a0,a1,a2,a3;
@@ -20,10 +20,10 @@ module cl_tunable_filter(p0_re, p0_im, p1_re, p1_im);
         b1=0.2347141585877207*(s*OpticalAmplitude(s17)+c*OpticalAmplitude(s23));
         b2=0.2347141585877207*(c*OpticalAmplitude(s5)-s*OpticalAmplitude(s11));
         b3=0.2347141585877207*(s*OpticalAmplitude(s5)+c*OpticalAmplitude(s11));
-        a0=OpticalPotential(p0_re)/sqrt(r0)-b0;
-        a1=OpticalPotential(p0_im)/sqrt(r0)-b1;
-        a2=OpticalPotential(p1_re)/sqrt(r0)-b2;
-        a3=OpticalPotential(p1_im)/sqrt(r0)-b3;
+        a0=OpticalPotential(p0_re)/sqrt(port_references[0])-b0;
+        a1=OpticalPotential(p0_im)/sqrt(port_references[0])-b1;
+        a2=OpticalPotential(p1_re)/sqrt(port_references[1])-b2;
+        a3=OpticalPotential(p1_im)/sqrt(port_references[1])-b3;
         OpticalResidual(s0) <+ 3.034545479782387*OpticalAmplitude(s0)+4.604233134433859*OpticalAmplitude(s1)+4.428868818445329*OpticalAmplitude(s2)+2.840122475453116*OpticalAmplitude(s3)+1.154657487839621*OpticalAmplitude(s4)+0.2347141585877208*OpticalAmplitude(s5)-(c*a0+s*a1);
         OpticalResidual(s0) <+ 1e-12*ddt(OpticalAmplitude(s0));
         OpticalResidual(s1) <+ -OpticalAmplitude(s0);
@@ -72,9 +72,9 @@ module cl_tunable_filter(p0_re, p0_im, p1_re, p1_im);
         OpticalResidual(s22) <+ 1e-12*ddt(OpticalAmplitude(s22));
         OpticalResidual(s23) <+ -OpticalAmplitude(s22);
         OpticalResidual(s23) <+ 1e-12*ddt(OpticalAmplitude(s23));
-        OpticalFlow(p0_re) <+ (OpticalPotential(p0_re)/sqrt(r0)-2*b0)/sqrt(r0);
-        OpticalFlow(p0_im) <+ (OpticalPotential(p0_im)/sqrt(r0)-2*b1)/sqrt(r0);
-        OpticalFlow(p1_re) <+ (OpticalPotential(p1_re)/sqrt(r0)-2*b2)/sqrt(r0);
-        OpticalFlow(p1_im) <+ (OpticalPotential(p1_im)/sqrt(r0)-2*b3)/sqrt(r0);
+        OpticalFlow(p0_re) <+ (OpticalPotential(p0_re)/sqrt(port_references[0])-2*b0)/sqrt(port_references[0]);
+        OpticalFlow(p0_im) <+ (OpticalPotential(p0_im)/sqrt(port_references[0])-2*b1)/sqrt(port_references[0]);
+        OpticalFlow(p1_re) <+ (OpticalPotential(p1_re)/sqrt(port_references[1])-2*b2)/sqrt(port_references[1]);
+        OpticalFlow(p1_im) <+ (OpticalPotential(p1_im)/sqrt(port_references[1])-2*b3)/sqrt(port_references[1]);
     end
 endmodule

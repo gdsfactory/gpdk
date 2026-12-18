@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+`include "optical_waves.vams"
+module helper_reflector(p);
+    inout [1:0] p;
+    optical [1:0] p;
+    optical_amplitude [1:0] ap;
+    parameter real port_references[0:0] = '{`GPDK_OPTICAL_REFERENCE};
+    parameter real rho=0.5 from [-1:1];
+    analog begin
+        `WAVE_PORT(p,ap,rho*OpticalAmplitude(ap[0]),rho*OpticalAmplitude(ap[1]),port_references[0])
+    end
+endmodule

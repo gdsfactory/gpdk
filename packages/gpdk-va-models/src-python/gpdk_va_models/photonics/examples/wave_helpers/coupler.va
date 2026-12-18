@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+// Public fixed scattering examples; row-major S[outgoing, incoming].
+`include "optical_waves.vams"
+module helper_coupler(p, q, r, s);
+    inout [1:0] p, q, r, s;
+    optical [1:0] p, q, r, s;
+    optical_amplitude [1:0] ap, aq, ar, as;
+    parameter real port_references[0:3] = '{`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE};
+    real par, pai, pbr, pbi, qar, qai, qbr, qbi, rar, rai, rbr, rbi, sar, sai, sbr, sbi;
+    `include "optical_math.vams"
+    analog begin
+        `READ_WAVE(par,pai,ap)
+        `READ_WAVE(qar,qai,aq)
+        `READ_WAVE(rar,rai,ar)
+        `READ_WAVE(sar,sai,as)
+        `SROWN(pbr,pbi,
+            `SROW_TERM(pbr,pbi,0.7071067811865476,0.0,rar,rai)
+            `SROW_TERM(pbr,pbi,0.0,0.7071067811865476,sar,sai))
+        `WAVE_PORT(p,ap,pbr,pbi,port_references[0])
+        `SROWN(qbr,qbi,
+            `SROW_TERM(qbr,qbi,0.0,0.7071067811865476,rar,rai)
+            `SROW_TERM(qbr,qbi,0.7071067811865476,0.0,sar,sai))
+        `WAVE_PORT(q,aq,qbr,qbi,port_references[1])
+        `SROWN(rbr,rbi,
+            `SROW_TERM(rbr,rbi,0.7071067811865476,0.0,par,pai)
+            `SROW_TERM(rbr,rbi,0.0,0.7071067811865476,qar,qai))
+        `WAVE_PORT(r,ar,rbr,rbi,port_references[2])
+        `SROWN(sbr,sbi,
+            `SROW_TERM(sbr,sbi,0.0,0.7071067811865476,par,pai)
+            `SROW_TERM(sbr,sbi,0.7071067811865476,0.0,qar,qai))
+        `WAVE_PORT(s,as,sbr,sbi,port_references[3])
+    end
+endmodule

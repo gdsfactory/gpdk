@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+// Include once INSIDE each module; functions have module scope.
+analog function real wave_power;
+    input re, im;
+    real re, im;
+    begin wave_power = re*re+im*im; end
+endfunction
+analog function real complex_mul_re;
+    input xr, xi, yr, yi;
+    real xr, xi, yr, yi;
+    begin complex_mul_re = xr*yr-xi*yi; end
+endfunction
+analog function real complex_mul_im;
+    input xr, xi, yr, yi;
+    real xr, xi, yr, yi;
+    begin complex_mul_im = xr*yi+xi*yr; end
+endfunction

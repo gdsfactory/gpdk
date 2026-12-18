@@ -189,6 +189,11 @@ def build(
                     "descriptor": model["descriptor"],
                     "pure_recomputing_eval": False,
                     **(
+                        {"optical_port_references": model["optical_port_references"]}
+                        if "optical_port_references" in model
+                        else {}
+                    ),
+                    **(
                         {"optical_role": model["optical_role"]}
                         if "optical_role" in model
                         else {}

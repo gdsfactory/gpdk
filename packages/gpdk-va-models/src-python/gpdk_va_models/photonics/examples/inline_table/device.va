@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+// Exploratory self-contained data + device law. No .s2p reader or generator.
+// Synthetic power-normalized optical S, exp(+j*omega*t), ordered real port_references[0]/port_references[1].
+// Absolute optical Hz; S11 RI, S21 RI, S12 RI, S22 RI (Touchstone two-port order).
+`define INLINE_DEVICE_TABLE \
+    `S2P_FIRST(193.4e12, 0.1,0.2, -0.2,0.15, 0.3,-0.4, -0.05,-0.1) \
+    `S2P_POINT(193.5e12, 0.2,-0.1, 0.4,-0.2, -0.1,0.25, 0.05,0.15) \
+    `S2P_POINT(193.7e12, -0.1,0.05, 0.2,0.3, 0.1,-0.2, 0.15,-0.05)
+
+`include "s2p_table.vams"
+`include "optical_waves.vams"
+module inline_table_device(p,q);
+    inout [1:0] p,q;
+    optical [1:0] p,q;
+    optical_amplitude [1:0] ap,aq;
+    (* type="instance" *) parameter real port_references[0:1] = '{`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE};
+    (* type="instance" *) parameter real wavelength=1.5493150284237726e-6 from (0:inf);
+    // Explicit policy: 0 clamp; 1 error. This example defaults to error.
+    (* type="instance" *) parameter integer outside=1 from [0:1];
+    `S2P_DECLARE
+    real ar,ai,cr,ci,br,bi,dr,di;
+    `include "optical_math.vams"
+    analog begin
+        `S2P_EVAL(299792458.0/wavelength,`INLINE_DEVICE_TABLE,outside)
+        `READ_WAVE(ar,ai,ap)
+        `READ_WAVE(cr,ci,aq)
+        `SROW2(br,bi,s2p_s11r,s2p_s11i,ar,ai,s2p_s12r,s2p_s12i,cr,ci)
+        `SROW2(dr,di,s2p_s21r,s2p_s21i,ar,ai,s2p_s22r,s2p_s22i,cr,ci)
+        `WAVE_PORT(p,ap,br,bi,port_references[0])
+        `WAVE_PORT(q,aq,dr,di,port_references[1])
+    end
+endmodule
+`undef INLINE_DEVICE_TABLE

@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: Apache-2.0
+// Exploratory static two-port table, not a production/package API.
+`ifndef EXPERIMENTAL_S2P_TABLE_VAMS
+`define EXPERIMENTAL_S2P_TABLE_VAMS
+
+// Explicit numeric selectors, not string parsing or Touchstone file input.
+`define S2P_HZ 1.0
+`define S2P_KHZ 1.0e3
+`define S2P_MHZ 1.0e6
+`define S2P_GHZ 1.0e9
+`define S2P_RI 0
+`define S2P_MA 1
+`define S2P_DB 2
+
+`define S2P_CHECK_UNIT(U) \
+    if (!((U)==`S2P_HZ || (U)==`S2P_KHZ || (U)==`S2P_MHZ || (U)==`S2P_GHZ)) \
+        $fatal(1,"inline S2P: unsupported frequency unit");
+
+// MA/DB phases are degrees. Convert samples before Cartesian interpolation.
+`define S2P_MAG(A,T) (((T)==`S2P_DB) ? pow(10.0,(A)/20.0) : (A))
+`define S2P_REAL(A,B,T) (((T)==`S2P_RI) ? (A) : `S2P_MAG(A,T)*cos((B)*0.017453292519943295))
+`define S2P_IMAG(A,B,T) (((T)==`S2P_RI) ? (B) : `S2P_MAG(A,T)*sin((B)*0.017453292519943295))
+`define S2P_CHECK_FORMAT(U,T,A11,A21,A12,A22) \
+    `S2P_CHECK_UNIT(U) \
+    if (!((T)==`S2P_RI || (T)==`S2P_MA || (T)==`S2P_DB)) \
+        $fatal(1,"inline S2P: unsupported pair encoding"); \
+    if ((T)==`S2P_MA && ((A11)<0 || (A21)<0 || (A12)<0 || (A22)<0)) \
+        $fatal(1,"inline S2P: negative MA magnitude");
+
+// These wrappers feed the same Hz/RI implementation as explicit scalar rows.
+`define S2P_FIRST_FORMAT(F,U,T,A11,B11,A21,B21,A12,B12,A22,B22) \
+    `S2P_CHECK_FORMAT(U,T,A11,A21,A12,A22) \
+    `S2P_FIRST((F)*(U), \
+        `S2P_REAL(A11,B11,T),`S2P_IMAG(A11,B11,T), \
+        `S2P_REAL(A21,B21,T),`S2P_IMAG(A21,B21,T), \
+        `S2P_REAL(A12,B12,T),`S2P_IMAG(A12,B12,T), \
+        `S2P_REAL(A22,B22,T),`S2P_IMAG(A22,B22,T))
+
+`define S2P_POINT_FORMAT(F,U,T,A11,B11,A21,B21,A12,B12,A22,B22) \
+    `S2P_CHECK_FORMAT(U,T,A11,A21,A12,A22) \
+    `S2P_POINT((F)*(U), \
+        `S2P_REAL(A11,B11,T),`S2P_IMAG(A11,B11,T), \
+        `S2P_REAL(A21,B21,T),`S2P_IMAG(A21,B21,T), \
+        `S2P_REAL(A12,B12,T),`S2P_IMAG(A12,B12,T), \
+        `S2P_REAL(A22,B22,T),`S2P_IMAG(A22,B22,T))
+
+// The query may independently declare its units; row units are already explicit.
+`define S2P_EVAL_UNITS(F,U,ROWS,OUTSIDE) \
+    begin \
+        `S2P_CHECK_UNIT(U) \
+        `S2P_EVAL((F)*(U),ROWS,OUTSIDE) \
+    end
+
+// One table context per module. All variables are recomputed arithmetic scratch.
+`define S2P_DECLARE \
+    real s2p_frequency, s2p_first, s2p_previous, s2p_weight; \
+    real s2p_s11r,s2p_s11i,s2p_s21r,s2p_s21i,s2p_s12r,s2p_s12i,s2p_s22r,s2p_s22i; \
+    real s2p_p11r,s2p_p11i,s2p_p21r,s2p_p21i; \
+    real s2p_p12r,s2p_p12i,s2p_p22r,s2p_p22i; \
+    integer s2p_rows;
+
+// Rows use absolute optical Hz, then S11,S21,S12,S22 in real/imaginary pairs.
+`define S2P_FIRST(F,R11,I11,R21,I21,R12,I12,R22,I22) \
+    if (s2p_rows != 0 || !((F)>0)) \
+        $fatal(1,"inline S2P: invalid first row"); \
+    s2p_rows=1; s2p_first=(F); s2p_previous=(F); \
+    s2p_s11r=(R11); s2p_p11r=(R11); s2p_s11i=(I11); s2p_p11i=(I11); \
+    s2p_s21r=(R21); s2p_p21r=(R21); s2p_s21i=(I21); s2p_p21i=(I21); \
+    s2p_s12r=(R12); s2p_p12r=(R12); s2p_s12i=(I12); s2p_p12i=(I12); \
+    s2p_s22r=(R22); s2p_p22r=(R22); s2p_s22i=(I22); s2p_p22i=(I22);
+
+`define S2P_BLEND(V,P,N) \
+    if (s2p_weight==1) V=(N); \
+    else if (s2p_weight>0) V=P+((N)-P)*s2p_weight; \
+    P=(N);
+
+// Select an adjacent interval; exact knots/end clamps assign stored values.
+// Static scalar expansion: no array lookup, file access, history or solver.
+`define S2P_POINT(F,R11,I11,R21,I21,R12,I12,R22,I22) \
+    if (s2p_rows == 0 || !((F)>s2p_previous)) begin \
+        $fatal(1,"inline S2P: frequencies must increase strictly"); \
+    end else begin \
+        if (s2p_frequency <= s2p_previous) s2p_weight=0; \
+        else if (s2p_frequency >= (F)) s2p_weight=1; \
+        else s2p_weight=(s2p_frequency-s2p_previous)/((F)-s2p_previous); \
+        `S2P_BLEND(s2p_s11r,s2p_p11r,R11) `S2P_BLEND(s2p_s11i,s2p_p11i,I11) \
+        `S2P_BLEND(s2p_s21r,s2p_p21r,R21) `S2P_BLEND(s2p_s21i,s2p_p21i,I21) \
+        `S2P_BLEND(s2p_s12r,s2p_p12r,R12) `S2P_BLEND(s2p_s12i,s2p_p12i,I12) \
+        `S2P_BLEND(s2p_s22r,s2p_p22r,R22) `S2P_BLEND(s2p_s22i,s2p_p22i,I22) \
+        s2p_previous=(F); s2p_rows=s2p_rows+1; \
+    end
+
+// OUTSIDE=0 explicitly clamps, OUTSIDE=1 explicitly errors. ROWS is an expanded
+// FIRST/POINT list, not a macro-name callback. Use literal finite data and at
+// least two rows. Destinations above are reserved; do not alias coefficients.
+`define S2P_EVAL(FREQUENCY,ROWS,OUTSIDE) \
+    begin \
+        s2p_frequency=(FREQUENCY); s2p_rows=0; \
+        ROWS \
+        if (s2p_rows<2 || !((OUTSIDE)==0 || (OUTSIDE)==1)) \
+            $fatal(1,"inline S2P: need two rows and outside=0 or 1"); \
+        if ((OUTSIDE)==1 && (s2p_frequency<s2p_first || s2p_frequency>s2p_previous)) \
+            $fatal(1,"inline S2P: outside optical frequency range"); \
+    end
+`endif

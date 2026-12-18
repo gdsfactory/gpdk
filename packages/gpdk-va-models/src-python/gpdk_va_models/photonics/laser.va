@@ -5,8 +5,8 @@
 
 module cl_laser(p0_re, p0_im);
     inout p0_re, p0_im;
-    cl_optical p0_re, p0_im;
-    (* type="instance" *) parameter real r0=1;
+    optical p0_re, p0_im;
+    (* type="instance" *) parameter real port_references[0:0] = '{`GPDK_OPTICAL_REFERENCE};
     (* type="instance" *) parameter real power_dBm=10;
     (* type="instance" *) parameter real wavelength_nm=1550;
     (* type="instance" *) parameter real reference_wavelength_nm=1550;
@@ -18,7 +18,7 @@ module cl_laser(p0_re, p0_im);
         phi=phase_rad+6.283185307179586*299792458*(1/(wavelength_nm*1e-9)-1/(reference_wavelength_nm*1e-9))*$abstime;
         b0=g*cos(phi);
         b1=g*sin(phi);
-        OpticalFlow(p0_re) <+ OpticalPotential(p0_re)/r0-2*b0/sqrt(r0);
-        OpticalFlow(p0_im) <+ OpticalPotential(p0_im)/r0-2*b1/sqrt(r0);
+        OpticalFlow(p0_re) <+ OpticalPotential(p0_re)/port_references[0]-2*b0/sqrt(port_references[0]);
+        OpticalFlow(p0_im) <+ OpticalPotential(p0_im)/port_references[0]-2*b1/sqrt(port_references[0]);
     end
 endmodule

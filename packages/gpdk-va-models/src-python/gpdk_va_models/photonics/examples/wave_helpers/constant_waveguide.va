@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+`include "optical_waves.vams"
+module helper_constant_waveguide(p, q);
+    inout [1:0] p, q;
+    optical [1:0] p, q;
+    optical_amplitude [1:0] ap, aq;
+    parameter real port_references[0:1] = '{`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE};
+    parameter real length_m=100e-6 from [0:inf);
+    parameter real wavelength_nm=1550 from (0:inf);
+    parameter real neff=2.4;
+    parameter real loss_db_per_m=200 from [0:inf);
+    // This compiler's one-dimensional module arrays require literal indices.
+    real [0:1] a_re, a_im, b_re, b_im;
+    real tr, ti, gain, phase;
+    real [0:3] smatrix_re, smatrix_im;
+    `include "optical_math.vams"
+    analog begin
+        `READ_WAVE(a_re[0],a_im[0],ap)
+        `READ_WAVE(a_re[1],a_im[1],aq)
+        gain=exp(-2.302585092994046*loss_db_per_m*length_m/20);
+        phase=-6.283185307179586*neff*length_m/(wavelength_nm*1e-9);
+        tr=gain*cos(phase); ti=gain*sin(phase);
+        // Flattened [outgoing][incoming], explicit literal indices.
+        smatrix_re[0]=0; smatrix_im[0]=0;
+        smatrix_re[1]=tr; smatrix_im[1]=ti;
+        smatrix_re[2]=tr; smatrix_im[2]=ti;
+        smatrix_re[3]=0; smatrix_im[3]=0;
+        `SROW2(b_re[0],b_im[0],smatrix_re[0],smatrix_im[0],a_re[0],a_im[0],smatrix_re[1],smatrix_im[1],a_re[1],a_im[1])
+        `SROW2(b_re[1],b_im[1],smatrix_re[2],smatrix_im[2],a_re[0],a_im[0],smatrix_re[3],smatrix_im[3],a_re[1],a_im[1])
+        `WAVE_PORT(p,ap,b_re[0],b_im[0],port_references[0])
+        `WAVE_PORT(q,aq,b_re[1],b_im[1],port_references[1])
+    end
+endmodule

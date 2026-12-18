@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Apache-2.0
+`include "optical_waves.vams"
+module helper_attenuator(p, q);
+    inout [1:0] p, q;
+    optical [1:0] p, q;
+    optical_amplitude [1:0] ap, aq;
+    parameter real port_references[0:1] = '{`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE};
+    parameter real loss_db=1 from [0:inf);
+    parameter real gamma=2 from [0:inf); // 1/W
+    real [0:1] a_re, a_im, b_re, b_im;
+    real power_w, gain;
+    `include "optical_math.vams"
+    analog begin
+        `READ_WAVE(a_re[0],a_im[0],ap)
+        `READ_WAVE(a_re[1],a_im[1],aq)
+        power_w=wave_power(a_re[0],a_im[0])+wave_power(a_re[1],a_im[1]);
+        gain=exp(-2.302585092994046*loss_db/20-gamma*power_w/2);
+        b_re[0]=gain*a_re[1]; b_im[0]=gain*a_im[1];
+        b_re[1]=gain*a_re[0]; b_im[1]=gain*a_im[0];
+        `WAVE_PORT(p,ap,b_re[0],b_im[0],port_references[0])
+        `WAVE_PORT(q,aq,b_re[1],b_im[1],port_references[1])
+    end
+endmodule

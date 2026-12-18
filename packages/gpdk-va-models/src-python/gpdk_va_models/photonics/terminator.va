@@ -5,10 +5,10 @@
 
 module cl_terminator(p0_re, p0_im);
     inout p0_re, p0_im;
-    cl_optical p0_re, p0_im;
-    (* type="instance" *) parameter real r0=1;
+    optical p0_re, p0_im;
+    (* type="instance" *) parameter real port_references[0:0] = '{`GPDK_OPTICAL_REFERENCE};
     analog begin
-        OpticalFlow(p0_re) <+ OpticalPotential(p0_re)/r0;
-        OpticalFlow(p0_im) <+ OpticalPotential(p0_im)/r0;
+        OpticalFlow(p0_re) <+ OpticalPotential(p0_re)/port_references[0];
+        OpticalFlow(p0_im) <+ OpticalPotential(p0_im)/port_references[0];
     end
 endmodule

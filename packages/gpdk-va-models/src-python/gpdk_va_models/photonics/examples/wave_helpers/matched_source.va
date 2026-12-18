@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+`include "disciplines.vams"
+`include "optical_waves.vams"
+// Current typed OSDI matched-source role requires exactly these three terminals.
+module helper_matched_source(p, drive);
+    inout [1:0] p;
+    inout drive;
+    optical [1:0] p;
+    electrical drive;
+    parameter real port_references[0:0] = '{`GPDK_OPTICAL_REFERENCE};
+    parameter real ur=0;
+    parameter real ui=0;
+    analog begin
+        // Fixed transduction 1 sqrt(W)/V for this demonstration.
+        `SOURCE(p,ur+V(drive),ui,port_references[0])
+    end
+endmodule

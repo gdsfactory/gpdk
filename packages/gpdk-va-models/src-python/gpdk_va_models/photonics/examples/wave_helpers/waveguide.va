@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: Apache-2.0
+`include "optical_waves.vams"
+module helper_waveguide(p, q);
+    inout [1:0] p, q;
+    optical [1:0] p, q;
+    optical_amplitude [1:0] ap, aq;
+    parameter real port_references[0:1] = '{`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE};
+    parameter real length_m=100e-6 from [0:inf);
+    parameter real wavelength_nm=1550 from (0:inf);
+    parameter real neff=2.4;
+    parameter real ngroup=4 from [0:inf);
+    parameter real loss_db_per_m=200 from [0:inf);
+    // This compiler's one-dimensional module arrays require literal indices.
+    real [0:1] a_re, a_im, b_re, b_im;
+    real tr, ti, gain, phase, delay_s;
+    real delayed_pr, delayed_pi, delayed_qr, delayed_qi;
+    `include "optical_math.vams"
+    analog begin
+        `READ_WAVE(a_re[0],a_im[0],ap)
+        `READ_WAVE(a_re[1],a_im[1],aq)
+        gain=exp(-2.302585092994046*loss_db_per_m*length_m/20);
+        phase=-6.283185307179586*neff*length_m/(wavelength_nm*1e-9);
+        delay_s=ngroup*length_m/299792458.0;
+        tr=gain*cos(phase); ti=gain*sin(phase);
+        // Only S[p,q] and S[q,p] are present; omitted reflection entries are zero.
+        `SROWN(b_re[0],b_im[0],
+            `SROW_TERM(b_re[0],b_im[0],tr,ti,a_re[1],a_im[1]))
+        `SROWN(b_re[1],b_im[1],
+            `SROW_TERM(b_re[1],b_im[1],tr,ti,a_re[0],a_im[0]))
+        delayed_pr=absdelay(b_re[0],delay_s); delayed_pi=absdelay(b_im[0],delay_s);
+        delayed_qr=absdelay(b_re[1],delay_s); delayed_qi=absdelay(b_im[1],delay_s);
+        `WAVE_PORT(p,ap,delayed_pr,delayed_pi,port_references[0])
+        `WAVE_PORT(q,aq,delayed_qr,delayed_qi,port_references[1])
+    end
+endmodule

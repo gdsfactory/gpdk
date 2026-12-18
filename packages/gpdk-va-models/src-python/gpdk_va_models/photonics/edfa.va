@@ -5,15 +5,15 @@
 
 module cl_edfa(p0_re, p0_im, p1_re, p1_im);
     inout p0_re, p0_im, p1_re, p1_im;
-    cl_optical p0_re, p0_im, p1_re, p1_im;
-    (* type="instance" *) parameter real r0=1;
+    optical p0_re, p0_im, p1_re, p1_im;
+    (* type="instance" *) parameter real port_references[0:1] = '{`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE};
     (* type="instance" *) parameter real gain_dB=3;
     real amplitude_gain;
     analog begin
         amplitude_gain=exp(gain_dB*2.302585092994046/20);
-        OpticalFlow(p0_re) <+ OpticalPotential(p0_re)/r0;
-        OpticalFlow(p0_im) <+ OpticalPotential(p0_im)/r0;
-        OpticalFlow(p1_re) <+ (OpticalPotential(p1_re)-2*amplitude_gain*OpticalPotential(p0_re))/r0;
-        OpticalFlow(p1_im) <+ (OpticalPotential(p1_im)-2*amplitude_gain*OpticalPotential(p0_im))/r0;
+        OpticalFlow(p0_re) <+ OpticalPotential(p0_re)/port_references[0];
+        OpticalFlow(p0_im) <+ OpticalPotential(p0_im)/port_references[0];
+        OpticalFlow(p1_re) <+ (OpticalPotential(p1_re)-2*amplitude_gain*sqrt(port_references[1]/port_references[0])*OpticalPotential(p0_re))/port_references[1];
+        OpticalFlow(p1_im) <+ (OpticalPotential(p1_im)-2*amplitude_gain*sqrt(port_references[1]/port_references[0])*OpticalPotential(p0_im))/port_references[1];
     end
 endmodule

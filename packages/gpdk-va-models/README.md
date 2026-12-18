@@ -26,11 +26,38 @@ resistor = files("gpdk_va_models") / "electronics" / "resistor.va"
 waveguide = files("gpdk_va_models") / "photonics" / "waveguide.va"
 ```
 
+The reusable [optical wave includes and authoring examples](src-python/gpdk_va_models/photonics/examples/wave_helpers/README.md)
+cover complex S rows, nonlinear outgoing waves, independent matched sources and
+ordinary electrical branches/charge. Shared includes live in `photonics/`; the
+nine examples live in `photonics/examples/wave_helpers/`. They are packaged as
+source examples outside the production binary catalog. Circulax is the
+verification host for them. Adding sources/includes changes the source-closure pin; published artifact wheels
+still require fresh qualification against that closure.
+
 The manifest describes each OSDI 0.5 binary, its descriptor, terminals,
 parameters, target and checksum. A simulator can load these files directly.
-Descriptor names and physical equations are unchanged; the pack identity is
+Descriptor names remain stable; the pack identity is
 `gpdk-generic-models@0.2.0`. The pack schema version is independent of the Python
 package version. GPDK and both model packages use matching release versions.
+
+## Waveguide carrier dispersion
+
+`cl_waveguide` takes `neff` at the fixed reference `center_wavelength_nm`
+(default 1550 nm). `wavelength_nm` is the operating carrier and can be swept
+independently. The first-order law is
+`n(lambda) = neff + (neff - n_group) * (lambda - center) / center`.
+It preserves the original phase at the reference and gives constant group index
+`n - lambda * dn/dlambda = n_group`, so interferometer fringe spacing follows
+`n_group`. This is a local dispersion approximation, not a broadband material fit.
+
+The existing envelope delay remains `length_um * 1e-6 * n_group / c`;
+AC modulation adds that delay to the carrier phase. Carrier and modulation
+frequencies are distinct. Previously the carrier phase used constant `neff`,
+so old artifacts give incorrect fringe spacing when `neff != n_group`.
+Rebuild and approve a new manifest pin to use this correction. For a fitted
+index at another reference, set `center_wavelength_nm` explicitly; do not bind
+it to the swept carrier. Caller requirements include a positive reference
+wavelength and nonnegative group delay; artifact domain enforcement is unqualified.
 
 ## Supported artifact platforms
 
@@ -109,3 +136,16 @@ requires an installed artifact wheel and gives a clear error otherwise.
 Tag release workflows publish companion wheels before the main package and
 support retrying an existing tag. Package publication follows the repository's
 normal version-bump and release process.
+
+## Per-port coordinate references
+
+Photonic catalog models expose one fixed-size real `port_references` array,
+ordered by complex optical port. Every element defaults to
+`GPDK_OPTICAL_REFERENCE` (`1.0` Ohm); there is no `r0` parameter. Catalog arrays
+are instance-scoped. The catalog records complete default arrays and generated
+manifest bindings identify their elements as `port_references[0]`, etc.
+
+See the [reference-array contract](../../docs/verilog-a.md#per-port-coordinate-references)
+for macro overrides, host validation, complete-array overrides and release gates.
+The current compiler pin predates array support; publishing and pinning the new
+compiler, BOSDI array transport and browser qualification remain release gates.

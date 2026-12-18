@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: Apache-2.0
+// Experimental authoring helpers. No runtime or compiler extension is installed.
+`ifndef OPTICAL_WAVES_VAMS
+`define OPTICAL_WAVES_VAMS
+`include "photonic_disciplines.vams"
+
+// N is a physical incident-wave node pair. AR/AI are assignable scalar destinations.
+`define READ_WAVE(AR,AI,N) \
+    AR = OpticalAmplitude(N[0]); \
+    AI = OpticalAmplitude(N[1]);
+
+// Scalar core needs no array syntax. N is one physical incident quadrature.
+`define WAVE_QUAD(P,N,B,R) \
+    OpticalFlow(P) <+ (OpticalAmplitude(N)-(B))/sqrt(R); \
+    OpticalResidual(N) <+ OpticalAmplitude(N)+(B)-OpticalPotential(P)/sqrt(R);
+
+// Flow enters the device. R must be real and positive; BR/BI are outgoing waves.
+`define WAVE_PORT(P,N,BR,BI,R) \
+    `WAVE_QUAD(P[0],N[0],BR,R) \
+    `WAVE_QUAD(P[1],N[1],BI,R)
+
+`define SOURCE_QUAD(P,B,R) \
+    OpticalFlow(P) <+ OpticalPotential(P)/(R)-2*(B)/sqrt(R);
+
+// Matched independent source: absorbs arbitrary incident waves, emits BR+j*BI.
+`define SOURCE(P,BR,BI,R) \
+    `SOURCE_QUAD(P[0],BR,R) \
+    `SOURCE_QUAD(P[1],BI,R)
+
+// Static sparse row: reset on every evaluation, then add only authored terms.
+// TERMS is a sequence of SROW_TERM calls with the same BR/BI destinations.
+// Literal input indices support any fixed row width without runtime indexing.
+`define SROWN(BR,BI,TERMS) \
+    begin \
+        BR = 0; BI = 0; \
+        TERMS \
+    end
+
+// BR and BI must be distinct from each other and all inputs. Module-local math.
+`define SROW_TERM(BR,BI,SR,SI,AR,AI) \
+    begin \
+        BR = BR+complex_mul_re(SR,SI,AR,AI); \
+        BI = BI+complex_mul_im(SR,SI,AR,AI); \
+    end
+
+// Convenience forms; all row helpers use the same complex arithmetic.
+`define SROW2(BR,BI,S0R,S0I,A0R,A0I,S1R,S1I,A1R,A1I) \
+    `SROWN(BR,BI, \
+        `SROW_TERM(BR,BI,S0R,S0I,A0R,A0I) \
+        `SROW_TERM(BR,BI,S1R,S1I,A1R,A1I))
+
+`define SROW3(BR,BI,S0R,S0I,A0R,A0I,S1R,S1I,A1R,A1I,S2R,S2I,A2R,A2I) \
+    `SROWN(BR,BI, \
+        `SROW_TERM(BR,BI,S0R,S0I,A0R,A0I) \
+        `SROW_TERM(BR,BI,S1R,S1I,A1R,A1I) \
+        `SROW_TERM(BR,BI,S2R,S2I,A2R,A2I))
+
+`define SROW4(BR,BI,S0R,S0I,A0R,A0I,S1R,S1I,A1R,A1I,S2R,S2I,A2R,A2I,S3R,S3I,A3R,A3I) \
+    `SROWN(BR,BI, \
+        `SROW_TERM(BR,BI,S0R,S0I,A0R,A0I) \
+        `SROW_TERM(BR,BI,S1R,S1I,A1R,A1I) \
+        `SROW_TERM(BR,BI,S2R,S2I,A2R,A2I) \
+        `SROW_TERM(BR,BI,S3R,S3I,A3R,A3I))
+`endif

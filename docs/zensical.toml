@@ -5,6 +5,7 @@ nav = [
   { "Home" = "index.md" },
   { "Reference" = [
     { "Cells" = "cells.md" },
+    { "Verilog-A" = "verilog-a.md" },
     { "Changelog" = "changelog.md" }
   ] }
 ]
