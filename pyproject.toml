@@ -6,7 +6,6 @@ requires = ["flit_core>=3.2,<5"]
 
 [dependency-groups]
 dev = [
-  "gdsfactoryplus",
   "ruff>=0.16.5"
 ]
 
@@ -71,6 +70,8 @@ femwell = [
   "pandas",
   "tqdm"
 ]
+# Opt-in: pip install gpdk[gdsfactoryplus]. Not part of any dependency group; CI opts in explicitly.
+gdsfactoryplus = ["gdsfactoryplus"]
 verilog-a = ["gpdk-va-models==0.0.1"]
 
 [tool.codespell]
