@@ -16,7 +16,7 @@ they do not extend the published 35-model binary inventory automatically.
 
 | Discipline | Potential nature / accessor | Flow or residual nature / accessor |
 | --- | --- | --- |
-| `optical` | `cl_optical_potential` / `OpticalPotential`, `sqrt(W*Ohm)` | `cl_optical_flow` / `OpticalFlow`, `sqrt(W/Ohm)` |
+| `optical` | `optical_potential` / `OpticalPotential`, `sqrt(W*Ohm)` | `optical_flow` / `OpticalFlow`, `sqrt(W/Ohm)` |
 | `optical_amplitude` | `cl_wave_amplitude` / `OpticalAmplitude`, `sqrt(W)` | `cl_wave_residual` / `OpticalResidual`, `W^0.5` |
 | `cl_current_state` | `cl_current_value` / `StateCurrent`, `A` | `cl_current_residual` / `CurrentResidual`, `ampere` |
 

@@ -67,8 +67,8 @@ should include that shared header rather than redeclaring the same names.
 
 | Nature | Accessor | Units | Absolute tolerance |
 | --- | --- | --- | --- |
-| `cl_optical_potential` | `OpticalPotential` | `sqrt(W*Ohm)` | `1e-12` |
-| `cl_optical_flow` | `OpticalFlow` | `sqrt(W/Ohm)` | `1e-13` |
+| `optical_potential` | `OpticalPotential` | `sqrt(W*Ohm)` | `1e-12` |
+| `optical_flow` | `OpticalFlow` | `sqrt(W/Ohm)` | `1e-13` |
 | `cl_wave_amplitude` | `OpticalAmplitude` | `sqrt(W)` | `1e-12` |
 | `cl_wave_residual` | `OpticalResidual` | `W^0.5` | `1e-12` |
 | `cl_current_value` | `StateCurrent` | `A` | `1e-13` |
@@ -77,19 +77,19 @@ should include that shared header rather than redeclaring the same names.
 The conservative port declaration is ordinary Verilog-A:
 
 ```verilog
-nature cl_optical_potential;
+nature optical_potential;
     units = "sqrt(W*Ohm)";
     access = OpticalPotential;
     abstol = 1e-12;
 endnature
-nature cl_optical_flow;
+nature optical_flow;
     units = "sqrt(W/Ohm)";
     access = OpticalFlow;
     abstol = 1e-13;
 endnature
 discipline optical;
-    potential cl_optical_potential;
-    flow cl_optical_flow;
+    potential optical_potential;
+    flow optical_flow;
 enddiscipline
 ```
 
