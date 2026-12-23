@@ -6,8 +6,9 @@ import json
 import os
 import runpy
 import tempfile
+import tomllib
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,18 @@ class DeliveryTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaisesRegex(ValueError, "GPDK_VA_MODELS_PACK"):
                 self.packaging["qualified_pack"]()
+
+    def test_package_data_covers_maintained_verilog_a_sources(self):
+        """Keep every maintained VA include available in an installed wheel."""
+        source = ROOT / "src-python/gpdk_va_models"
+        settings = tomllib.loads((ROOT / "pyproject.toml").read_text())
+        patterns = settings["tool"]["setuptools"]["package-data"]["gpdk_va_models"]
+        for path in source.rglob("*"):
+            if path.suffix not in {".va", ".vams"}:
+                continue
+            relative = PurePosixPath(path.relative_to(source).as_posix())
+            with self.subTest(source=relative):
+                self.assertTrue(any(relative.match(pattern) for pattern in patterns))
 
     def test_passing_receipt_must_match_exact_manifest(self):
         """A passing result for a different build cannot authorize packaging."""

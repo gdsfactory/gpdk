@@ -16,4 +16,14 @@ package-dir = { "" = "src-python" }
 packages = ["gpdk_va_models"]
 
 [tool.setuptools.package-data]
-gpdk_va_models = ["electronics/*.va", "photonics/*.va", "photonics/*.vams", "photonics/examples/wave_helpers/*.va", "photonics/examples/wave_helpers/README.md", "photonics/NOTICE", "photonics/LICENSE"]
+gpdk_va_models = [
+  "electronics/*.va",
+  "photonics/*.va",
+  "photonics/*.vams",
+  "photonics/examples/inline_table/*.va",
+  "photonics/examples/inline_table/*.vams",
+  "photonics/examples/wave_helpers/*.va",
+  "photonics/examples/wave_helpers/README.md",
+  "photonics/NOTICE",
+  "photonics/LICENSE"
+]
