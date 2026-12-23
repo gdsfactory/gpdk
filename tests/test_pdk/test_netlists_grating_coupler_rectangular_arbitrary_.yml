@@ -1,13 +1,30 @@
 instances:
-  taper:
-    component: taper
-    info:
-      length: 150
-      width1: 0.5
-      width2: 11
+  taper_L150_W0p5_W11_L_P_d8cdfa61_0_0:
+    component: gpdk.cells.tapers.taper
     settings:
-      cross_section: strip
-      layer: null
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      layer: ''
       length: 150
       port: null
       port_names:
@@ -22,10 +39,8 @@ instances:
       with_two_ports: true
 nets: []
 placements:
-  taper:
-    mirror: false
-    rotation: 0
+  taper_L150_W0p5_W11_L_P_d8cdfa61_0_0:
     x: 0
     y: 0
 ports:
-  o1: taper,o1
+  o1: taper_L150_W0p5_W11_L_P_d8cdfa61_0_0,o1

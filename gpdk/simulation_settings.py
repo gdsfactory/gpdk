@@ -6,6 +6,7 @@ from functools import partial
 
 import numpy as np
 import numpy.typing as npt
+from gdsfactory._gdsf import Material
 from pydantic import BaseModel, ConfigDict
 
 _LEGACY_OPTICAL_NAMES = {"si": "Si", "sio2": "SiO2", "sin": "SiN"}
@@ -178,3 +179,19 @@ materials_index.update(
         for legacy, canonical in _LEGACY_OPTICAL_NAMES.items()
     }
 )
+
+# The same index as gdsfactory 10 data: ``Technology.materials`` holds
+# ``gdsfactory._gdsf.Material`` values (name, wavelengths, indices), never a callable.
+# ``materials_index`` above keeps the callables that gplugins consumers use. Both
+# spellings of each name are present, one object per material.
+_si = Material("si", wavelengths, refractive_indices_silicon)
+_sio2 = Material("sio2", wavelengths, refractive_indices_oxide)
+_sin = Material("sin", wavelengths, refractive_indices_nitride)
+MATERIALS = {
+    "si": _si,
+    "sio2": _sio2,
+    "sin": _sin,
+    "Si": _si,
+    "SiO2": _sio2,
+    "SiN": _sin,
+}

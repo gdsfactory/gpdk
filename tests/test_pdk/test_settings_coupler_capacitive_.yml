@@ -1,17 +1,10 @@
-info:
-  coupler_type: capacitive
-  coupling_area: 1000
-  gap: 2
-  pad_height: 50
-  pad_width: 20
-name: coupler_capacitive_PW20_PH50_G2_FW10_FL30_LM1_0_PTelectrical
+info: {}
+name: coupler_capacitive_PW20_96c2fbd5
 settings:
-  feed_length: 30
-  feed_width: 10
-  gap: 2
-  layer_metal:
-  - 1
-  - 0
-  pad_height: 50
-  pad_width: 20
+  feed_length: 30.0
+  feed_width: 10.0
+  gap: 2.0
+  layer_metal: WG
+  pad_height: 50.0
+  pad_width: 20.0
   port_type: electrical

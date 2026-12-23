@@ -1,7 +1,6 @@
 instances:
-  rectangle:
-    component: rectangle
-    info: {}
+  rectangle_S2p1_2p1_LWG__789c79f5_-3150_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG_PIN
@@ -14,9 +13,8 @@ instances:
       size:
       - 2.1
       - 2.1
-  rectangle2:
-    component: rectangle
-    info: {}
+  rectangle_S2p1_2p1_LWG__789c79f5_1050_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG_PIN
@@ -29,9 +27,8 @@ instances:
       size:
       - 2.1
       - 2.1
-  rectangle3:
-    component: rectangle
-    info: {}
+  rectangle_S2p1_31p66_LM_1338f02c_-3150_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: M3
@@ -44,9 +41,8 @@ instances:
       size:
       - 2.1
       - 31.66
-  rectangle4:
-    component: rectangle
-    info: {}
+  rectangle_S2p1_31p66_LM_1338f02c_1050_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: M3
@@ -59,30 +55,18 @@ instances:
       size:
       - 2.1
       - 31.66
-nets:
-- p1: rectangle2,e4
-  p2: rectangle4,e4
-- p1: rectangle,e4
-  p2: rectangle3,e4
+nets: []
 placements:
-  rectangle:
-    mirror: false
-    rotation: 0
-    x: -3.15
+  rectangle_S2p1_2p1_LWG__789c79f5_-3150_0:
+    x: 0
     y: 0
-  rectangle2:
-    mirror: false
-    rotation: 0
-    x: 1.05
+  rectangle_S2p1_2p1_LWG__789c79f5_1050_0:
+    x: 0.2
     y: 0
-  rectangle3:
-    mirror: false
-    rotation: 0
-    x: -3.15
-    y: 0
-  rectangle4:
-    mirror: false
-    rotation: 0
-    x: 1.05
-    y: 0
+  rectangle_S2p1_31p66_LM_1338f02c_-3150_0:
+    x: 0
+    y: 0.16
+  rectangle_S2p1_31p66_LM_1338f02c_1050_0:
+    x: 0.2
+    y: 0.16
 ports: {}

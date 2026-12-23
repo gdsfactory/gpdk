@@ -1,5 +1,5 @@
 info: {}
-name: ring_crow_G0p2_0p2_0p2_0p2_R10_10_10_BNone_RCSstrip_str_5abcdbba
+name: ring_crow_G0p2_0p2_0p2__99a4f20c
 settings:
   cross_section: strip
   gaps:
@@ -7,16 +7,12 @@ settings:
   - 0.2
   - 0.2
   - 0.2
-  length_x: 0
+  length_x: 0.0
   lengths_y:
-  - 0
-  - 0
-  - 0
+  - 0.0
+  - 0.0
+  - 0.0
   radius:
-  - 10
-  - 10
-  - 10
-  ring_cross_sections:
-  - strip
-  - strip
-  - strip
+  - 10.0
+  - 10.0
+  - 10.0

@@ -6,20 +6,22 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
+
+# ruff: noqa: B006
 from gdsfactory import components as _components
-from gdsfactory.components.pcms.greek_cross import (
-    metal1 as _default_metal1,
-)
 from gdsfactory.typings import *  # noqa: F403
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def alignment_mark_cross(
     arm_width: float = 2.0,
     arm_length: float = 20.0,
-    layer: LayerSpec = "WG",
-    port_type: str | None = None,
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    port_type: str | None = "",
 ) -> gf.Component:
     r"""Custom alignment cross mark for lithography alignment.
 
@@ -28,11 +30,14 @@ def alignment_mark_cross(
 
     Args:
         arm_width: Width of each arm in um.
-        arm_length: Length of each arm in um (full extent from tip to tip
-            is 2 * arm_length).
+        arm_length: Length of each arm in um (full extent from tip to tip is 2 * arm_length).
         layer: Layer specification for the cross geometry.
-        port_type: Optional port type. If provided, ports are added at the
-            four arm tips.
+        port_type: Optional port type. If provided, ports are added at the four arm tips.
+
+    Notes:
+        A cross of two `arm_width` bars reaching `arm_length` from the origin;
+        with a `port_type`, a port at each arm's end (`o1` west, `o2` east, `o3`
+        south, `o4` north).
     """
     return _components.alignment_mark_cross(
         arm_width=arm_width,
@@ -42,13 +47,62 @@ def alignment_mark_cross(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
+def bendu_double(
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi2x2",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    bend180: str = "bend_circular180",
+    port1: str = "o1",
+    port2: str = "o2",
+) -> gf.Component:
+    r"""Returns double bend.
+
+    Args:
+        component: for cutback.
+        cross_section: specification (CrossSection, string or dict).
+        bend180: ubend.
+        port1: name of first optical port.
+        port2: name of second optical port.
+
+    Notes:
+        Two 180-degree `bend180`s: the first plain, the second with its radius
+        reduced by `component`'s port separation and shifted up by it, so their
+        far ports line up.
+    """
+    return _components.bendu_double(
+        component=component,
+        cross_section=cross_section,
+        bend180=bend180,
+        port1=port1,
+        port2=port2,
+    )
+
+
+@gf.cell
 def cavity(
-    component: ComponentSpec = "dbr",
-    coupler: ComponentSpec = "coupler",
     length: float = 0.1,
     gap: float = 0.2,
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "dbr",
+    coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler",
 ) -> gf.Component:
     r"""Returns  cavity from a coupler and a mirror.
 
@@ -56,50 +110,58 @@ def cavity(
     creating a resonant cavity
 
     Args:
-        component: mirror.
-        coupler: coupler library.
-        length: coupler length.
-        gap: coupler gap.
-        kwargs: coupler_settings.
-
-    ```text
-      ml (mirror left)              mr (mirror right)
-       |                               |
-       |o1 - o2__             __o3 - o1|
-       |         \           /         |
-                  \         /
-                ---=========---
-         o1  o1    length      o4    o2
-    ```
+        length: see :func:`gdsfactory.components.pcms.cavity.cavity` for details.
+        gap: see :func:`gdsfactory.components.pcms.cavity.cavity` for details.
+        cross_section: see :func:`gdsfactory.components.pcms.cavity.cavity` for details.
+        component: see :func:`gdsfactory.components.pcms.cavity.cavity` for details.
+        coupler: see :func:`gdsfactory.components.pcms.cavity.cavity` for details.
     """
     return _components.cavity(
-        component=component,
-        coupler=coupler,
         length=length,
         gap=gap,
-        **kwargs,
+        cross_section=cross_section,
+        component=component,
+        coupler=coupler,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cdsem_all(
-    widths: tuple[float, ...] = (0.4, 0.45, 0.5, 0.6, 0.8, 1.0),
     dense_lines_width: float | None = 0.3,
     dense_lines_width_difference: float = 0.02,
     dense_lines_gap: float = 0.3,
     dense_lines_labels: tuple[str, ...] = ("DL", "DM", "DH"),
-    straight: ComponentSpec = "straight",
-    bend90: ComponentSpec | None = "bend_circular",
-    cross_section: CrossSectionSpec = "strip",
-    text: ComponentSpec = "text_rectangular",
-    spacing: float = 5,
-    cdsem_bend180: ComponentSpec = "cdsem_bend180",
-    text_size: float = 1,
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    bend90: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_circular",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    text: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "text_rectangular",
+    spacing: float = 5.0,
+    cdsem_bend180: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "cdsem_bend180",
+    text_size: float = 1.0,
+    widths: tuple[float, ...] = (0.4, 0.45, 0.5, 0.6, 0.8, 1.0),
 ) -> gf.Component:
     r"""Column with all optical PCMs.
 
     Args:
-        widths: for straight lines.
         dense_lines_width: in um.
         dense_lines_width_difference: in um.
         dense_lines_gap: in um.
@@ -111,9 +173,14 @@ def cdsem_all(
         spacing: from group to group.
         cdsem_bend180: spec.
         text_size: in um.
+        widths: for straight lines.
+
+    Notes:
+        The CD-SEM set stacked `spacing` apart: a `cdsem_straight`, a
+        `cdsem_bend180` per width in `widths`, and three `cdsem_straight_density`
+        blocks (`dense_lines_labels`) about `dense_lines_width`.
     """
     return _components.cdsem_all(
-        widths=widths,
         dense_lines_width=dense_lines_width,
         dense_lines_width_difference=dense_lines_width_difference,
         dense_lines_gap=dense_lines_gap,
@@ -125,18 +192,34 @@ def cdsem_all(
         spacing=spacing,
         cdsem_bend180=cdsem_bend180,
         text_size=text_size,
+        widths=widths,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cdsem_bend180(
     width: float = 0.5,
     radius: float = 10.0,
     wg_length: float | None = 420.0,
-    straight: ComponentSpec = "straight",
-    bend90: ComponentSpec = "bend_circular",
-    cross_section: CrossSectionSpec = "strip",
-    text: ComponentSpec = "text_rectangular",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    bend90: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_circular",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    text: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "text_rectangular",
     text_size: float = 1.0,
 ) -> gf.Component:
     r"""Returns CDSEM structures.
@@ -150,6 +233,11 @@ def cdsem_bend180(
         cross_section: spec.
         text: spec.
         text_size: um.
+
+    Notes:
+        A U-turn of two circular strip bends of `width` with `wg_length`
+        straights on both ends, labelled with its width in nm, turned a quarter
+        round (`wg_length` 0 means twice the radius).
     """
     return _components.cdsem_bend180(
         width=width,
@@ -163,15 +251,23 @@ def cdsem_bend180(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cdsem_coupler(
     length: float = 420.0,
-    gaps: Sequence[float] = (0.15, 0.2, 0.25),
-    cross_section: CrossSectionSpec = "strip_no_ports",
-    text: ComponentSpec | None = "text_rectangular",
+    gaps: collections.abc.Sequence[float] = (0.15, 0.2, 0.25),
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    text: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "text_rectangular",
     spacing: float = 7.0,
-    positions: Sequence[float | None] | None = None,
-    width: float | None = None,
+    positions: collections.abc.Sequence[float | None] | None = None,
+    width: float | None = 0.0,
     text_size: float = 1.0,
 ) -> gf.Component:
     r"""Returns 2 coupled waveguides gap sweep.
@@ -185,6 +281,11 @@ def cdsem_coupler(
         positions: Optional positions for the text labels.
         width: width of the waveguide. If None, it will use the width of the cross_section.
         text_size: size of the text.
+
+    Notes:
+        `coupler_straight`s for each gap in `gaps`, `spacing` apart (`positions`
+        overrides the y of each), each labelled with its gap in nm. `width` 0 means
+        the profile's.
     """
     return _components.cdsem_coupler(
         length=length,
@@ -198,15 +299,23 @@ def cdsem_coupler(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cdsem_straight(
-    widths: Sequence[float] = (0.4, 0.45, 0.5, 0.6, 0.8, 1.0),
+    widths: collections.abc.Sequence[float] = (0.4, 0.45, 0.5, 0.6, 0.8, 1.0),
     length: float = 420.0,
-    cross_section: CrossSectionSpec = "strip_no_ports",
-    text: ComponentSpec | None = "text_rectangular",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    text: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "text_rectangular",
     spacing: float = 7.0,
-    positions: Sequence[float | None] | None = None,
-    text_size: float = 1,
+    positions: collections.abc.Sequence[float | None] | None = None,
+    text_size: float = 1.0,
 ) -> gf.Component:
     r"""Returns straight waveguide lines width sweep.
 
@@ -218,6 +327,10 @@ def cdsem_straight(
         spacing: Optional center to center spacing.
         positions: Optional positions for the text labels.
         text_size: in um.
+
+    Notes:
+        Straights of each width in `widths`, `spacing` apart (`positions`
+        overrides the y of each), each labelled with its width in nm, for CD-SEM.
     """
     return _components.cdsem_straight(
         widths=widths,
@@ -230,15 +343,23 @@ def cdsem_straight(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cdsem_straight_density(
-    widths: Floats = (0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3),
-    gaps: Floats = (0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3),
+    widths: tuple[float, ...] = (0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3),
+    gaps: tuple[float, ...] = (0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3),
     length: float = 420.0,
     label: str = "",
-    cross_section: CrossSectionSpec = "strip_no_ports",
-    text: ComponentSpec | None = "text_rectangular",
     text_size: float = 1.0,
+    text: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "text_rectangular",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns sweep of dense straight lines.
 
@@ -247,35 +368,54 @@ def cdsem_straight_density(
         gaps: list of gaps.
         length: of the lines.
         label: defaults to widths[0] gaps[0].
-        cross_section: spec.
-        text: optional function for text.
         text_size: size of the text.
+        text: optional function for text.
+        cross_section: spec.
+
+    Notes:
+        A strip straight per `(width, gap)` in `widths`/`gaps`, stacked, labelled
+        (by default with the first width and gap in nm).
     """
     return _components.cdsem_straight_density(
         widths=widths,
         gaps=gaps,
         length=length,
         label=label,
-        cross_section=cross_section,
-        text=text,
         text_size=text_size,
+        text=text,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cutback_2x2(
-    component: ComponentSpec = "mmi2x2",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi2x2",
     cols: int = 4,
     rows: int = 5,
     port1: str = "o1",
     port2: str = "o2",
     port3: str = "o3",
     port4: str = "o4",
-    bend180: ComponentSpec = "bend_circular180",
+    bend180: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_circular180",
     mirror: bool = False,
     straight_length: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    straight: ComponentSpec = "straight",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
 ) -> gf.Component:
     r"""Returns a daisy chain of splitters for measuring their loss.
 
@@ -292,6 +432,10 @@ def cutback_2x2(
         straight_length: length of the straight section between cutbacks.
         cross_section: specification (CrossSection, string or dict).
         straight: straight spec.
+
+    Notes:
+        A daisy chain of `component` splitters, pairs joined by `bendu_double`
+        and `straight_double`, for measuring loss.
     """
     return _components.cutback_2x2(
         component=component,
@@ -309,31 +453,35 @@ def cutback_2x2(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cutback_bend(
-    component: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
     straight_length: float = 5.0,
     rows: int = 6,
     cols: int = 5,
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""We recommend using cutback_bend90 instead for a smaller footprint.
 
     Args:
-        component: bend spec.
-        straight: straight spec.
-        straight_length: in um.
-        rows: number of rows.
-        cols: number of cols.
-        kwargs: cross_section settings.
-
-        this is a column
-            _
-          _|
-        _|
-
-        _ this is a row
+        component: see :func:`gdsfactory.components.pcms.cutback_bend.cutback_bend` for details.
+        straight: see :func:`gdsfactory.components.pcms.cutback_bend.cutback_bend` for details.
+        straight_length: see :func:`gdsfactory.components.pcms.cutback_bend.cutback_bend` for details.
+        rows: see :func:`gdsfactory.components.pcms.cutback_bend.cutback_bend` for details.
+        cols: see :func:`gdsfactory.components.pcms.cutback_bend.cutback_bend` for details.
+        cross_section: see :func:`gdsfactory.components.pcms.cutback_bend.cutback_bend` for details.
     """
     return _components.cutback_bend(
         component=component,
@@ -341,19 +489,30 @@ def cutback_bend(
         straight_length=straight_length,
         rows=rows,
         cols=cols,
-        **kwargs,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cutback_bend180(
-    component: ComponentSpec = "bend_euler180",
-    straight: ComponentSpec = "straight",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler180",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
     straight_length: float = 5.0,
     rows: int = 6,
     cols: int = 6,
     spacing: float = 3.0,
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns cutback to measure u bend loss.
 
@@ -364,12 +523,16 @@ def cutback_bend180(
         rows: number of rows.
         cols: number of cols.
         spacing: in um.
-        kwargs: cross_section settings.
+        cross_section:
 
           _
         _| |_  this is a row
 
         _ this is a column
+
+    Notes:
+        A cutback of 180-degree `component` bends: rows of U-turns joined by
+        `straight`s.
     """
     return _components.cutback_bend180(
         component=component,
@@ -378,30 +541,29 @@ def cutback_bend180(
         rows=rows,
         cols=cols,
         spacing=spacing,
-        **kwargs,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cutback_bend180circular(
-    component: ComponentSpec = "bend_circular180",
-    straight: ComponentSpec = "straight",
     straight_length: float = 5.0,
     rows: int = 6,
     cols: int = 6,
     spacing: float = 3.0,
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Returns cutback to measure u bend loss.
+    r"""`cutback_bend180` of circular 180-degree bends.
 
     Args:
-        component: bend spec.
-        straight: straight spec.
         straight_length: in um.
         rows: number of rows.
         cols: number of cols.
         spacing: in um.
-        kwargs: cross_section settings.
+        cross_section:
 
           _
         _| |_  this is a row
@@ -409,25 +571,34 @@ def cutback_bend180circular(
         _ this is a column
     """
     return _components.cutback_bend180circular(
-        component=component,
-        straight=straight,
         straight_length=straight_length,
         rows=rows,
         cols=cols,
         spacing=spacing,
-        **kwargs,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cutback_bend90(
-    component: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
     straight_length: float = 5.0,
     rows: int = 6,
     cols: int = 6,
     spacing: int = 5,
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns bend90 cutback.
 
@@ -438,10 +609,14 @@ def cutback_bend90(
         rows: number of rows.
         cols: number of cols.
         spacing: in um.
-        kwargs: cross_section settings.
+        cross_section:
 
            _
         |_| |
+
+    Notes:
+        A cutback of 90-degree `component` bends: staircases joined by
+        `straight`s.
     """
     return _components.cutback_bend90(
         component=component,
@@ -450,62 +625,73 @@ def cutback_bend90(
         rows=rows,
         cols=cols,
         spacing=spacing,
-        **kwargs,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cutback_bend90circular(
-    component: ComponentSpec = "bend_circular",
-    straight: ComponentSpec = "straight",
     straight_length: float = 5.0,
     rows: int = 6,
     cols: int = 6,
-    spacing: int = 5,
-    **kwargs: Any,
+    spacing: float = 5,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Returns bend90 cutback.
+    r"""`cutback_bend90` of circular bends.
 
     Args:
-        component: bend spec.
-        straight: straight spec.
         straight_length: in um.
         rows: number of rows.
         cols: number of cols.
         spacing: in um.
-        kwargs: cross_section settings.
+        cross_section:
 
            _
         |_| |
     """
     return _components.cutback_bend90circular(
-        component=component,
-        straight=straight,
         straight_length=straight_length,
         rows=rows,
         cols=cols,
         spacing=spacing,
-        **kwargs,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cutback_component(
-    component: ComponentSpec = "taper_0p5_to_3_l36",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper_0p5_to_3_l36",
     cols: int = 4,
     rows: int = 5,
     port1: str = "o1",
     port2: str = "o2",
-    bend180: ComponentSpec = "bend_euler180",
+    bend180: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler180",
     mirror: bool = False,
     mirror1: bool = False,
     mirror2: bool = False,
     straight_length: float | None = None,
     straight_length_pair: float | None = None,
-    straight: ComponentSpec = "straight",
-    cross_section: CrossSectionSpec = "strip",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     radius: float | None = None,
-    **kwargs: Any,
 ) -> gf.Component:
     r"""Returns a daisy chain of components for measuring their loss.
 
@@ -523,10 +709,18 @@ def cutback_component(
         mirror2: mirrors second component.
         straight_length: length of the straight section between cutbacks.
         straight_length_pair: length of the straight section between each component pair.
-        cross_section: specification (CrossSection, string or dict).
         straight: straight spec.
+        cross_section: specification (CrossSection, string or dict).
         radius: radius for the bends. Defaults to cross_section radius.
-        kwargs: component settings.
+
+    Notes:
+        A daisy chain of `component` for measuring loss, joined by `bend180`
+        and `straight`. `port1`/`port2` are the two component ports; `mirror1`/
+        `mirror2` flip the first/second component (gdsfactory9's `!`), `mirror`
+        flips the return rows. `straight_length` is the interconnect's length (the
+        bend's diameter when unset), `straight_length_pair` inserts an extra
+        straight between each component pair, and `radius` overrides the
+        cross-section's.
     """
     return _components.cutback_component(
         component=component,
@@ -543,82 +737,60 @@ def cutback_component(
         straight=straight,
         cross_section=cross_section,
         radius=radius,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cutback_component_mirror(
-    component: ComponentSpec = "taper_0p5_to_3_l36",
     cols: int = 4,
     rows: int = 5,
-    port1: str = "o1",
-    port2: str = "o2",
-    bend180: ComponentSpec = "bend_euler180",
-    mirror: bool = True,
-    mirror1: bool = False,
-    mirror2: bool = False,
-    straight_length: float | None = None,
-    straight_length_pair: float | None = None,
-    straight: ComponentSpec = "straight",
-    cross_section: CrossSectionSpec = "strip",
-    radius: float | None = None,
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Returns a daisy chain of components for measuring their loss.
-
-    Works only for components with 2 ports (input, output).
+    r"""`cutback_component` with `mirror=True` (gdsfactory9's alias).
 
     Args:
-        component: for cutback.
         cols: number of columns.
         rows: number of rows.
-        port1: name of first optical port.
-        port2: name of second optical port.
-        bend180: ubend.
-        mirror: Flips component. Useful when 'o2' is the port that you want to route to.
-        mirror1: mirrors first component.
-        mirror2: mirrors second component.
-        straight_length: length of the straight section between cutbacks.
-        straight_length_pair: length of the straight section between each component pair.
         cross_section: specification (CrossSection, string or dict).
-        straight: straight spec.
-        radius: radius for the bends. Defaults to cross_section radius.
-        kwargs: component settings.
     """
     return _components.cutback_component_mirror(
-        component=component,
         cols=cols,
         rows=rows,
-        port1=port1,
-        port2=port2,
-        bend180=bend180,
-        mirror=mirror,
-        mirror1=mirror1,
-        mirror2=mirror2,
-        straight_length=straight_length,
-        straight_length_pair=straight_length_pair,
-        straight=straight,
         cross_section=cross_section,
-        radius=radius,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def cutback_splitter(
-    component: ComponentSpec = "mmi1x2",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi1x2",
     cols: int = 4,
     rows: int = 5,
     port1: str = "o1",
     port2: str = "o2",
     port3: str = "o3",
-    bend180: ComponentSpec = "bend_euler180",
+    bend180: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler180",
     mirror: bool = False,
-    straight: ComponentSpec = "straight",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
     straight_length: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns a daisy chain of splitters for measuring their loss.
 
@@ -634,7 +806,12 @@ def cutback_splitter(
         straight: waveguide spec to connect both sides.
         straight_length: length of the straight section between cutbacks.
         cross_section: specification (CrossSection, string or dict).
-        kwargs: cross_section settings.
+
+    Notes:
+        A cutback of `component` splitters, each one's upper output into the
+        next one's lower output, `cols` pairs a row, rows joined by `bend180`
+        U-turns, two halves joined by `straight`s (`straight_length` unset means
+        twice the profile's radius).
     """
     return _components.cutback_splitter(
         component=component,
@@ -648,17 +825,20 @@ def cutback_splitter(
         straight=straight,
         straight_length=straight_length,
         cross_section=cross_section,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def greek_cross(
-    length: float = 30,
-    layers: LayerSpecs = ("WG", "N"),
-    widths: Floats = (2.0, 3.0),
-    offsets: Floats | None = None,
-    via_stack: ComponentSpec = "via_stack_npp_m1",
+    length: float = 30.0,
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue] = ("WG", "N"),
+    widths: collections.abc.Sequence[float] = (2.0, 3.0),
+    offsets: collections.abc.Sequence[float] | None = None,
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_npp_m1",
     layer_index: int = 0,
 ) -> gf.Component:
     r"""Simple greek cross with via stacks at the endpoints.
@@ -669,8 +849,7 @@ def greek_cross(
         length: length of cross arms.
         layers: list of layers.
         widths: list of widths (same order as layers).
-        offsets: how much to extend each layer beyond the cross length
-            negative shorter, positive longer.
+        offsets: how much to extend each layer beyond the cross length negative shorter, positive longer.
         via_stack: via component to attach to the cross.
         layer_index: index of the layer to connect the via_stack to.
 
@@ -696,6 +875,11 @@ def greek_cross(
       Semiconductor Manufacturing, vol. 19, no. 1, pp. 2-9, Feb. 2006,
       doi: 10.1109/TSM.2005.863248.
     - <https://download.tek.com/document/S530_VanDerPauwSheetRstnce.pdf>
+
+    Notes:
+        A dopant-sheet-resistivity cross: a `cross` on each of `layers` (with
+        their `widths` and `offsets`), with a `via_stack` at each end of the
+        `layer_index`-th.
     """
     return _components.greek_cross(
         length=length,
@@ -707,32 +891,42 @@ def greek_cross(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def greek_cross_with_pads(
-    pad: ComponentSpec = "pad",
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
     pad_pitch: float = 150.0,
-    greek_cross_component: ComponentSpec = "greek_cross",
-    pad_via: ComponentSpec = "via_stack_m1_mtop",
-    cross_section: CrossSectionSpec = _default_metal1,
+    greek_cross_component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "greek_cross",
+    pad_via: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_m1_mtop",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = {
+        "cross_section": "metal_routing",
+        "settings": {"layer": "M1"},
+    },
     pad_port_name: str = "e4",
 ) -> gf.Component:
-    r"""Greek cross under 4 DC pads, ready to test.
-
-    Arguments:
-        pad: component to use for probe pads.
-        pad_pitch: spacing between pads.
-        greek_cross_component: component to use for greek cross.
-        pad_via: via to add to the pad.
-        cross_section: cross-section for cross via to pad via wiring.
-        pad_port_name: name of the port to connect to the greek cross.
+    r"""A `greek_cross` under four probe pads, each pad wired to the cross by a `route_single_electrical`.
 
     Args:
-        pad: see :func:`gdsfactory.components.pcms.greek_cross.greek_cross_with_pads` for details.
-        pad_pitch: see :func:`gdsfactory.components.pcms.greek_cross.greek_cross_with_pads` for details.
-        greek_cross_component: see :func:`gdsfactory.components.pcms.greek_cross.greek_cross_with_pads` for details.
-        pad_via: see :func:`gdsfactory.components.pcms.greek_cross.greek_cross_with_pads` for details.
-        cross_section: see :func:`gdsfactory.components.pcms.greek_cross.greek_cross_with_pads` for details.
-        pad_port_name: see :func:`gdsfactory.components.pcms.greek_cross.greek_cross_with_pads` for details.
+        pad: the pad component.
+        pad_pitch: pitch between the pads.
+        greek_cross_component: the greek cross to wire.
+        pad_via: via stack connecting each pad.
+        cross_section: cross-section for the electrical route.
+        pad_port_name: the pad's port to route from.
     """
     return _components.greek_cross_with_pads(
         pad=pad,
@@ -744,15 +938,15 @@ def greek_cross_with_pads(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def litho_calipers(
-    notch_size: Size = (2.0, 5.0),
+    notch_size: tuple[float, float] = (2.0, 5.0),
     notch_spacing: float = 2.0,
     num_notches: int = 11,
     offset_per_notch: float = 0.1,
     row_spacing: float = 0.0,
-    layer1: LayerSpec = "WG",
-    layer2: LayerSpec = "SLAB150",
+    layer1: tuple[int, int] | str | LayerValue = "WG",
+    layer2: tuple[int, int] | str | LayerValue = "SLAB150",
 ) -> gf.Component:
     r"""Vernier caliper structure to test lithography alignment.
 
@@ -767,6 +961,11 @@ def litho_calipers(
         row_spacing: 0
         layer1: layer.
         layer2: layer.
+
+    Notes:
+        Calipers: a row of notches on `layer1` over a row on `layer2`, each
+        `offset_per_notch` further off than the last, with a tall notch at the
+        centre of each row.
     """
     return _components.litho_calipers(
         notch_size=notch_size,
@@ -779,14 +978,14 @@ def litho_calipers(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def litho_ruler(
-    height: float = 2,
+    height: float = 2.0,
     width: float = 0.5,
     spacing: float = 2.0,
     scale: tuple[float, ...] = (3, 1, 1, 1, 1, 2, 1, 1, 1, 1),
     num_marks: int = 21,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Ruler structure for lithographic measurement.
 
@@ -801,6 +1000,10 @@ def litho_ruler(
         scale: Height scale pattern of marks.
         num_marks: Total number of marks to generate.
         layer: Specific layer to put the ruler geometry on.
+
+    Notes:
+        A ruler of `num_marks` marks, `spacing` apart, their heights cycling
+        through `scale`.
     """
     return _components.litho_ruler(
         height=height,
@@ -812,12 +1015,12 @@ def litho_ruler(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def litho_steps(
     line_widths: tuple[float, ...] = (1.0, 2.0, 4.0, 8.0, 16.0),
     line_spacing: float = 10.0,
     height: float = 100.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Positive + negative tone linewidth test.
 
@@ -829,6 +1032,10 @@ def litho_steps(
         line_spacing: in um.
         height: in um.
         layer: Specific layer to put the ruler geometry on.
+
+    Notes:
+        Positive/negative-tone linewidth test: a rotated `text` label of the
+        widest line beside a row of `rectangle`s, one per width in `line_widths`.
     """
     return _components.litho_steps(
         line_widths=line_widths,
@@ -838,16 +1045,19 @@ def litho_steps(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def pixel(
     size: int = 1,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a square pixel, the building block of the QR code.
 
     Args:
         size: side length of the square, in um.
         layer: layer to use.
+
+    Notes:
+        A `size` square centred on the origin.
     """
     return _components.pixel(
         size=size,
@@ -855,11 +1065,11 @@ def pixel(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def qrcode(
     data: str = "mask01",
     psize: int = 1,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns QRCode.
 
@@ -867,6 +1077,12 @@ def qrcode(
         data: string to encode.
         psize: pixel size.
         layer: layer to use.
+
+    Notes:
+        A QR code: a `psize` square per dark module, at `(i * psize, j * psize)`
+        for matrix row `i` and column `j`, as gdsfactory9's `qrcode` places a pixel.
+        The matrix comes from `gdsfactory.qr_matrix`, so the demo needs no
+        `qrcode` package.
     """
     return _components.qrcode(
         data=data,
@@ -875,29 +1091,29 @@ def qrcode(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def resistance_meander(
-    name: str = "net",
-    pad_size: Size = (50.0, 50.0),
+    pad_size: tuple[float, float] = (50.0, 50.0),
     num_squares: int = 1000,
     width: float = 1.0,
-    res_layer: LayerSpec = "MTOP",
-    pad_layer: LayerSpec = "MTOP",
+    res_layer: tuple[int, int] | str | LayerValue = "MTOP",
+    pad_layer: tuple[int, int] | str | LayerValue = "MTOP",
 ) -> gf.Component:
     r"""Return meander to test resistance.
 
     based on phidl.geometry
 
     Args:
-        name: Name of the component.
         pad_size: Size of the two matched impedance pads (microns).
         num_squares: Number of squares comprising the resonator wire.
         width: The width of the squares (microns).
         res_layer: resistance layer.
         pad_layer: pad layer.
+
+    Notes:
+        A meandering resistor of `num_squares` squares between two pads.
     """
     return _components.resistance_meander(
-        name=name,
         pad_size=pad_size,
         num_squares=num_squares,
         width=width,
@@ -906,13 +1122,68 @@ def resistance_meander(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
+def resistance_meander_net(
+    num_rows: int = 23,
+    length_row: float = 24.0,
+    width: float = 1.0,
+    res_layer: str = "MTOP",
+) -> gf.Component:
+    r"""Returns the meander wire, without the pads.
+
+    Args:
+        num_rows: number of rows in the meander.
+        length_row: length of each row (microns).
+        width: width of the squares (microns).
+        res_layer: resistance layer.
+
+    Notes:
+        The meander of `resistance_meander`: `num_rows` rows, every other one
+        mirrored, with a square at each end.
+    """
+    return _components.resistance_meander_net(
+        num_rows=num_rows,
+        length_row=length_row,
+        width=width,
+        res_layer=res_layer,
+    )
+
+
+@gf.cell
+def resistance_meander_row(
+    length_row: float = 24.0,
+    width: float = 1.0,
+    res_layer: str = "MTOP",
+) -> gf.Component:
+    r"""Returns a meander row with the corner square that joins it to the next row.
+
+    Args:
+        length_row: length of the row (microns).
+        width: width of the squares (microns).
+        res_layer: resistance layer.
+
+    Notes:
+        One row of a meander: a `length_row` bar and the corner below its east
+        end.
+    """
+    return _components.resistance_meander_row(
+        length_row=length_row,
+        width=width,
+        res_layer=res_layer,
+    )
+
+
+@gf.cell
 def resistance_sheet(
     width: float = 10.0,
-    layers: LayerSpecs = ("HEATER",),
-    layer_offsets: Floats = (0, 0.2),
-    pad: ComponentSpec = "via_stack_heater_mtop",
-    pad_size: Size = (50.0, 50.0),
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue] = ("HEATER",),
+    layer_offsets: collections.abc.Sequence[float] = (0, 0.2),
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_mtop",
+    pad_size: tuple[float, float] = (50.0, 50.0),
     pad_pitch: float = 100.0,
     ohms_per_square: float | None = None,
     pad_port_name: str = "e4",
@@ -930,6 +1201,11 @@ def resistance_sheet(
         pad_pitch: in um.
         ohms_per_square: optional sheet resistance to compute info.resistance.
         pad_port_name: port name for the pad.
+
+    Notes:
+        A sheet-resistance monitor: a `compass` bar of `width` between two `pad`s
+        of `pad_size`, `pad_pitch` apart, on each of `layers` grown by
+        `layer_offsets`.
     """
     return _components.resistance_sheet(
         width=width,
@@ -943,12 +1219,12 @@ def resistance_sheet(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def resolution_test_pattern(
     radius: float = 50.0,
     n_spokes: int = 36,
     width: float = 1.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Radial Siemens star resolution test pattern.
 
@@ -959,9 +1235,12 @@ def resolution_test_pattern(
     Args:
         radius: Outer radius of the star pattern in um.
         n_spokes: Total number of spokes (filled + empty). Must be even.
-        width: Target outer edge width of each spoke in um (informational;
-            actual angular width is 360/n_spokes degrees).
+        width: Target outer edge width of each spoke in um (informational; actual angular width is 360/n_spokes degrees).
         layer: Layer specification for the filled wedges.
+
+    Notes:
+        A Siemens star: every other one of `n_spokes` wedges of a `radius`
+        disk.
     """
     return _components.resolution_test_pattern(
         radius=radius,
@@ -971,13 +1250,15 @@ def resolution_test_pattern(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def ruler(
-    height_long: float = 55,
-    height_short: float = 5,
-    height_numbered: float = 10,
-    width: float = 2,
+    height_long: float = 55.0,
+    height_short: float = 5.0,
+    height_numbered: float = 10.0,
+    width: float = 2.0,
     spacing: float = 5.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    text_size: float = 3.5,
     marks: tuple[float | None, ...] = (
         -100,
         None,
@@ -1001,11 +1282,9 @@ def ruler(
         None,
         0,
     ),
-    layer: LayerSpec = "WG",
-    bbox_layers: tuple[LayerSpec, ...] | None = None,
-    bbox_offset: float = 3.0,
     long_marks: tuple[float, ...] = (-50, 0),
-    text_size: float = 3.5,
+    bbox_layers: tuple[tuple[int, int] | str | LayerValue, ...] | None = None,
+    bbox_offset: float = 3.0,
 ) -> gf.Component:
     r"""Ruler structure for lithographic measurement.
 
@@ -1017,12 +1296,17 @@ def ruler(
         height_numbered: Height of the numbered ruling marks in um.
         width: Width of the ruling marks in um.
         spacing: Center-to-center spacing of the ruling marks in um.
-        marks: Height scale pattern of marks.
         layer: Specific layer to put the ruler geometry on.
+        text_size: Size of the text in um.
+        marks: Height scale pattern of marks.
+        long_marks: Marks that are long.
         bbox_layers: Layers to include in the bounding box.
         bbox_offset: Offsets for each bounding box layer.
-        long_marks: Marks that are long.
-        text_size: Size of the text in um.
+
+    Notes:
+        A ruler of `marks`, every other one numbered and those in `long_marks`
+        `height_long` tall, `spacing` apart, the numbers turned a quarter round
+        beside them. `bbox_layers` draws a bounding box grown by `bbox_offset`.
     """
     return _components.ruler(
         height_long=height_long,
@@ -1030,34 +1314,44 @@ def ruler(
         height_numbered=height_numbered,
         width=width,
         spacing=spacing,
-        marks=marks,
         layer=layer,
+        text_size=text_size,
+        marks=marks,
+        long_marks=long_marks,
         bbox_layers=bbox_layers,
         bbox_offset=bbox_offset,
-        long_marks=long_marks,
-        text_size=text_size,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def staircase(
-    component: ComponentSpec | Component = "bend_euler",
-    straight: ComponentSpec = "straight",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
     length_v: float = 5.0,
     length_h: float = 5.0,
     rows: int = 4,
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns staircase.
 
     Args:
-        component: bend spec.
-        straight: straight spec.
-        length_v: vertical length.
-        length_h: vertical length.
-        rows: number of rows.
-        cols: number of cols.
-        kwargs: cross_section settings.
+        component: see :func:`gdsfactory.components.pcms.cutback_bend.staircase` for details.
+        straight: see :func:`gdsfactory.components.pcms.cutback_bend.staircase` for details.
+        length_v: see :func:`gdsfactory.components.pcms.cutback_bend.staircase` for details.
+        length_h: see :func:`gdsfactory.components.pcms.cutback_bend.staircase` for details.
+        rows: see :func:`gdsfactory.components.pcms.cutback_bend.staircase` for details.
+        cross_section: see :func:`gdsfactory.components.pcms.cutback_bend.staircase` for details.
     """
     return _components.staircase(
         component=component,
@@ -1065,11 +1359,55 @@ def staircase(
         length_v=length_v,
         length_h=length_h,
         rows=rows,
-        **kwargs,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
+def straight_double(
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi2x2",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    port1: str = "o1",
+    port2: str = "o2",
+    straight_length: float | None = None,
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+) -> gf.Component:
+    r"""Returns double straight.
+
+    Args:
+        component: for cutback.
+        cross_section: specification (CrossSection, string or dict).
+        port1: name of first optical port.
+        port2: name of second optical port.
+        straight_length: length of straight.
+        straight: straight spec.
+
+    Notes:
+        Two `straight`s, the second shifted by `component`'s port separation.
+        `straight_length` unset means `2*radius`.
+    """
+    return _components.straight_double(
+        component=component,
+        cross_section=cross_section,
+        port1=port1,
+        port2=port2,
+        straight_length=straight_length,
+        straight=straight,
+    )
+
+
+@gf.cell
 def vernier_scale(
     n_divisions: int = 10,
     pitch_main: float = 10.0,
@@ -1077,8 +1415,8 @@ def vernier_scale(
     mark_width: float = 1.0,
     mark_height_main: float = 20.0,
     mark_height_vernier: float = 15.0,
-    layer_main: LayerSpec = "WG",
-    layer_vernier: LayerSpec = (2, 0),
+    layer_main: tuple[int, int] | str | LayerValue = "WG",
+    layer_vernier: tuple[int, int] | str | LayerValue = "SLAB150",
 ) -> gf.Component:
     r"""Vernier scale for overlay measurement.
 
@@ -1088,8 +1426,7 @@ def vernier_scale(
     origin.
 
     Args:
-        n_divisions: Number of marks on each side of the center mark
-            (total marks per scale = 2 * n_divisions + 1).
+        n_divisions: Number of marks on each side of the center mark (total marks per scale = 2 * n_divisions + 1).
         pitch_main: Center-to-center spacing of main scale marks in um.
         pitch_vernier: Center-to-center spacing of vernier scale marks in um.
         mark_width: Width of each rectangular mark in um.
@@ -1097,6 +1434,10 @@ def vernier_scale(
         mark_height_vernier: Height of each vernier scale mark in um.
         layer_main: Layer specification for the main scale marks.
         layer_vernier: Layer specification for the vernier scale marks.
+
+    Notes:
+        A vernier: marks `pitch_main` apart below the x axis on `layer_main`,
+        and marks `pitch_vernier` apart above it on `layer_vernier`.
     """
     return _components.vernier_scale(
         n_divisions=n_divisions,
@@ -1110,15 +1451,21 @@ def vernier_scale(
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def verniers(
-    widths: Floats = (0.1, 0.2, 0.3, 0.4, 0.5),
+    widths: collections.abc.Sequence[float] = (0.1, 0.2, 0.3, 0.4, 0.5),
     gap: float = 0.1,
     xsize: float = 100.0,
-    layer_label: LayerSpec = "TEXT",
-    straight: ComponentSpec = "straight",
-    cross_section: CrossSectionSpec = "strip_no_ports",
-    **kwargs: Any,
+    layer_label: tuple[int, int] | str | LayerValue = "TEXT",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns a component with verniers.
 
@@ -1129,7 +1476,10 @@ def verniers(
         layer_label: layer for the labels.
         straight: straight function.
         cross_section: cross_section spec.
-        kwargs: straight settings.
+
+    Notes:
+        A stack of `straight` bars of `widths`, `gap` apart, each labelled in nm
+        on `layer_label`.
     """
     return _components.verniers(
         widths=widths,
@@ -1138,17 +1488,16 @@ def verniers(
         layer_label=layer_label,
         straight=straight,
         cross_section=cross_section,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["pcms"])
+@gf.cell
 def version_stamp(
     labels: tuple[str, ...] = ("demo_label",),
     with_qr_code: bool = False,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     pixel_size: int = 1,
-    version: str | None = None,
+    version: str | None = "",
     text_size: int = 10,
 ) -> gf.Component:
     r"""Component with module version and date.
@@ -1160,6 +1509,11 @@ def version_stamp(
         pixel_size: Pixel size.
         version: Version string.
         text_size: Text size.
+
+    Notes:
+        A module-version and date stamp of text labels, as gdsfactory9's
+        `version_stamp`. The date is the live clock, so the geometry is not
+        reproducible.
     """
     return _components.version_stamp(
         labels=labels,
@@ -1173,6 +1527,7 @@ def version_stamp(
 
 __all__ = [
     "alignment_mark_cross",
+    "bendu_double",
     "cavity",
     "cdsem_all",
     "cdsem_bend180",
@@ -1196,10 +1551,13 @@ __all__ = [
     "pixel",
     "qrcode",
     "resistance_meander",
+    "resistance_meander_net",
+    "resistance_meander_row",
     "resistance_sheet",
     "resolution_test_pattern",
     "ruler",
     "staircase",
+    "straight_double",
     "vernier_scale",
     "verniers",
     "version_stamp",

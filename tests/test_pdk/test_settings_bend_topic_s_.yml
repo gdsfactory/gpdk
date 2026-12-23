@@ -1,10 +1,13 @@
 info:
-  length: 32.514
-name: bend_topic_s_RNone_P0p1_N100_LNone_WNone_CSstrip_AMRVFa_468cfac8
+  length: 32.513
+name: bend_topic_s_R0_P0p1_N1_adfe9278
 settings:
   allow_min_radius_violation: false
   cross_section: strip
+  layer: ''
   npoints: 100
   p: 0.1
   port1: o1
   port2: o2
+  radius: 0.0
+  width: 0.0

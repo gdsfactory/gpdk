@@ -1,10 +1,10 @@
 info: {}
-name: ruler_HL55_HS5_HN10_W2_S5_Mm100_None_m90_None_m80_None__e6316506
+name: ruler_HL55_HS5_HN10_W2__10a67f36
 settings:
-  bbox_offset: 3
-  height_long: 55
-  height_numbered: 10
-  height_short: 5
+  bbox_offset: 3.0
+  height_long: 55.0
+  height_numbered: 10.0
+  height_short: 5.0
   layer: WG
   long_marks:
   - -50
@@ -31,6 +31,6 @@ settings:
   - -10
   - null
   - 0
-  spacing: 5
+  spacing: 5.0
   text_size: 3.5
-  width: 2
+  width: 2.0

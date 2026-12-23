@@ -6,26 +6,30 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    coupler_ring_schematic,
-    coupler_schematic,
-    mmi_1x2_schematic,
-)
 
-
-@gf.cell(tags=["couplers"], schematic_function=coupler_schematic)
+@gf.cell
 def coupler(
     gap: float = 0.236,
     length: float = 20.0,
-    dy: Delta = 4.0,
-    dx: Delta = 10.0,
-    cross_section: CrossSectionSpec = "strip",
+    dy: float = 4.0,
+    dx: float = 10.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     allow_min_radius_violation: bool = False,
-    bend: ComponentSpec = "bend_s",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_s",
 ) -> gf.Component:
     r"""Symmetric coupler.
 
@@ -51,6 +55,10 @@ def coupler(
     ```
 
                         coupler_straight  coupler_symmetric
+
+    Notes:
+        A directional coupler: `coupler_straight` of `length` between two
+        `coupler_symmetric` fan-outs. The straight's lower guide is on y=0.
     """
     return _components.coupler(
         gap=gap,
@@ -63,26 +71,40 @@ def coupler(
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=coupler_schematic)
+@gf.cell
 def coupler90(
     gap: float = 0.2,
-    radius: float | None = None,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_bend: CrossSectionSpec | None = None,
-    length_straight: float | None = None,
+    radius: float | None = 10.0,
+    length_straight: float | None = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_bend: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
 ) -> gf.Component:
     r"""Straight coupled to a bend.
 
     Args:
         gap: um.
         radius: um.
-        straight: for straight.
-        bend: bend spec.
+        length_straight: optional length of the straight waveguide.
         cross_section: cross_section spec.
         cross_section_bend: optional bend cross_section spec.
-        length_straight: optional length of the straight waveguide.
+        bend: bend spec.
+        straight: for straight.
 
     ```text
             o3
@@ -92,34 +114,55 @@ def coupler90(
        o2_/
        o1___o4
     ```
+
+    Notes:
+        A straight along y=0 with a 90-degree bend above it, `gap` apart:
+        `o1`/`o2` west (straight, bend), `o3` the bend's north end, `o4` the
+        straight's east end. `length_straight` 0 means the bend's width;
+        `cross_section_bend` is the bend's profile (the straight keeps
+        `cross_section`), a band beyond its core surfacing as `e1`/`e2`.
+
+        `bend` is the bend cell, as gdsfactory9's: the default is this SDK's Euler
+        bend, and a caller may hand a resolved bend component (cspdk's `ring_single`
+        passes a `p=0` one) so the coupler is drawn in that cell's geometry.
     """
     return _components.coupler90(
         gap=gap,
         radius=radius,
-        bend=bend,
-        straight=straight,
+        length_straight=length_straight,
         cross_section=cross_section,
         cross_section_bend=cross_section_bend,
-        length_straight=length_straight,
+        bend=bend,
+        straight=straight,
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=coupler_schematic)
+@gf.cell
 def coupler90bend(
     radius: float = 10.0,
     gap: float = 0.2,
-    bend: ComponentSpec = "bend_euler",
-    cross_section_inner: CrossSectionSpec = "strip",
-    cross_section_outer: CrossSectionSpec = "strip",
+    cross_section_inner: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_outer: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
 ) -> gf.Component:
     r"""Returns 2 coupled bends.
 
     Args:
         radius: um.
         gap: um.
-        bend: for bend.
         cross_section_inner: spec inner bend.
         cross_section_outer: spec outer bend.
+        bend: for bend.
 
     ```text
             r   3 4
@@ -129,36 +172,43 @@ def coupler90bend(
         2____/ /
         1_____/
     ```
+
+    Notes:
+        Two concentric 90-degree Euler bends `gap` apart: `o1`/`o4` the outer
+        bend's ends, `o2`/`o3` the inner's. gdsfactory9 takes the bend as a
+        component; here it is the demo's `bend_euler`.
     """
     return _components.coupler90bend(
         radius=radius,
         gap=gap,
-        bend=bend,
         cross_section_inner=cross_section_inner,
         cross_section_outer=cross_section_outer,
+        bend=bend,
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=coupler_schematic)
+@gf.cell
 def coupler90circular(
     gap: float = 0.2,
-    radius: float | None = None,
-    bend: ComponentSpec = "bend_circular",
-    straight: ComponentSpec = "straight",
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_bend: CrossSectionSpec | None = None,
-    length_straight: float | None = None,
+    radius: float = 10.0,
+    length_straight: float = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_bend: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Straight coupled to a bend.
+    r"""`coupler90` with a circular bend.
 
     Args:
         gap: um.
         radius: um.
-        straight: for straight.
-        bend: bend spec.
+        length_straight: optional length of the straight waveguide.
         cross_section: cross_section spec.
         cross_section_bend: optional bend cross_section spec.
-        length_straight: optional length of the straight waveguide.
 
     ```text
             o3
@@ -172,15 +222,13 @@ def coupler90circular(
     return _components.coupler90circular(
         gap=gap,
         radius=radius,
-        bend=bend,
-        straight=straight,
+        length_straight=length_straight,
         cross_section=cross_section,
         cross_section_bend=cross_section_bend,
-        length_straight=length_straight,
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=coupler_schematic)
+@gf.cell
 def coupler_adiabatic(
     length1: float = 20.0,
     length2: float = 50.0,
@@ -189,7 +237,10 @@ def coupler_adiabatic(
     input_wg_sep: float = 3.0,
     output_wg_sep: float = 3.0,
     dw: float = 0.1,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns 50/50 adiabatic coupler.
 
@@ -198,26 +249,22 @@ def coupler_adiabatic(
     - <https://doi.org/10.1364/CLEO_SI.2017.SF1I.5>
     - <https://doi.org/10.1364/CLEO_SI.2018.STh4B.4>
 
-    The coupler comprises five regions:
-
-    1. is the first half of input S-bend where input widths taper by +dw and -dw
-    2. is the second half of the S-bend straight with constant, unbalanced widths
-    3. is the region where the two asymmetric straights gradually come together
-    4. straights taper back to the original width at a fixed distance from one another
-    5. is the output S-bend straight.
+    The input S-bends bring two unequal-width waveguides together. A pair
+    of tapers returns them to the nominal width at a constant edge gap,
+    then the output S-bends separate them.
 
     Args:
-        length1: region that gradually brings the two asymmetric straights together.
-            In this region the straight widths gradually change to be different by `dw`.
-        length2: coupling region, where asymmetric straights gradually
-            become the same width.
-        length3: output region where the two straights separate.
-        wg_sep: Distance between center-to-center in the coupling region (Region 2).
-        input_wg_sep: Separation of the two straights at the input, center-to-center.
-        output_wg_sep: Separation of the two straights at the output, center-to-center.
-        dw: Change in straight width.
-            In Region 1, top arm tapers to width+dw/2.0, bottom taper to width-dw/2.0.
-        cross_section: cross_section spec.
+        length1: Horizontal length of the input S-bends.
+        length2: Length of the coupling tapers.
+        length3: Horizontal length of the output S-bends.
+        wg_sep: Edge-to-edge gap in the coupling region.
+        input_wg_sep: Edge-to-edge gap at the input ports.
+        output_wg_sep: Edge-to-edge gap at the output ports.
+        dw: Width offset added to the upper input arm and subtracted from the lower one.
+        cross_section: Cross-section specification for the nominal waveguide.
+
+    Notes:
+        All lengths and gaps are in micrometres.
     """
     return _components.coupler_adiabatic(
         length1=length1,
@@ -231,12 +278,15 @@ def coupler_adiabatic(
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=mmi_1x2_schematic)
+@gf.cell
 def coupler_asymmetric(
     gap: float = 0.234,
-    dy: Delta = 2.5,
-    dx: Delta = 10.0,
-    cross_section: CrossSectionSpec = "strip",
+    dy: float = 2.5,
+    dx: float = 10.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Bend coupled to straight waveguide.
 
@@ -255,6 +305,11 @@ def coupler_asymmetric(
          gap o1____________    |  dy
                             o3
     ```
+
+    Notes:
+        A straight above a mirrored `bend_s` that fans away from it: `o1` is the
+        combined west end (both guides and the gap), `o2` the straight's west
+        end, `o3` the bend's far end.
     """
     return _components.coupler_asymmetric(
         gap=gap,
@@ -264,15 +319,18 @@ def coupler_asymmetric(
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=coupler_schematic)
+@gf.cell
 def coupler_bent(
     gap: float = 0.2,
-    radius: float = 26,
+    radius: float = 26.0,
     length: float = 8.6,
     width1: float = 0.4,
     width2: float = 0.4,
-    length_straight: float = 10,
-    cross_section: str = "strip",
+    length_straight: float = 10.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns Broadband SOI curved / straight directional coupler.
 
@@ -286,6 +344,10 @@ def coupler_bent(
         width2: width2.
         length_straight: input and output straight length.
         cross_section: cross_section.
+
+    Notes:
+        A bent directional coupler: two `coupler_bent_half`s joined back to
+        back, the left one mirrored.
     """
     return _components.coupler_bent(
         gap=gap,
@@ -298,19 +360,74 @@ def coupler_bent(
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=coupler_schematic)
+@gf.cell
+def coupler_bent_half(
+    gap: float = 0.2,
+    radius: float = 26.0,
+    length: float = 8.6,
+    width1: float = 0.4,
+    width2: float = 0.4,
+    length_straight: float = 10.0,
+    length_straight_exit: float = 18.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+) -> gf.Component:
+    r"""Returns Broadband SOI curved / straight directional coupler.
+
+    Args:
+        gap: gap.
+        radius: radius coupling.
+        length: coupler_length.
+        width1: width1.
+        width2: width2.
+        length_straight: input and output straight length.
+        length_straight_exit: length straight exit.
+        cross_section: cross_section.
+
+    Notes:
+        Half of a bent directional coupler: an outer guide of `width1` and an
+        inner of `width2` bending down together over `length` of arc, then
+        parting, the inner one bending away. Ports `o1`/`o2` at the outer/inner
+        starts, `o3`/`o4` at their ends.
+    """
+    return _components.coupler_bent_half(
+        gap=gap,
+        radius=radius,
+        length=length,
+        width1=width1,
+        width2=width2,
+        length_straight=length_straight,
+        length_straight_exit=length_straight_exit,
+        cross_section=cross_section,
+    )
+
+
+@gf.cell
 def coupler_broadband(
     w_sc: float = 0.5,
     gap_sc: float = 0.2,
     w_top: float = 0.6,
     gap_pc: float = 0.3,
     legnth_taper: float = 1.0,
-    bend: ComponentSpec = "bend_euler",
-    coupler_straight: ComponentSpec = "coupler_straight",
     length_coupler_straight: float = 12.4,
     lenght_coupler_big_gap: float = 4.7,
-    cross_section: CrossSectionSpec = "strip",
     radius: float = 10.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    coupler_straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler_straight",
 ) -> gf.Component:
     r"""Returns broadband coupler component.
 
@@ -325,12 +442,20 @@ def coupler_broadband(
         w_top: width of the top waveguide in the phase control section.
         gap_pc: gap size in the phase control section.
         legnth_taper: length of the tapers.
-        bend: bend factory.
-        coupler_straight: coupler_straight factory.
         length_coupler_straight: optimal L_1 from the 3d fdtd analysis.
         lenght_coupler_big_gap: optimal L_2 from the 3d fdtd analysis.
-        cross_section: cross_section of the waveguides.
         radius: bend radius.
+        cross_section: cross_section of the waveguides.
+        bend: bend factory.
+        coupler_straight: coupler_straight factory.
+
+    Notes:
+        A broadband directional coupler: two `coupler_straight`s either side of
+        a phase-control section where the top guide widens to `w_top` and the
+        gap opens to `gap_pc`, with Euler bends fanning out at both ends.
+        gdsfactory9's parameter names (typos included) are kept; its bend and
+        coupler are components, here the demo's `bend_euler` and
+        `coupler_straight`.
     """
     return _components.coupler_broadband(
         w_sc=w_sc,
@@ -338,23 +463,26 @@ def coupler_broadband(
         w_top=w_top,
         gap_pc=gap_pc,
         legnth_taper=legnth_taper,
-        bend=bend,
-        coupler_straight=coupler_straight,
         length_coupler_straight=length_coupler_straight,
         lenght_coupler_big_gap=lenght_coupler_big_gap,
-        cross_section=cross_section,
         radius=radius,
+        cross_section=cross_section,
+        bend=bend,
+        coupler_straight=coupler_straight,
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=coupler_schematic)
+@gf.cell
 def coupler_full(
     coupling_length: float = 40.0,
-    dx: Delta = 10.0,
-    dy: Delta = 4.8,
+    dx: float = 10.0,
+    dy: float = 4.8,
     gap: float = 0.5,
     dw: float = 0.1,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     width: float | None = None,
 ) -> gf.Component:
     r"""Adiabatic Full coupler.
@@ -382,6 +510,11 @@ def coupler_full(
         dw: delta width. Top arm tapers to width - dw, bottom to width + dw in um.
         cross_section: cross-section spec.
         width: width of the waveguide. If None, it will use the width of the cross_section.
+
+    Notes:
+        An adiabatic full coupler: two guides `dw` wider and narrower than the
+        profile taper past each other over `coupling_length`, `gap` apart, with
+        S-bends fanning in and out to `dy`.
     """
     return _components.coupler_full(
         coupling_length=coupling_length,
@@ -394,17 +527,20 @@ def coupler_full(
     )
 
 
-@gf.cell(tags=["couplers"])
+@gf.cell
 def coupler_pulley(
     radius: float = 10.0,
-    ring_width: float | None = None,
+    ring_width: float | None = 0.0,
     gap: float = 0.2,
     coupling_angle: float = 60.0,
     wg_length: float = 40.0,
     wg_height: float = 10.0,
     n_segments: int = 128,
-    cross_section: CrossSectionSpec = "strip",
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns a disc or ring with a pulley-coupled waveguide.
 
@@ -418,14 +554,17 @@ def coupler_pulley(
         ring_width: width of the ring annulus. None for a solid disc.
         gap: gap between the waveguide inner edge and the disc/ring.
         coupling_angle: total wrap angle in degrees (symmetric about top).
-        wg_length: horizontal half-length of the waveguide from the disc
-            center to the exit end. Controls S-curve extent. Corresponds
-            to CNST parameter L.
-        wg_height: vertical drop from disc center to exit waveguide level.
-            Corresponds to CNST parameter H.
+        wg_length: horizontal half-length of the waveguide from the disc center to the exit end. Controls S-curve extent. Corresponds to CNST parameter L.
+        wg_height: vertical drop from disc center to exit waveguide level. Corresponds to CNST parameter H.
         n_segments: number of points for each curved section.
-        cross_section: cross-section spec for the coupling waveguide.
         layer: layer spec for the disc/ring.
+        cross_section: cross-section spec for the coupling waveguide.
+
+    Notes:
+        A pulley coupler: a disc of `radius` (a ring of `ring_width`, if not 0)
+        with a bus wrapping `coupling_angle` of its top, `gap` away, then
+        Bezier curves down `wg_height` to straight exits (`o1` west, `o2`
+        east).
     """
     return _components.coupler_pulley(
         radius=radius,
@@ -435,21 +574,36 @@ def coupler_pulley(
         wg_length=wg_length,
         wg_height=wg_height,
         n_segments=n_segments,
-        cross_section=cross_section,
         layer=layer,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=coupler_ring_schematic)
+@gf.cell
 def coupler_ring(
     gap: float = 0.2,
-    radius: float | None = None,
+    radius: float | None = 10.0,
     length_x: float = 4.0,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_bend: CrossSectionSpec | None = None,
-    length_extension: float | None = None,
+    length_extension: float | None = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_bend: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
 ) -> gf.Component:
     r"""Coupler for ring.
 
@@ -457,11 +611,11 @@ def coupler_ring(
         gap: spacing between parallel coupled straight waveguides.
         radius: of the bends. Default is None, which uses the default radius of the cross_section.
         length_x: length of the parallel coupled straight waveguides.
-        bend: 90 degrees bend spec.
-        straight: straight spec.
+        length_extension: straight length extension at the end of the coupler bottom ports.
         cross_section: cross_section spec.
         cross_section_bend: optional bend cross_section spec.
-        length_extension: straight length extension at the end of the coupler bottom ports.
+        bend: 90 degrees bend spec.
+        straight: straight spec.
 
     ```text
           o2                              o3
@@ -476,24 +630,34 @@ def coupler_ring(
                  o1──────▼─────────◄──────────────► o4
                                     length_extension
     ```
+
+    Notes:
+        A ring's coupling section: a bus on y=0 under two `coupler90`s, `length_x`
+        apart, the left one mirrored. `o1`/`o4` are the bus ends, `o2`/`o3` the
+        ring's two ends facing north. `length_extension` 0 means `3 + radius`;
+        `cross_section_bend` is the bends' profile — `None` is the coupling
+        section's, as gdsfactory9's — its bands surface as `e1`….
     """
     return _components.coupler_ring(
         gap=gap,
         radius=radius,
         length_x=length_x,
-        bend=bend,
-        straight=straight,
+        length_extension=length_extension,
         cross_section=cross_section,
         cross_section_bend=cross_section_bend,
-        length_extension=length_extension,
+        bend=bend,
+        straight=straight,
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=coupler_schematic)
+@gf.cell
 def coupler_straight(
     length: float = 10.0,
     gap: float = 0.27,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Coupler_straight with two parallel straights.
 
@@ -507,6 +671,10 @@ def coupler_straight(
                 │gap
         o1──────▼─────────o4
     ```
+
+    Notes:
+        Two parallel straights `gap` apart: the lower on y=0, ports `o1` (lower
+        west), `o2` (upper west), `o3` (upper east), `o4` (lower east).
     """
     return _components.coupler_straight(
         length=length,
@@ -515,13 +683,16 @@ def coupler_straight(
     )
 
 
-@gf.cell(tags=["couplers"], schematic_function=coupler_schematic)
+@gf.cell
 def coupler_straight_asymmetric(
     length: float = 10.0,
     gap: float = 0.27,
     width_top: float = 0.5,
-    width_bot: float = 1,
-    cross_section: CrossSectionSpec = "strip",
+    width_bot: float = 1.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Coupler with two parallel straights of different widths.
 
@@ -531,6 +702,9 @@ def coupler_straight_asymmetric(
         width_top: of top straight.
         width_bot: of bottom straight.
         cross_section: cross_section spec.
+
+    Notes:
+        Two straights of different widths, `gap` apart edge to edge.
     """
     return _components.coupler_straight_asymmetric(
         length=length,
@@ -541,13 +715,20 @@ def coupler_straight_asymmetric(
     )
 
 
-@gf.cell(tags=["couplers"])
+@gf.cell
 def coupler_symmetric(
-    bend: ComponentSpec = "bend_s",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_s",
     gap: float = 0.234,
-    dy: Delta = 4.0,
-    dx: Delta = 10.0,
-    cross_section: CrossSectionSpec = "strip",
+    dy: float = 4.0,
+    dx: float = 10.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     allow_min_radius_violation: bool = False,
 ) -> gf.Component:
     r"""Two coupled straights with bends.
@@ -572,6 +753,10 @@ def coupler_symmetric(
                       \___    |
                            o4
     ```
+
+    Notes:
+        Two Bezier S-bends fanning out from `gap` apart at x=0 to `dy` apart at
+        x=`dx`, symmetric about y=0.
     """
     return _components.coupler_symmetric(
         bend=bend,
@@ -591,6 +776,7 @@ __all__ = [
     "coupler_adiabatic",
     "coupler_asymmetric",
     "coupler_bent",
+    "coupler_bent_half",
     "coupler_broadband",
     "coupler_full",
     "coupler_pulley",

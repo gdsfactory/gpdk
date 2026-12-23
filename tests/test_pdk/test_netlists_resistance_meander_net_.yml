@@ -1,0 +1,275 @@
+instances:
+  rectangle_S1_1_LMTOP_CF_47b0856d_-1000_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: MTOP
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 1
+      - 1
+  rectangle_S1_1_LMTOP_CF_47b0856d_24000_-44000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: MTOP
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 1
+      - 1
+  rectangle_S24_1_LMTOP_C_ccb34fd6_0_-44000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: MTOP
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 24
+      - 1
+  resistance_meander_row__0e913277_0_-12000:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_0_-16000:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_0_-20000:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_0_-24000:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_0_-28000:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_0_-32000:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_0_-36000:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_0_-4000:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_0_-40000:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_0_-8000:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_0_0:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-10000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-14000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-18000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-2000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-22000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-26000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-30000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-34000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-38000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-42000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+  resistance_meander_row__0e913277_24000_-6000_A180_M:
+    component: gpdk.cells.pcms.resistance_meander_row
+    settings:
+      length_row: 24
+      res_layer: MTOP
+      width: 1
+nets: []
+placements:
+  rectangle_S1_1_LMTOP_CF_47b0856d_-1000_0:
+    x: 0
+    y: 1.76
+  rectangle_S1_1_LMTOP_CF_47b0856d_24000_-44000:
+    x: 0.2
+    y: 0
+  rectangle_S24_1_LMTOP_C_ccb34fd6_0_-44000:
+    x: 0
+    y: 0
+  resistance_meander_row__0e913277_0_-12000:
+    x: 0
+    y: 1.28
+  resistance_meander_row__0e913277_0_-16000:
+    x: 0
+    y: 1.12
+  resistance_meander_row__0e913277_0_-20000:
+    x: 0
+    y: 0.96
+  resistance_meander_row__0e913277_0_-24000:
+    x: 0
+    y: 0.8
+  resistance_meander_row__0e913277_0_-28000:
+    x: 0
+    y: 0.64
+  resistance_meander_row__0e913277_0_-32000:
+    x: 0
+    y: 0.48
+  resistance_meander_row__0e913277_0_-36000:
+    x: 0
+    y: 0.32
+  resistance_meander_row__0e913277_0_-4000:
+    x: 0
+    y: 1.6
+  resistance_meander_row__0e913277_0_-40000:
+    x: 0
+    y: 0.16
+  resistance_meander_row__0e913277_0_-8000:
+    x: 0
+    y: 1.44
+  resistance_meander_row__0e913277_0_0:
+    x: 0
+    y: 1.92
+  resistance_meander_row__0e913277_24000_-10000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 1.44
+  resistance_meander_row__0e913277_24000_-14000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 1.28
+  resistance_meander_row__0e913277_24000_-18000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 1.12
+  resistance_meander_row__0e913277_24000_-2000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 1.76
+  resistance_meander_row__0e913277_24000_-22000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 0.96
+  resistance_meander_row__0e913277_24000_-26000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 0.8
+  resistance_meander_row__0e913277_24000_-30000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 0.64
+  resistance_meander_row__0e913277_24000_-34000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 0.48
+  resistance_meander_row__0e913277_24000_-38000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 0.32
+  resistance_meander_row__0e913277_24000_-42000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 0.16
+  resistance_meander_row__0e913277_24000_-6000_A180_M:
+    mirror: true
+    rotation: 180
+    x: 0.2
+    y: 1.6
+ports: {}

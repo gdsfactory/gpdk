@@ -6,39 +6,37 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
-from gdsfactory.components.rings.ring_pn import (
-    _heater_vias as _default__heater_vias,
-)
-from gdsfactory.components.rings.ring_pn import (
-    cross_section_pn as _default_cross_section_pn,
-)
-from gdsfactory.components.rings.ring_pn import (
-    rib as _default_rib,
-)
-from gdsfactory.components.rings.ring_single_bend_coupler import (
-    bend_circular_all_angle as _default_bend_circular_all_angle,
-)
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    coupler_ring_schematic,
-    coupler_schematic,
-    ring_double_schematic,
-    ring_single_schematic,
-)
 
-
-@gf.cell(tags=["rings"], schematic_function=coupler_schematic)
+@gf.cell
 def coupler_bend(
-    radius: float | None = None,
+    radius: float | None = 0.0,
     coupler_gap: float = 0.2,
     coupling_angle_coverage: float = 120.0,
-    cross_section_inner: CrossSectionSpec = "strip",
-    cross_section_outer: CrossSectionSpec = "strip",
-    bend: AnyComponentFactory = _default_bend_circular_all_angle,
-    bend_output: ComponentSpec = "bend_euler",
+    cross_section_inner: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_outer: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_circular_all_angle",
+    bend_output: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
 ) -> gf.Component:
     r"""Compact curved coupler with bezier escape.
 
@@ -61,6 +59,12 @@ def coupler_bend(
         2____/ /
         1_____/
     ```
+
+    Notes:
+        A compact curved coupler: an inner 90-degree bend and a shallower outer
+        one over a `coupling_angle_coverage` arc, the outer escaping through a
+        `bend_output` bend. Ports `o1`/`o2` at the outer/inner starts, `o3`/`o4` at
+        their ends. The bends are placed off-grid.
     """
     return _components.coupler_bend(
         radius=radius,
@@ -73,17 +77,35 @@ def coupler_bend(
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=coupler_ring_schematic)
+@gf.cell
 def coupler_ring_bend(
-    radius: float | None = None,
+    radius: float | None = 0.0,
     coupler_gap: float = 0.2,
     coupling_angle_coverage: float = 90.0,
     length_x: float = 0.0,
-    cross_section_inner: CrossSectionSpec = "strip",
-    cross_section_outer: CrossSectionSpec = "strip",
-    bend: AnyComponentFactory = _default_bend_circular_all_angle,
-    bend_output: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
+    cross_section_inner: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_outer: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_circular_all_angle",
+    bend_output: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
 ) -> gf.Component:
     r"""Two back-to-back coupler_bend.
 
@@ -97,6 +119,10 @@ def coupler_ring_bend(
         bend: for bend.
         bend_output: for bend.
         straight: for straight.
+
+    Notes:
+        Two `coupler_bend`s back to back, joined by inner and outer straights
+        of `length_x`. Ports `o1`/`o2` at the left, `o4`/`o3` at the right.
     """
     return _components.coupler_ring_bend(
         radius=radius,
@@ -111,26 +137,29 @@ def coupler_ring_bend(
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_single_schematic)
+@gf.cell
 def disk(
     radius: float = 10.0,
     gap: float = 0.2,
     wrap_angle_deg: float = 180.0,
     parity: int = 1,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Disk Resonator.
 
     Args:
         radius: disk resonator radius.
         gap: Distance between the bus straight and resonator.
-        wrap_angle_deg: Angle in degrees between 0 and 180.
-            determines how much the bus straight wraps along the resonator.
-            0 corresponds to a straight bus straight.
-            180 corresponds to a bus straight wrapped around half of the resonator.
-        parity: 1 or -1. 1 places the resonator left from the bus straight,
-            -1 places it to the right.
+        wrap_angle_deg: Angle in degrees between 0 and 180. determines how much the bus straight wraps along the resonator. 0 corresponds to a straight bus straight. 180 corresponds to a bus straight wrapped around half of the resonator.
+        parity: 1 or -1. 1 places the resonator left from the bus straight, -1 places it to the right.
         cross_section: cross_section spec.
+
+    Notes:
+        A disk resonator: a `circle` of `radius` beside a bus that wraps
+        `wrap_angle_deg` round it, `gap` away. `parity` -1 turns it half round.
     """
     return _components.disk(
         radius=radius,
@@ -141,31 +170,34 @@ def disk(
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_single_schematic)
+@gf.cell
 def disk_heater(
     radius: float = 10.0,
     gap: float = 0.2,
     wrap_angle_deg: float = 180.0,
     parity: int = 1,
-    cross_section: CrossSectionSpec = "strip",
-    heater_layer: LayerSpec = "HEATER",
-    via_stack: ComponentSpec = "via_stack_heater_mtop",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    heater_layer: tuple[int, int] | str | LayerValue = "HEATER",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_mtop",
     heater_width: float = 5.0,
     heater_extent: float = 2.0,
     via_width: float = 10.0,
-    port_orientation: AngleInDegrees | None = 90,
+    port_orientation: float = 90,
 ) -> gf.Component:
     r"""Disk Resonator with top metal heater.
 
     Args:
         radius: disk resonator radius.
         gap: Distance between the bus straight and resonator.
-        wrap_angle_deg: Angle in degrees between 0 and 180.
-            determines how much the bus straight wraps along the resonator.
-            0 corresponds to a straight bus straight.
-            180 corresponds to a bus straight wrapped around half of the resonator.
-        parity: 1 or -1. 1 places the resonator left from the bus straight,
-            -1 places it to the right.
+        wrap_angle_deg: Angle in degrees between 0 and 180. determines how much the bus straight wraps along the resonator. 0 corresponds to a straight bus straight. 180 corresponds to a bus straight wrapped around half of the resonator.
+        parity: 1 or -1. 1 places the resonator left from the bus straight, -1 places it to the right.
         cross_section: cross_section spec.
         heater_layer: layer of the heater.
         via_stack: via stack component.
@@ -173,6 +205,10 @@ def disk_heater(
         heater_extent: length of heater beyond disk.
         via_width: size of the square via at the end of the heater.
         port_orientation: in degrees.
+
+    Notes:
+        A `disk` with a top metal heater over it and a heater via stack at each
+        end; `e1`/`e2` are those stacks' north ports.
     """
     return _components.disk_heater(
         radius=radius,
@@ -189,13 +225,13 @@ def disk_heater(
     )
 
 
-@gf.cell(tags=["rings"])
+@gf.cell
 def ring(
     radius: float = 10.0,
     width: float = 0.5,
     angle_resolution: float = 2.5,
-    layer: LayerSpec = "WG",
-    angle: float = 360,
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    angle: float = 360.0,
     distance_resolution: float | None = None,
 ) -> gf.Component:
     r"""Returns a ring.
@@ -207,6 +243,10 @@ def ring(
         layer: layer.
         angle: angular coverage of the ring
         distance_resolution: max distance between points. This is an alternate way to describe the resolution besides setting angle_resolution. If distance_resolution and angle_resolution are both set, distance_resolution determines the resolution.
+
+    Notes:
+        A ring of `radius` (to the waveguide centre) and `width`, as one polygon:
+        the inner arc, then the outer arc back.
     """
     return _components.ring(
         radius=radius,
@@ -218,14 +258,25 @@ def ring(
     )
 
 
-@gf.cell(tags=["rings"])
+@gf.cell
 def ring_asymmetric(
     radius: float = 10.0,
     length_x: float = 2.0,
     length_y: float = 4.0,
-    straight: ComponentSpec = "straight",
-    bend: ComponentSpec = "bend_circular",
-    cross_section: CrossSectionSpec = "strip",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_circular",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""An asymmetric ring with straight waveguides between the bends.
 
@@ -236,6 +287,11 @@ def ring_asymmetric(
         straight: straight component spec.
         bend: bend component spec.
         cross_section: cross_section spec.
+
+    Notes:
+        A racetrack closed from circular bends and straights of `length_x`
+        (horizontal) and `length_y` (vertical), connected round from the bottom
+        straight, which sits on the origin. No ports.
     """
     return _components.ring_asymmetric(
         radius=radius,
@@ -247,17 +303,43 @@ def ring_asymmetric(
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_double_schematic)
+@gf.cell
 def ring_crow(
     gaps: tuple[float, ...] = (0.2, 0.2, 0.2, 0.2),
     radius: tuple[float, ...] = (10.0, 10.0, 10.0),
-    bends: tuple[ComponentSpec, ...] | None = None,
-    ring_cross_sections: tuple[CrossSectionSpec, ...] = ("strip", "strip", "strip"),
-    length_x: float = 0,
-    lengths_y: tuple[float, ...] = (0, 0, 0),
-    input_straight_cross_section: CrossSectionSpec | None = None,
-    output_straight_cross_section: CrossSectionSpec | None = None,
-    cross_section: CrossSectionSpec = "strip",
+    bends: tuple[
+        str
+        | collections.abc.Callable[..., Component]
+        | dict[str, object]
+        | functools.partial[Component]
+        | Component,
+        ...,
+    ]
+    | None = None,
+    ring_cross_sections: tuple[
+        CrossSection
+        | str
+        | dict[str, object]
+        | collections.abc.Callable[..., CrossSection],
+        ...,
+    ]
+    | None = None,
+    length_x: float = 0.0,
+    lengths_y: tuple[float, ...] = (0.0, 0.0, 0.0),
+    input_straight_cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    output_straight_cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Coupled ring resonators.
 
@@ -295,6 +377,13 @@ def ring_crow(
          --==cb==-- gap[0]
 
           length_x
+
+    Notes:
+        A coupled-resonator optical waveguide: three `ring_asymmetric`s stacked
+        between an input bus (`o1`, `o2`, below) and an output bus (`o3`, `o4`,
+        above), `gaps` apart. `radius` is the three rings' radii and `lengths_y`
+        their vertical straights; the rings are on circular bends and
+        `cross_section`.
     """
     return _components.ring_crow(
         gaps=gaps,
@@ -309,75 +398,89 @@ def ring_crow(
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_double_schematic)
+@gf.cell
 def ring_crow_couplers(
-    radius: Sequence[float] = (10.0, 10.0, 10.0),
-    bends: Sequence[ComponentSpec] = (
-        "bend_circular",
-        "bend_circular",
-        "bend_circular",
-    ),
-    ring_cross_sections: Sequence[CrossSectionSpec] = ("strip", "strip", "strip"),
-    couplers: Sequence[ComponentSpec] = ("coupler", "coupler", "coupler", "coupler"),
+    radius: collections.abc.Sequence[float] = (10.0, 10.0, 10.0),
+    bends: collections.abc.Sequence[
+        str
+        | collections.abc.Callable[..., Component]
+        | dict[str, object]
+        | functools.partial[Component]
+        | Component
+    ]
+    | None = None,
+    ring_cross_sections: collections.abc.Sequence[
+        CrossSection
+        | str
+        | dict[str, object]
+        | collections.abc.Callable[..., CrossSection]
+    ]
+    | None = None,
+    couplers: collections.abc.Sequence[
+        str
+        | collections.abc.Callable[..., Component]
+        | dict[str, object]
+        | functools.partial[Component]
+        | Component
+    ]
+    | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Coupled ring resonators with coupler components between gaps.
 
     Args:
-        radius: for the bend and coupler.
-        bends: bend specs.
-        ring_cross_sections: cross_section for the ring.
-        couplers: coupling component between rings and bus.
-
-    ```text
-         --==ct==-- gap[N-1]   <------- couplers[N-1]
-          |      |
-          sl     sr ring[N-1]
-          |      |
-         --==cb==-- gap[N-2]   <------- couplers[N-2]
-    ```
-
-             .
-             .
-             .
-
-    ```text
-         --==ct==--
-          |      |
-          sl     sr lengths_y[1], ring[1]
-          |      |
-         --==cb==-- gap[1]
-                                <------- couplers[1]
-         --==ct==--
-          |      |
-          sl     sr lengths_y[0], ring[0]
-          |      |
-         --==cb==-- gap[0]      <------- couplers[0]
-    ```
-
-          length_x
+        radius: see :func:`gdsfactory.components.rings.ring_crow_couplers.ring_crow_couplers` for details.
+        bends: see :func:`gdsfactory.components.rings.ring_crow_couplers.ring_crow_couplers` for details.
+        ring_cross_sections: see :func:`gdsfactory.components.rings.ring_crow_couplers.ring_crow_couplers` for details.
+        couplers: see :func:`gdsfactory.components.rings.ring_crow_couplers.ring_crow_couplers` for details.
+        cross_section: see :func:`gdsfactory.components.rings.ring_crow_couplers.ring_crow_couplers` for details.
     """
     return _components.ring_crow_couplers(
         radius=radius,
         bends=bends,
         ring_cross_sections=ring_cross_sections,
         couplers=couplers,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_double_schematic)
+@gf.cell
 def ring_double(
     gap: float = 0.2,
-    gap_top: float | None = None,
-    gap_bot: float | None = None,
-    radius: float | None = None,
+    gap_top: float | None = 0.0,
+    gap_bot: float | None = 0.0,
+    radius: float | None = 10.0,
     length_x: float = 0.01,
     length_y: float = 0.01,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    coupler_ring: ComponentSpec = "coupler_ring",
-    coupler_ring_top: ComponentSpec | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    length_extension: float | None = None,
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    length_extension: float | None = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    coupler_ring: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler_ring",
+    coupler_ring_top: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = None,
 ) -> gf.Component:
     r"""Returns a double bus ring.
 
@@ -392,11 +495,11 @@ def ring_double(
         length_x: ring coupler length.
         length_y: vertical straight length.
         bend: 90 degrees bend spec.
+        length_extension: straight length extension at the end of the coupler bottom ports.
+        cross_section: cross_section spec.
         straight: straight spec.
         coupler_ring: ring coupler spec.
         coupler_ring_top: top ring coupler spec. Defaults to coupler_ring.
-        cross_section: cross_section spec.
-        length_extension: straight length extension at the end of the coupler bottom ports.
 
     ```text
            o2──────▲─────────o3
@@ -419,6 +522,11 @@ def ring_double(
              o1──────▼─────────◄──────────────► o4
                                 length_extension
     ```
+
+    Notes:
+        An add-drop ring: two `coupler_ring`s, the top one turned half round,
+        joined by risers of `length_y`. `o1`/`o2` are the lower bus, `o3`/`o4` the
+        upper (`o3` west). `gap_top`/`gap_bot` 0 mean `gap`.
     """
     return _components.ring_double(
         gap=gap,
@@ -428,24 +536,34 @@ def ring_double(
         length_x=length_x,
         length_y=length_y,
         bend=bend,
+        length_extension=length_extension,
+        cross_section=cross_section,
         straight=straight,
         coupler_ring=coupler_ring,
         coupler_ring_top=coupler_ring_top,
-        cross_section=cross_section,
-        length_extension=length_extension,
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_double_schematic)
+@gf.cell
 def ring_double_bend_coupler(
     radius: float = 5.0,
     gap: float = 0.2,
     coupling_angle_coverage: float = 70.0,
-    bend: ComponentAllAngleFactory = _default_bend_circular_all_angle,
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_circular_all_angle",
     length_x: float = 0.6,
     length_y: float = 0.6,
-    cross_section_inner: CrossSectionSpec = "strip",
-    cross_section_outer: CrossSectionSpec = "strip",
+    cross_section_inner: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_outer: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns ring with double curved couplers.
 
@@ -458,6 +576,10 @@ def ring_double_bend_coupler(
         length_y: vertical straight length.
         cross_section_inner: spec inner bend.
         cross_section_outer: spec outer bend.
+
+    Notes:
+        A ring with two curved couplers: two `coupler_ring_bend`s closed by
+        `length_y` straights. Ports `o1`/`o2` at the left, `o3`/`o4` at the right.
     """
     return _components.ring_double_bend_coupler(
         radius=radius,
@@ -471,25 +593,55 @@ def ring_double_bend_coupler(
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_double_schematic)
+@gf.cell
 def ring_double_heater(
     gap: float = 0.2,
     gap_top: float | None = None,
     gap_bot: float | None = None,
-    radius: float | None = None,
+    radius: float | None = 10.0,
     length_x: float = 1.0,
     length_y: float = 0.01,
-    coupler_ring: ComponentSpec = "coupler_ring",
-    coupler_ring_top: ComponentSpec | None = None,
-    straight: ComponentSpec = "straight",
-    bend: ComponentSpec = "bend_euler",
-    cross_section_heater: CrossSectionSpec = "heater_metal",
-    cross_section_waveguide_heater: CrossSectionSpec = "strip_heater_metal",
-    cross_section: CrossSectionSpec = "strip",
-    via_stack: ComponentSpec = "via_stack_heater_mtop_mini",
-    port_orientation: AngleInDegrees | None = None,
-    via_stack_offset: Float2 = (1, 0),
-    via_stack_size: Float2 | None = None,
+    coupler_ring: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler_ring",
+    coupler_ring_top: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = None,
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    cross_section_heater: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "heater_metal",
+    cross_section_waveguide_heater: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip_heater_metal",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_mtop_mini",
+    port_orientation: float | None = None,
+    via_stack_offset: tuple[float, float] = (1, 0),
+    via_stack_size: tuple[float, float] | None = None,
     with_drop: bool = True,
     length_extension: float | None = None,
     length_extension_top: float | None = None,
@@ -516,8 +668,8 @@ def ring_double_heater(
         cross_section: for regular waveguide.
         via_stack: for heater to routing metal.
         port_orientation: for electrical ports to promote from via_stack.
-        via_stack_size: size of via_stack.
         via_stack_offset: x,y offset for via_stack.
+        via_stack_size: size of via_stack.
         with_drop: adds drop ports.
         length_extension: straight length extension at the end of the coupler bottom ports.
         length_extension_top: straight length extension at the end of the coupler top ports.
@@ -543,6 +695,13 @@ def ring_double_heater(
                      │gap
              o1──────▼─────────o4
     ```
+
+    Notes:
+        An add-drop ring whose bends carry a heater: two `coupler_ring`s whose
+        bends are `cross_section_waveguide_heater`, joined by heater risers and
+        bridged by a `cross_section_heater` top, with a `via_stack` on each side.
+        `o1`/`o2` are the lower bus, `o3`/`o4` the upper; `l_e*`/`r_e*` are the via
+        stacks' ports (`port_orientation` selects which to promote).
     """
     return _components.ring_double_heater(
         gap=gap,
@@ -569,22 +728,28 @@ def ring_double_heater(
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_double_schematic)
+@gf.cell
 def ring_double_pn(
     add_gap: float = 0.3,
     drop_gap: float = 0.3,
     radius: float = 5.0,
     doping_angle: float = 85,
-    cross_section: CrossSectionFactory = _default_rib,
-    pn_cross_section: CrossSectionFactory = _default_cross_section_pn,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "rib",
+    pn_cross_section: str = "pn_with_contacts",
     doped_heater: bool = True,
     doped_heater_angle_buffer: float = 10,
-    doped_heater_layer: LayerSpec = "NPP",
+    doped_heater_layer: tuple[int, int] | str | LayerValue = "NPP",
     doped_heater_width: float = 0.5,
     doped_heater_waveguide_offset: float = 2.175,
-    heater_vias: ComponentSpec = _default__heater_vias,
+    heater_vias: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_ring_pn",
     with_drop: bool = True,
-    **kwargs: Any,
 ) -> gf.Component:
     r"""Returns add-drop pn ring with optional doped heater.
 
@@ -602,7 +767,11 @@ def ring_double_pn(
         doped_heater_waveguide_offset: distance from the center of the ring waveguide to the center of the doped heater.
         heater_vias: components specifications for heater vias
         with_drop: boolean for if we include drop waveguide or not.
-        kwargs: cross_section settings.
+
+    Notes:
+        An add-drop pn ring with an optional doped heater: a `_pn_ring_double`
+        between an add and a drop waveguide, with a heater arc above and below.
+        Ports `o1`/`o2` (add), `o3`/`o4` (drop) and `htr_*` on the heater.
     """
     return _components.ring_double_pn(
         add_gap=add_gap,
@@ -618,21 +787,35 @@ def ring_double_pn(
         doped_heater_waveguide_offset=doped_heater_waveguide_offset,
         heater_vias=heater_vias,
         with_drop=with_drop,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_single_schematic)
+@gf.cell
 def ring_single(
     gap: float = 0.2,
-    radius: float | None = None,
+    radius: float | None = 10.0,
     length_x: float = 4.0,
     length_y: float = 0.6,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    coupler_ring: ComponentSpec = "coupler_ring",
-    cross_section: CrossSectionSpec = "strip",
-    length_extension: float | None = None,
+    length_extension: float | None = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    coupler_ring: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler_ring",
 ) -> gf.Component:
     r"""Returns a single ring resonator with a directional coupler.
 
@@ -653,11 +836,11 @@ def ring_single(
         radius: Radius of the ring bends (μm). If None, it will use the radius from the cross section.
         length_x: Length of the horizontal straight section (μm).
         length_y: Length of the vertical straight sections (μm).
+        length_extension: straight length extension at the end of the coupler bottom ports.
+        cross_section: Cross section spec for all waveguides. Default is "strip".
         bend: Component spec for the 90-degree bends. Default is "bend_euler".
         straight: Component spec for the straight waveguides. Default is "straight".
         coupler_ring: Component spec for the ring coupler. Default is "coupler_ring".
-        cross_section: Cross section spec for all waveguides. Default is "strip".
-        length_extension: straight length extension at the end of the coupler bottom ports.
 
     Returns:
         Component: A gdsfactory Component containing the ring resonator with:
@@ -688,26 +871,42 @@ def ring_single(
                  o1──────▼─────────o2◄──────────────►
                                      length_extension
     ```
+
+    Notes:
+        An all-pass ring: a `coupler_ring` closed by two bends, risers of
+        `length_y` and a top straight of `length_x`. Ports `o1`/`o2` are the bus.
+
+        `bend`, `straight` and `coupler_ring` are the specs the ring is built from, as
+        gdsfactory9's: a called-out PDK hands a `bend` it has already built (e.g. the
+        `p=0` circular Euler bend cspdk's `ring_single` passes), so the geometry is the
+        caller's answer rather than this cell's own default.
     """
     return _components.ring_single(
         gap=gap,
         radius=radius,
         length_x=length_x,
         length_y=length_y,
+        length_extension=length_extension,
+        cross_section=cross_section,
         bend=bend,
         straight=straight,
         coupler_ring=coupler_ring,
-        cross_section=cross_section,
-        length_extension=length_extension,
     )
 
 
-@gf.cell(tags=["rings"])
+@gf.cell
 def ring_single_array(
-    ring: ComponentSpec = "ring_single",
+    ring: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "ring_single",
     spacing: float = 15.0,
-    list_of_dicts: tuple[dict[str, Any], ...] | None = None,
-    cross_section: CrossSectionSpec = "strip",
+    list_of_dicts: collections.abc.Sequence[dict[str, object]] | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Ring of single bus connected with straights.
 
@@ -726,6 +925,10 @@ def ring_single_array(
     ```
 
           length_x
+
+    Notes:
+        `ring`s in a row joined by `spacing` straights, one per entry of
+        `list_of_dicts` (gdsfactory9's default two rings when unset).
     """
     return _components.ring_single_array(
         ring=ring,
@@ -735,19 +938,32 @@ def ring_single_array(
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_single_schematic)
+@gf.cell
 def ring_single_bend_coupler(
     radius: float = 5.0,
     gap: float = 0.2,
     coupling_angle_coverage: float = 180.0,
-    bend_all_angle: AnyComponentFactory = _default_bend_circular_all_angle,
-    bend: ComponentSpec = "bend_circular",
-    bend_output: ComponentSpec = "bend_euler",
+    bend_all_angle: str = "bend_circular_all_angle",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_circular",
+    bend_output: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
     length_x: float = 0.6,
     length_y: float = 0.6,
-    cross_section_inner: CrossSectionSpec = "strip",
-    cross_section_outer: CrossSectionSpec = "strip",
-    **kwargs: Any,
+    cross_section_inner: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_outer: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns ring with curved coupler.
 
@@ -764,7 +980,10 @@ def ring_single_bend_coupler(
         length_y: vertical straight length.
         cross_section_inner: spec inner bend.
         cross_section_outer: spec outer bend.
-        kwargs: cross_section settings.
+
+    Notes:
+        A ring with a curved coupler: a `coupler_ring_bend` closed by straights
+        and bends. Ports `o1` and `o2` on the bus (the coupler's outer ports).
     """
     return _components.ring_single_bend_coupler(
         radius=radius,
@@ -777,23 +996,37 @@ def ring_single_bend_coupler(
         length_y=length_y,
         cross_section_inner=cross_section_inner,
         cross_section_outer=cross_section_outer,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_single_schematic)
+@gf.cell
 def ring_single_dut(
-    component: ComponentSpec = "straight",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
     gap: float = 0.2,
-    length_x: float = 4,
-    length_y: float = 0,
-    radius: float | None = None,
-    coupler: ComponentSpec = "coupler_ring",
-    bend: ComponentSpec = "bend_euler",
+    length_x: float = 4.0,
+    length_y: float = 0.0,
+    radius: float | None = 10.0,
+    coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler_ring",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
     with_component: bool = True,
     port_name: str = "o1",
     length_extension: float | None = None,
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Single bus ring made of two couplers (ct: top, cb: bottom) connected.
 
@@ -811,7 +1044,7 @@ def ring_single_dut(
         with_component: see :func:`gdsfactory.components.rings.ring_single_dut.ring_single_dut` for details.
         port_name: see :func:`gdsfactory.components.rings.ring_single_dut.ring_single_dut` for details.
         length_extension: see :func:`gdsfactory.components.rings.ring_single_dut.ring_single_dut` for details.
-        kwargs: see :func:`gdsfactory.components.rings.ring_single_dut.ring_single_dut` for details.
+        cross_section: see :func:`gdsfactory.components.rings.ring_single_dut.ring_single_dut` for details.
     """
     return _components.ring_single_dut(
         component=component,
@@ -824,38 +1057,25 @@ def ring_single_dut(
         with_component=with_component,
         port_name=port_name,
         length_extension=length_extension,
-        **kwargs,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_double_schematic)
+@gf.cell
 def ring_single_heater(
     gap: float = 0.2,
-    gap_top: float | None = None,
-    gap_bot: float | None = None,
-    radius: float | None = None,
+    gap_top: float = 0.0,
+    gap_bot: float = 0.0,
+    radius: float = 10.0,
     length_x: float = 1.0,
     length_y: float = 0.01,
-    coupler_ring: ComponentSpec = "coupler_ring",
-    coupler_ring_top: ComponentSpec | None = None,
-    straight: ComponentSpec = "straight",
-    bend: ComponentSpec = "bend_euler",
-    cross_section_heater: CrossSectionSpec = "heater_metal",
-    cross_section_waveguide_heater: CrossSectionSpec = "strip_heater_metal",
-    cross_section: CrossSectionSpec = "strip",
-    via_stack: ComponentSpec = "via_stack_heater_mtop_mini",
-    port_orientation: AngleInDegrees | None = None,
-    via_stack_offset: Float2 = (1, 0),
-    via_stack_size: Float2 | None = None,
-    with_drop: bool = False,
-    length_extension: float | None = None,
-    length_extension_top: float | None = None,
-    length_extension_bot: float | None = None,
+    length_extension: float = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Returns a double bus ring with heater on top.
-
-    two couplers (ct: top, cb: bottom)
-    connected with two vertical straights (sl: left, sr: right)
+    r"""`ring_double_heater` without the drop: the top coupler is replaced by two heater bends and a straight, so the ring is an all-pass one. Ports `o1`/`o2` are the bus, `l_e*`/`r_e*` the via stacks'.
 
     Args:
         gap: gap between for coupler.
@@ -864,21 +1084,8 @@ def ring_single_heater(
         radius: for the bend and coupler.
         length_x: ring coupler length.
         length_y: vertical straight length.
-        coupler_ring: ring coupler spec.
-        coupler_ring_top: ring coupler spec for coupler away from vias (defaults to coupler_ring)
-        straight: straight spec.
-        bend: bend spec.
-        cross_section_heater: for heater.
-        cross_section_waveguide_heater: for waveguide with heater.
-        cross_section: for regular waveguide.
-        via_stack: for heater to routing metal.
-        port_orientation: for electrical ports to promote from via_stack.
-        via_stack_size: size of via_stack.
-        via_stack_offset: x,y offset for via_stack.
-        with_drop: adds drop ports.
         length_extension: straight length extension at the end of the coupler bottom ports.
-        length_extension_top: straight length extension at the end of the coupler top ports.
-        length_extension_bot: straight length extension at the end of the coupler bottom ports.
+        cross_section: for regular waveguide.
 
     ```text
            o2──────▲─────────o3
@@ -908,39 +1115,40 @@ def ring_single_heater(
         radius=radius,
         length_x=length_x,
         length_y=length_y,
-        coupler_ring=coupler_ring,
-        coupler_ring_top=coupler_ring_top,
-        straight=straight,
-        bend=bend,
-        cross_section_heater=cross_section_heater,
-        cross_section_waveguide_heater=cross_section_waveguide_heater,
-        cross_section=cross_section,
-        via_stack=via_stack,
-        port_orientation=port_orientation,
-        via_stack_offset=via_stack_offset,
-        via_stack_size=via_stack_size,
-        with_drop=with_drop,
         length_extension=length_extension,
-        length_extension_top=length_extension_top,
-        length_extension_bot=length_extension_bot,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["rings"], schematic_function=ring_single_schematic)
+@gf.cell
 def ring_single_pn(
     gap: float = 0.3,
     radius: float = 5.0,
-    doping_angle: float = 250,
-    cross_section: CrossSectionSpec = _default_rib,
-    pn_cross_section: CrossSectionSpec = _default_cross_section_pn,
+    doping_angle: float = 250.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "rib",
+    pn_cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "pn_with_contacts",
     doped_heater: bool = True,
-    doped_heater_angle_buffer: float = 10,
-    doped_heater_layer: LayerSpec = "NPP",
+    doped_heater_angle_buffer: float = 10.0,
+    doped_heater_layer: tuple[int, int] | str | LayerValue = "NPP",
     doped_heater_width: float = 0.5,
     doped_heater_waveguide_offset: float = 1.175,
-    heater_vias: ComponentSpec = _default__heater_vias,
-    pn_vias: ComponentSpec = "via_stack_slab_m3",
-    pn_vias_width: float = 3,
+    heater_vias: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_ring_pn",
+    pn_vias: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_slab_m3",
+    pn_vias_width: float = 3.0,
 ) -> gf.Component:
     r"""Returns single pn ring with optional doped heater.
 
@@ -958,6 +1166,16 @@ def ring_single_pn(
         heater_vias: components specifications for heater vias.
         pn_vias: components specifications for pn vias.
         pn_vias_width: width of pn vias.
+
+    Notes:
+        A single pn ring (gdsfactory9's `ring_single_pn`): the bus is ports
+        `o1`/`o2`, the contacts `sig`/`gnd`, and the optional doped heater
+        `heater_sig`/`heater_gnd`.
+
+        A known divergence: gdsfactory9 simplifies the undoped slab with shapely,
+        which the demo cannot reproduce to the last bit, so it draws the slab
+        simplified by 0.05 um (`_pn_ring`'s `slab_simplify`) and the cell is
+        accepted as `diverges`.
     """
     return _components.ring_single_pn(
         gap=gap,

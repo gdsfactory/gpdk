@@ -1,15 +1,13 @@
 info:
-  bend180_radius: 5
   length: 300.356
-  min_bend_radius: 364.774
-name: delay_snake_sbend_L100_L0_L0_R5_WS5_Bbend_euler_Sbend_s_a249e5b3
+name: delay_snake_sbend_L100__a5454671
 settings:
   bend: bend_euler
   cross_section: strip
-  length: 100
-  length1: 0
-  length4: 0
-  radius: 5
+  length: 100.0
+  length1: 0.0
+  length4: 0.0
+  radius: 5.0
   sbend: bend_s
-  sbend_xsize: 100
-  waveguide_spacing: 5
+  sbend_xsize: 100.0
+  waveguide_spacing: 5.0

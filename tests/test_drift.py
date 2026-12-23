@@ -11,7 +11,6 @@ therefore checks that core is contained in gpdk, unchanged, not that they are eq
 """
 
 import functools
-import pathlib
 
 import pytest
 
@@ -35,48 +34,108 @@ def gf_gpdk():
     )
 
 
-@pytest.fixture
-def gf_root(gf_gpdk):
-    """Tier B only: directory containing core's generic-PDK module."""
-    return pathlib.Path(gf_gpdk.__file__).parent
-
-
 def test_layer_map_matches_core(gf_gpdk):
-    """Tier B: every core layer name and (layer, datatype) pair is in gpdk unchanged."""
-    ours = {layer.name: (layer.layer, layer.datatype) for layer in gpdk.tech.LAYER}
-    theirs = {layer.name: (layer.layer, layer.datatype) for layer in gf_gpdk.LAYER}
+    """Tier B: every core layer name and (layer, datatype) pair is in gpdk unchanged.
+
+    A gdsfactory 10 ``LayerMap`` iterates over names, so the table is read with
+    ``items()`` (name to ``(layer, datatype)``).
+    """
+    ours = dict(gpdk.tech.LAYER.items())
+    theirs = dict(gf_gpdk.LAYER.items())
+    assert theirs, "core's layer map is empty: the comparison would pass vacuously"
     assert theirs.items() <= ours.items()
+
+
+# The pn doping levels of core's layer stack (GDS 20-25). gdsfactory 10 added them to
+# core's generic stack on the waveguide silicon (0.22 um); gpdk's own doping levels
+# (`gpdk.layer_stack.DOPING`, docs/adr/0001) sit on the 90 nm slab. The two are
+# different on purpose (this is not drift to repair here), so they are excluded from the
+# containment check and pinned by `test_doping_levels_differ_from_core_on_purpose`.
+_CORE_PN_DOPING_LEVELS = ("n", "p", "np", "pp", "npp", "ppp")
+
+
+def _stack_levels(layer_stack) -> dict[str, tuple[float, float]]:
+    """Return ``{level name: (thickness, zmin)}`` of a gdsfactory 10 ``LayerStack``."""
+    return {
+        name: (level.thickness, level.zmin)
+        for name, level in layer_stack.layers.items()
+    }
 
 
 def test_layer_stack_matches_core(gf_gpdk):
-    """Tier B: every core layer stack level is in gpdk with the same thickness/zmin."""
-    ours = {
-        name: (level.thickness, level.zmin)
-        for name, level in gpdk.tech.LAYER_STACK.layers.items()
-    }
+    """Tier B: every core layer stack level is in gpdk with the same thickness/zmin.
+
+    The pn doping levels are excluded (see `_CORE_PN_DOPING_LEVELS`).
+    """
+    ours = _stack_levels(gpdk.tech.LAYER_STACK)
     theirs = {
-        name: (level.thickness, level.zmin)
-        for name, level in gf_gpdk.LAYER_STACK.layers.items()
+        name: value
+        for name, value in _stack_levels(gf_gpdk.LAYER_STACK).items()
+        if name not in _CORE_PN_DOPING_LEVELS
     }
+    assert theirs, "core's layer stack is empty: the comparison would pass vacuously"
     assert theirs.items() <= ours.items()
 
 
-def test_layer_views_cover_core(gf_root):
-    """Tier B: every layer core's layer_views.yaml draws is also drawn by layers.yaml.
+def test_doping_levels_differ_from_core_on_purpose(gf_gpdk):
+    """Tier B: pin the one known difference, so a change on either side is noticed.
+
+    Core (gdsfactory 10) puts the pn doping on the waveguide silicon, gpdk on the slab.
+    Strict on purpose: when core's thickness changes to gpdk's or the reverse, this
+    fails and the exclusion above must go.
+    """
+    from gdsfactory.gpdk.layer_stack import LayerStackParameters as CoreParameters
+
+    from gpdk.layer_stack import LayerStackParameters
+
+    ours = _stack_levels(gpdk.tech.LAYER_STACK)
+    theirs = _stack_levels(gf_gpdk.LAYER_STACK)
+    for name in _CORE_PN_DOPING_LEVELS:
+        assert theirs[name] == (CoreParameters.thickness_wg, 0.0)
+        assert ours[name] == (LayerStackParameters.thickness_slab_deep_etch, 0.0)
+
+
+def test_layer_views_cover_core(gf_gpdk):
+    """Tier B: every layer core's ``LAYER_VIEWS`` draws is also drawn by layers.yaml.
 
     Compared by GDS layer rather than view name: gpdk renames core's CAPACITOR view to
-    MIM. layers.lyp is generated from layers.yaml, so it is not compared separately.
+    MIM. gdsfactory 10 ships its views as a Python value, not as a ``layer_views.yaml``
+    file, so core's ``LAYER_VIEWS`` is read directly. layers.lyp is generated from
+    layers.yaml, so it is not compared separately.
     """
-    from gdsfactory.technology import LayerViews
 
-    def drawn(path):
-        return {
-            tuple(view.layer)
-            for view in LayerViews(filepath=path).get_layer_views().values()
-            if view.layer is not None
-        }
+    def drawn(layer_views):
+        # layers.yaml nests views in groups (WAFER is a member of one), so group
+        # members are followed.
+        found = set()
+        pending = [view for _, view in layer_views.get_layer_views().items()]
+        while pending:
+            view = pending.pop()
+            if view.layer is not None:
+                found.add(tuple(view.layer))
+            members = view.group_members
+            if members:
+                pending.extend(member for _, member in members.items())
+        return found
 
-    assert drawn(gf_root / "layer_views.yaml") <= drawn(gpdk.PATH.lyp_yaml)
+    core = drawn(gf_gpdk.LAYER_VIEWS)
+    assert core, "core draws no layer: the comparison would pass vacuously"
+    assert core <= drawn(gpdk.tech.LAYER_VIEWS)
+
+
+def _gpdk_cells_by_leaf_name() -> dict[str, object]:
+    """Return gpdk's cells and containers keyed by leaf name.
+
+    ``PDK.cells`` keys are qualified (``gpdk.cells.waveguides.straight``). Core's keys
+    are leaf names, so a leaf name that two gpdk modules both define would make the
+    comparison ambiguous; that is an error here.
+    """
+    cells: dict[str, object] = {}
+    for qualified, factory in {**gpdk.PDK.cells, **gpdk.PDK.containers}.items():
+        leaf = qualified.rsplit(".", 1)[-1]
+        assert cells.get(leaf, factory) is factory, f"leaf name {leaf!r} is ambiguous"
+        cells[leaf] = factory
+    return cells
 
 
 def test_tier_a_cell_coverage_matches_gdsfactory():
@@ -84,13 +143,17 @@ def test_tier_a_cell_coverage_matches_gdsfactory():
 
     This guard survives the later stage where core drops @cell from gf.components:
     the plain functions remain in gf.components, and they are what gpdk decorates.
+
+    gdsfactory 10 has no ``gdsfactory.containers`` module (its container cells are in
+    ``gf.components``), and ``PDK.cells`` is keyed by qualified name, so gpdk's cells
+    are compared by leaf name (docs/adr/0002-gdsfactory-10.md, item 4).
     """
     import gdsfactory as gf
     from gdsfactory.get_factories import get_cells
 
-    core = set(get_cells([gf.components])) | set(get_cells([gf.containers]))
-    ours = set(gpdk.PDK.cells) | set(gpdk.PDK.containers)
-    assert core <= ours
+    core = set(get_cells([gf.components]))
+    assert core, "core registers no cell: the comparison would pass vacuously"
+    assert core <= set(_gpdk_cells_by_leaf_name())
 
 
 def _is_literal_comparable(value: object) -> bool:
@@ -179,8 +242,8 @@ def test_tier_a_signatures_match_gdsfactory():
     import gdsfactory as gf
     from gdsfactory.get_factories import get_cells
 
-    core = {**get_cells([gf.components]), **get_cells([gf.containers])}
-    all_cells = {**gpdk.PDK.cells, **gpdk.PDK.containers}
+    core = dict(get_cells([gf.components]))
+    all_cells = _gpdk_cells_by_leaf_name()
     mismatched = []
     for name, func in core.items():
         core_params = list(inspect.signature(func).parameters.values())

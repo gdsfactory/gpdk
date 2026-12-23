@@ -1,7 +1,6 @@
 instances:
-  text:
-    component: text
-    info: {}
+  text_Tchip99_S100_P0_0_Jleft_LWG_-4880000_-4850000:
+    component: gpdk.cells.texts.text
     settings:
       justify: left
       layer: WG
@@ -12,9 +11,7 @@ instances:
       text: chip99
 nets: []
 placements:
-  text:
-    mirror: false
-    rotation: 0
-    x: -4880
-    y: -4850
+  text_Tchip99_S100_P0_0_Jleft_LWG_-4880000_-4850000:
+    x: 0
+    y: 0
 ports: {}

@@ -6,41 +6,39 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
-from gdsfactory.components.vias.via_corner import (
-    metal2 as _default_metal2,
-)
-from gdsfactory.components.vias.via_corner import (
-    metal3 as _default_metal3,
-)
 from gdsfactory.typings import *  # noqa: F403
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via(
-    size: Size = (0.7, 0.7),
+    size: tuple[float, float] = (0.7, 0.7),
+    layer: tuple[int, int] | str | LayerValue = "VIAC",
     enclosure: float = 1.0,
-    layer: LayerSpec = "VIAC",
-    bbox_layers: Sequence[LayerSpec] | None = None,
-    bbox_offset: float = 0,
-    bbox_offsets: Sequence[float] | None = None,
-    pitch: float = 2,
-    column_pitch: float | None = None,
-    row_pitch: float | None = None,
+    pitch: float = 2.0,
+    column_pitch: float | None = 0.0,
+    row_pitch: float | None = 0.0,
+    bbox_layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue]
+    | None = None,
+    bbox_offset: float = 0.0,
+    bbox_offsets: collections.abc.Sequence[float] | None = None,
 ) -> gf.Component:
     r"""Rectangular via.
 
     Args:
         size: in x and y direction.
-        enclosure: inclusion of via.
         layer: via layer.
-        bbox_layers: layers for the bounding box.
-        bbox_offset: in um.
-        bbox_offsets: List of offsets for each bbox_layer.
+        enclosure: inclusion of via.
         pitch: pitch between vias.
         column_pitch: Optional pitch between columns of vias. Default is pitch.
         row_pitch: Optional pitch between rows of vias. Default is pitch.
+        bbox_layers: layers for the bounding box.
+        bbox_offset: in um.
+        bbox_offsets: List of offsets for each bbox_layer.
 
     ```text
         enclosure
@@ -56,44 +54,36 @@ def via(
         |           pitch                       |
         |_______________________________________|
     ```
+
+    Notes:
+        One via, centred on the origin. It records its size, pitch and enclosure
+        in `info` for a via stack to read; `column_pitch`/`row_pitch` 0 mean
+        `pitch`. `bbox_layers` draws a bounding box on each, grown by
+        `bbox_offsets` (or every entry by `bbox_offset`).
     """
     return _components.via(
         size=size,
-        enclosure=enclosure,
         layer=layer,
-        bbox_layers=bbox_layers,
-        bbox_offset=bbox_offset,
-        bbox_offsets=bbox_offsets,
+        enclosure=enclosure,
         pitch=pitch,
         column_pitch=column_pitch,
         row_pitch=row_pitch,
+        bbox_layers=bbox_layers,
+        bbox_offset=bbox_offset,
+        bbox_offsets=bbox_offsets,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via1(
-    size: Size = (0.7, 0.7),
-    enclosure: float = 1,
-    layer: LayerSpec = "VIA1",
-    bbox_layers: Sequence[LayerSpec] | None = None,
-    bbox_offset: float = 0,
-    bbox_offsets: Sequence[float] | None = None,
-    pitch: float = 2,
-    column_pitch: float | None = None,
-    row_pitch: float | None = None,
+    size: tuple[float, float] = (0.7, 0.7),
+    layer: tuple[int, int] | str | LayerValue = "VIA1",
 ) -> gf.Component:
-    r"""Rectangular via.
+    r"""A `via` on `VIA1` (M1 to M2).
 
     Args:
-        size: in x and y direction.
-        enclosure: inclusion of via.
+        size: size in x and y.
         layer: via layer.
-        bbox_layers: layers for the bounding box.
-        bbox_offset: in um.
-        bbox_offsets: List of offsets for each bbox_layer.
-        pitch: pitch between vias.
-        column_pitch: Optional pitch between columns of vias. Default is pitch.
-        row_pitch: Optional pitch between rows of vias. Default is pitch.
 
     ```text
         enclosure
@@ -112,41 +102,20 @@ def via1(
     """
     return _components.via1(
         size=size,
-        enclosure=enclosure,
         layer=layer,
-        bbox_layers=bbox_layers,
-        bbox_offset=bbox_offset,
-        bbox_offsets=bbox_offsets,
-        pitch=pitch,
-        column_pitch=column_pitch,
-        row_pitch=row_pitch,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via2(
-    size: Size = (0.7, 0.7),
-    enclosure: float = 1.0,
-    layer: LayerSpec = "VIA2",
-    bbox_layers: Sequence[LayerSpec] | None = None,
-    bbox_offset: float = 0,
-    bbox_offsets: Sequence[float] | None = None,
-    pitch: float = 2,
-    column_pitch: float | None = None,
-    row_pitch: float | None = None,
+    size: tuple[float, float] = (0.7, 0.7),
+    layer: tuple[int, int] | str | LayerValue = "VIA2",
 ) -> gf.Component:
-    r"""Rectangular via.
+    r"""A `via` on `VIA2` (M2 to MTOP).
 
     Args:
-        size: in x and y direction.
-        enclosure: inclusion of via.
+        size: size in x and y.
         layer: via layer.
-        bbox_layers: layers for the bounding box.
-        bbox_offset: in um.
-        bbox_offsets: List of offsets for each bbox_layer.
-        pitch: pitch between vias.
-        column_pitch: Optional pitch between columns of vias. Default is pitch.
-        row_pitch: Optional pitch between rows of vias. Default is pitch.
 
     ```text
         enclosure
@@ -165,25 +134,26 @@ def via2(
     """
     return _components.via2(
         size=size,
-        enclosure=enclosure,
         layer=layer,
-        bbox_layers=bbox_layers,
-        bbox_offset=bbox_offset,
-        bbox_offsets=bbox_offsets,
-        pitch=pitch,
-        column_pitch=column_pitch,
-        row_pitch=row_pitch,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_chain(
     num_vias: int = 100,
     cols: int = 10,
-    via: ComponentSpec = "via1",
-    contact: ComponentSpec = "via_stack_m2_m3",
-    layers_bot: LayerSpecs = ("M1",),
-    layers_top: LayerSpecs = ("M2",),
+    via: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via1",
+    contact: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_m2_m3",
+    layers_bot: tuple[str] = ("M1",),
+    layers_top: tuple[str] = ("M2",),
     offsets_top: tuple[float, ...] = (0,),
     offsets_bot: tuple[float, ...] = (0,),
     via_min_enclosure: float = 1.0,
@@ -229,6 +199,13 @@ def via_chain(
            ◄─────────────────────────────────────────────────────────────────────────────────────────►
                                          2*e + w + min_metal_spacing + 2*e + w
     ```
+
+    Notes:
+        A via chain: a grid of `via` joined by wire arrays. The `layers_bot` /
+        `layers_top` wires (up to `len` entries, each grown by its
+        `offsets_bot` / `offsets_top` entry) are `rectangles`, the vertical wires
+        the top layer's first (`layers_top[0]`), and a `contact` sits at each end.
+        The pitches are array references.
     """
     return _components.via_chain(
         num_vias=num_vias,
@@ -245,31 +222,35 @@ def via_chain(
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_circular(
     radius: float = 0.35,
+    layer: tuple[int, int] | str | LayerValue = "VIAC",
     enclosure: float = 1.0,
-    layer: LayerSpec = "VIAC",
-    pitch: float | None = 2,
-    column_pitch: float | None = None,
-    row_pitch: float | None = None,
+    pitch: float | None = 2.0,
+    column_pitch: float | None = 0.0,
+    row_pitch: float | None = 0.0,
     angle_resolution: float = 2.5,
 ) -> gf.Component:
     r"""Circular via.
 
     Args:
         radius: in um.
-        enclosure: inclusion of via in um for the layer above.
         layer: via layer.
+        enclosure: inclusion of via in um for the layer above.
         pitch: pitch between vias.
         column_pitch: Optional pitch between columns of vias. Default is pitch.
         row_pitch: Optional pitch between rows of vias. Default is pitch.
         angle_resolution: number of degrees per point.
+
+    Notes:
+        A round via of `radius`, centred on the origin, recording the same
+        `info` keys (with `radius`).
     """
     return _components.via_circular(
         radius=radius,
-        enclosure=enclosure,
         layer=layer,
+        enclosure=enclosure,
         pitch=pitch,
         column_pitch=column_pitch,
         row_pitch=row_pitch,
@@ -277,25 +258,37 @@ def via_circular(
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_corner(
-    cross_section: MultiCrossSectionAngleSpec = (
-        (_default_metal2, (0, 180)),
-        (_default_metal3, (90, 270)),
-    ),
-    vias: tuple[ComponentSpec] = ("via1",),
+    cross_section: tuple[
+        tuple[
+            CrossSection
+            | str
+            | dict[str, object]
+            | collections.abc.Callable[..., CrossSection],
+            tuple[int, ...],
+        ],
+        ...,
+    ] = (("metal2", (0, 180)), ("metal3", (90, 270))),
+    vias: tuple[
+        str
+        | collections.abc.Callable[..., Component]
+        | dict[str, object]
+        | functools.partial[Component]
+        | Component
+    ] = ("via1",),
     layers_labels: tuple[str, ...] = ("m2", "m3"),
-    **kwargs: Any,
+    **kwargs: object,
 ) -> gf.Component:
     r"""Returns Corner via.
 
     Use in place of wire_corner to route between two layers.
 
     Args:
-        cross_section: list of cross_section, orientation pairs.
-        vias: vias to use to fill the rectangles.
-        layers_labels: Labels to use for each layer.
-        kwargs: cross_section settings.
+        cross_section: see :func:`gdsfactory.components.vias.via_corner.via_corner` for details.
+        vias: see :func:`gdsfactory.components.vias.via_corner.via_corner` for details.
+        layers_labels: see :func:`gdsfactory.components.vias.via_corner.via_corner` for details.
+        **kwargs: see :func:`gdsfactory.components.vias.via_corner.via_corner` for details.
     """
     return _components.via_corner(
         cross_section=cross_section,
@@ -305,17 +298,28 @@ def via_corner(
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("M1", "M2", "MTOP"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = ("via1", "via2", None),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
+    size: tuple[float, float] = (11.0, 11.0),
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue] = (
+        "M1",
+        "M2",
+        "MTOP",
+    ),
+    layer_offsets: collections.abc.Sequence[float] | None = None,
+    vias: collections.abc.Sequence[
+        str
+        | collections.abc.Callable[..., Component]
+        | dict[str, object]
+        | functools.partial[Component]
+        | Component
+        | None
+    ] = ("via1", "via2", None),
+    layer_to_port_orientations: dict[str, list[int]] | None = None,
     correct_size: bool = False,
     slot_horizontal: bool = False,
     slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    port_orientations: collections.abc.Sequence[int] | None = (180, 90, 0, 270),
 ) -> gf.Component:
     r"""Rectangular via array stack.
 
@@ -329,15 +333,21 @@ def via_stack(
     Args:
         size: of the layers.
         layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
+        layer_offsets: Optional offsets for each layer with respect to size. positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
+        vias: vias to use to fill the rectangles: each a via cell spec (a
+            name or the cell itself, resolved with `gf.get_cell`) or None.
         layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
+        correct_size: if True, if the specified dimensions are too small it increases them to the minimum possible to fit a via.
         slot_horizontal: if True, then vias are horizontal.
         slot_vertical: if True, then vias are vertical.
         port_orientations: list of port_orientations to add. None does not add ports.
+
+    Notes:
+        A metal stack centred on the origin: the `layers` squares joined by the
+        `vias` at the same indices. Ports `e1`..`e4` on the top layer, or the
+        `layer_to_port_orientations` given. Each `layer_offsets` entry grows its
+        layer (`(x, y)` or a scalar for both); `correct_size` grows the stack to fit
+        a via instead of raising; `slot_horizontal`/`slot_vertical` fill with slots.
     """
     return _components.via_stack(
         size=size,
@@ -352,13 +362,24 @@ def via_stack(
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_corner45(
-    width: float = 10,
-    layers: Sequence[LayerSpec | None] = ("M1", "M2", "MTOP"),
-    layer_offsets: Floats | None = None,
-    vias: Sequence[ComponentSpec | None] = ("via1", "via2", None),
-    layer_port: LayerSpec | None = None,
+    width: float = 10.0,
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue | None] = (
+        "M1",
+        "M2",
+        "MTOP",
+    ),
+    layer_offsets: collections.abc.Sequence[float] | None = None,
+    vias: collections.abc.Sequence[
+        str
+        | collections.abc.Callable[..., Component]
+        | dict[str, object]
+        | functools.partial[Component]
+        | Component
+        | None
+    ] = ("via1", "via2", None),
+    layer_port: tuple[int, int] | str | LayerValue | None = None,
     correct_size: bool = False,
 ) -> gf.Component:
     r"""Rectangular via array stack at a 45 degree angle.
@@ -366,12 +387,18 @@ def via_stack_corner45(
     Args:
         width: of the corner45.
         layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size.
-        vias: vias to use to fill the rectangles.
+        layer_offsets: Optional offsets for each layer with respect to size. positive grows, negative shrinks the size.
+        vias: vias to use to fill the rectangles: each a via cell spec (a
+            name or the cell itself, resolved with `gf.get_cell`) or None.
         layer_port: if None assumes port is on the last layer.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
+        correct_size: if True, if the specified dimensions are too small it increases them to the minimum possible to fit a via.
+
+    Notes:
+        A 45-degree stack: a chamfered corner on each of `layers`, `e1`/`e2` on
+        the slanted `layer_port` edge (its last layer by default), each via grid
+        offset by its `layer_offsets` entry. `correct_size` grows the chamfer to fit
+        a via instead of raising; gdsfactory9's `wire_corner45` keeps its default
+        `radius` (10), so the chamfer is 10 regardless of `width`.
     """
     return _components.via_stack_corner45(
         width=width,
@@ -383,12 +410,20 @@ def via_stack_corner45(
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_corner45_extended(
-    corner: ComponentSpec = "via_stack_corner45",
-    via_stack: ComponentSpec = "via_stack",
-    width: float = 3,
-    length: float = 10,
+    corner: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_corner45",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack",
+    width: float = 3.0,
+    length: float = 10.0,
 ) -> gf.Component:
     r"""Rectangular via array stack at a 45 degree angle.
 
@@ -397,6 +432,9 @@ def via_stack_corner45_extended(
         via_stack: for the via stack.
         width: of the corner45.
         length: of the straight.
+
+    Notes:
+        A `corner` with a `via_stack` on each of its slanted ports.
     """
     return _components.via_stack_corner45_extended(
         corner=corner,
@@ -406,626 +444,247 @@ def via_stack_corner45_extended(
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_heater_m2(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("HEATER", "M2"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = (None, "via1"),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (11.0, 11.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""A HEATER-M2 stack, a VIA1 grid between.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
     """
     return _components.via_stack_heater_m2(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_heater_m3(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("HEATER", "M2", "MTOP"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = (None, "via1", "via2"),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (11.0, 11.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""`via_stack_heater_mtop` (gdsfactory9's alias).
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
+
+    Notes:
+        gdsfactory9 makes this name the same object as `via_stack_heater_mtop`.
+        Here it is its own cell, so the factory scan and the name
+        lookup still find it: it draws what `via_stack_heater_mtop` draws, under
+        its own cell name.
     """
     return _components.via_stack_heater_m3(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
-def via_stack_heater_mtop(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("HEATER", "M2", "MTOP"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = (None, "via1", "via2"),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+@gf.cell
+def via_stack_heater_meander_doped(
+    size: tuple[float, float] = (1.5, 1.5),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""A small M1-M2 stack with 0.1 vias for a doped meander heater. gdsfactory9's `via_stack` with these layers, vias and size.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
+    """
+    return _components.via_stack_heater_meander_doped(
+        size=size,
+    )
+
+
+@gf.cell
+def via_stack_heater_mtop(
+    size: tuple[float, float] = (11.0, 11.0),
+) -> gf.Component:
+    r"""A HEATER-M2-MTOP stack, VIA1 then VIA2 grids between.
+
+    Args:
+        size: size in x and y.
     """
     return _components.via_stack_heater_mtop(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_heater_mtop_mini(
-    size: Size = (4, 4),
-    layers: LayerSpecs = ("HEATER", "M2", "MTOP"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = (None, "via1", "via2"),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (4.0, 4.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""A 4x4 `via_stack_heater_mtop`.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
     """
     return _components.via_stack_heater_mtop_mini(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
-def via_stack_m1_m3(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("M1", "M2", "MTOP"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = ("via1", "via2", None),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+@gf.cell
+def via_stack_heater_ring_pn(
+    size: tuple[float, float] = (0.5, 0.5),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""A small M1-M2-M3 stack with 0.1 vias for a PN ring heater. gdsfactory9's `via_stack` with these layers, vias and size.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
+    """
+    return _components.via_stack_heater_ring_pn(
+        size=size,
+    )
+
+
+@gf.cell
+def via_stack_m1_m3(
+    size: tuple[float, float] = (11.0, 11.0),
+) -> gf.Component:
+    r"""`via_stack_m1_mtop` (gdsfactory9's alias).
+
+    Args:
+        size: size in x and y.
+
+    Notes:
+        gdsfactory9 makes this name the same object as `via_stack_m1_mtop`. Here
+        it is its own cell, so the factory scan and the name lookup
+        still find it: it draws what `via_stack_m1_mtop` draws, under its own cell
+        name.
     """
     return _components.via_stack_m1_m3(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_m1_mtop(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("M1", "M2", "MTOP"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = ("via1", "via2", None),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (11.0, 11.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""`via_stack` (M1, M2, MTOP).
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
     """
     return _components.via_stack_m1_mtop(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_m2_m3(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("M2", "MTOP"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = ("via2", None),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (11.0, 11.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""An M2-MTOP stack.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
     """
     return _components.via_stack_m2_m3(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_npp_m1(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("WG", "NPP", "M1"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = (None, None, "viac"),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (11.0, 11.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""A WG-NPP-M1 stack, a VIAC grid up to M1.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
     """
     return _components.via_stack_npp_m1(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_slab_m1(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("SLAB90", "M1"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = ("viac", "via1"),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (11.0, 11.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""A SLAB90-M1 stack, a VIAC then a VIA1 grid between.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
     """
     return _components.via_stack_slab_m1(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_slab_m1_horizontal(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("SLAB90", "M1"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = ("viac", "via1"),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = True,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (11.0, 11.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""A SLAB90-M1 stack whose vias are horizontal slots. gdsfactory9's `via_stack` with these layers, vias and `slot_horizontal`.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
     """
     return _components.via_stack_slab_m1_horizontal(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_slab_m2(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("SLAB90", "M1", "M2"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = ("viac", "via1", None),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (11.0, 11.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""A SLAB90-M1-M2 stack, VIAC then VIA1 grids between.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
     """
     return _components.via_stack_slab_m2(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_slab_m3(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("SLAB90", "M1", "M2", "MTOP"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = ("viac", "via1", "via2", None),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (11.0, 11.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""A SLAB90-M1-M2-MTOP stack, VIAC, VIA1 then VIA2 grids between.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
     """
     return _components.via_stack_slab_m3(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_slab_npp_m3(
-    size: Size = (11.0, 11.0),
-    layers: LayerSpecs = ("SLAB90", "NPP", "M1"),
-    layer_offsets: Floats | tuple[float | tuple[float, float], ...] | None = None,
-    vias: Sequence[ComponentSpec | None] = (None, None, "viac"),
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
-    correct_size: bool = False,
-    slot_horizontal: bool = False,
-    slot_vertical: bool = False,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (11.0, 11.0),
 ) -> gf.Component:
-    r"""Rectangular via array stack.
-
-    You can use it to connect different metal layers or metals to silicon.
-    You can use the naming convention via_stack_layerSource_layerDestination
-    contains 4 ports (e1, e2, e3, e4)
-
-    also know as Via array
-    <http://www.vlsi-expert.com/2017/12/vias.html>
+    r"""A SLAB90-NPP-M1 stack, a VIAC grid up to M1.
 
     Args:
-        size: of the layers.
-        layers: layers on which to draw rectangles.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size. If a tuple, it is the offset in x and y.
-        vias: vias to use to fill the rectangles.
-        layer_to_port_orientations: dictionary of layer to port_orientations.
-        correct_size: if True, if the specified dimensions are too small it increases
-            them to the minimum possible to fit a via.
-        slot_horizontal: if True, then vias are horizontal.
-        slot_vertical: if True, then vias are vertical.
-        port_orientations: list of port_orientations to add. None does not add ports.
+        size: size in x and y.
     """
     return _components.via_stack_slab_npp_m3(
         size=size,
-        layers=layers,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        layer_to_port_orientations=layer_to_port_orientations,
-        correct_size=correct_size,
-        slot_horizontal=slot_horizontal,
-        slot_vertical=slot_vertical,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_with_offset(
-    layers: LayerSpecs = ("PPP", "M1"),
-    size: Size | None = (10, 10),
-    sizes: Sequence[Size] | None = None,
-    layer_offsets: Sequence[float] | None = None,
-    vias: Sequence[ComponentSpec | None] = (None, "viac"),
-    offsets: Sequence[float] | None = None,
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue] = (
+        "PPP",
+        "M1",
+    ),
+    size: tuple[float, float] = (10.0, 10.0),
+    sizes: collections.abc.Sequence[tuple[float, float]] | None = None,
+    layer_offsets: collections.abc.Sequence[float] | None = None,
+    vias: collections.abc.Sequence[
+        str
+        | collections.abc.Callable[..., Component]
+        | dict[str, object]
+        | functools.partial[Component]
+        | Component
+        | None
+    ] = (None, "viac"),
+    offsets: collections.abc.Sequence[float] | None = None,
+    layer_to_port_orientations: dict[str, list[int]] | None = None,
 ) -> gf.Component:
     r"""Rectangular layer transition with offset between layers.
 
@@ -1033,11 +692,9 @@ def via_stack_with_offset(
         layers: layer specs between vias.
         size: for all vias array.
         sizes: Optional size for each via array. Overrides size.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size.
+        layer_offsets: Optional offsets for each layer with respect to size. positive grows, negative shrinks the size.
         vias: via spec for previous layer. None for no via.
-        offsets: optional offset for each layer relatively to the previous one.
-            By default it only offsets by size[1] if there is a via.
+        offsets: optional offset for each layer relatively to the previous one. By default it only offsets by size[1] if there is a via.
         layer_to_port_orientations: Optional dictionary with layer to port orientations.
 
         side view
@@ -1059,6 +716,12 @@ def via_stack_with_offset(
     ```
 
             vias[0] = None
+
+    Notes:
+        A PPP-to-M1 transition: `layers` stacked, each a `compass` plate grown
+        by its `layer_offsets` entry, joined by the `vias` (None skips). `sizes`
+        overrides `size` per layer; `offsets[i]` moves layer `i` relative to the
+        previous one.
     """
     return _components.via_stack_with_offset(
         layers=layers,
@@ -1071,28 +734,14 @@ def via_stack_with_offset(
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_with_offset_m1_m3(
-    layers: LayerSpecs = ("M1", "M2", "MTOP"),
-    size: Size | None = (10, 10),
-    sizes: Sequence[Size] | None = None,
-    layer_offsets: Sequence[float] | None = None,
-    vias: Sequence[ComponentSpec | None] = (None, "via1", "via2"),
-    offsets: Sequence[float] | None = None,
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
+    size: tuple[float, float] = (10.0, 10.0),
 ) -> gf.Component:
-    r"""Rectangular layer transition with offset between layers.
+    r"""`via_stack_with_offset` from M1 through M2 to MTOP.
 
     Args:
-        layers: layer specs between vias.
-        size: for all vias array.
-        sizes: Optional size for each via array. Overrides size.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size.
-        vias: via spec for previous layer. None for no via.
-        offsets: optional offset for each layer relatively to the previous one.
-            By default it only offsets by size[1] if there is a via.
-        layer_to_port_orientations: Optional dictionary with layer to port orientations.
+        size: size in x and y.
 
         side view
 
@@ -1115,38 +764,18 @@ def via_stack_with_offset_m1_m3(
             vias[0] = None
     """
     return _components.via_stack_with_offset_m1_m3(
-        layers=layers,
         size=size,
-        sizes=sizes,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        offsets=offsets,
-        layer_to_port_orientations=layer_to_port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def via_stack_with_offset_ppp_m1(
-    layers: LayerSpecs = ("PPP", "M1"),
-    size: Size | None = (10, 10),
-    sizes: Sequence[Size] | None = None,
-    layer_offsets: Sequence[float] | None = None,
-    vias: Sequence[ComponentSpec | None] = (None, "viac"),
-    offsets: Sequence[float] | None = None,
-    layer_to_port_orientations: dict[LayerSpec, list[int]] | None = None,
+    size: tuple[float, float] = (10.0, 10.0),
 ) -> gf.Component:
-    r"""Rectangular layer transition with offset between layers.
+    r"""`via_stack_with_offset` (PPP to M1).
 
     Args:
-        layers: layer specs between vias.
-        size: for all vias array.
-        sizes: Optional size for each via array. Overrides size.
-        layer_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size.
-        vias: via spec for previous layer. None for no via.
-        offsets: optional offset for each layer relatively to the previous one.
-            By default it only offsets by size[1] if there is a via.
-        layer_to_port_orientations: Optional dictionary with layer to port orientations.
+        size: size in x and y.
 
         side view
 
@@ -1169,40 +798,20 @@ def via_stack_with_offset_ppp_m1(
             vias[0] = None
     """
     return _components.via_stack_with_offset_ppp_m1(
-        layers=layers,
         size=size,
-        sizes=sizes,
-        layer_offsets=layer_offsets,
-        vias=vias,
-        offsets=offsets,
-        layer_to_port_orientations=layer_to_port_orientations,
     )
 
 
-@gf.cell(tags=["vias"])
+@gf.cell
 def viac(
-    size: Size = (0.7, 0.7),
-    enclosure: float = 1.0,
-    layer: LayerSpec = "VIAC",
-    bbox_layers: Sequence[LayerSpec] | None = None,
-    bbox_offset: float = 0,
-    bbox_offsets: Sequence[float] | None = None,
-    pitch: float = 2,
-    column_pitch: float | None = None,
-    row_pitch: float | None = None,
+    size: tuple[float, float] = (0.7, 0.7),
+    layer: tuple[int, int] | str | LayerValue = "VIAC",
 ) -> gf.Component:
-    r"""Rectangular via.
+    r"""A `via` on `VIAC` (contact to M1).
 
     Args:
-        size: in x and y direction.
-        enclosure: inclusion of via.
+        size: size in x and y.
         layer: via layer.
-        bbox_layers: layers for the bounding box.
-        bbox_offset: in um.
-        bbox_offsets: List of offsets for each bbox_layer.
-        pitch: pitch between vias.
-        column_pitch: Optional pitch between columns of vias. Default is pitch.
-        row_pitch: Optional pitch between rows of vias. Default is pitch.
 
     ```text
         enclosure
@@ -1221,14 +830,7 @@ def viac(
     """
     return _components.viac(
         size=size,
-        enclosure=enclosure,
         layer=layer,
-        bbox_layers=bbox_layers,
-        bbox_offset=bbox_offset,
-        bbox_offsets=bbox_offsets,
-        pitch=pitch,
-        column_pitch=column_pitch,
-        row_pitch=row_pitch,
     )
 
 
@@ -1244,8 +846,10 @@ __all__ = [
     "via_stack_corner45_extended",
     "via_stack_heater_m2",
     "via_stack_heater_m3",
+    "via_stack_heater_meander_doped",
     "via_stack_heater_mtop",
     "via_stack_heater_mtop_mini",
+    "via_stack_heater_ring_pn",
     "via_stack_m1_m3",
     "via_stack_m1_mtop",
     "via_stack_m2_m3",

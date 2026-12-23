@@ -1,12 +1,12 @@
 info: {}
-name: seal_ring_S500_500_Svia_stack_W10_P10_WNTrue_WSTrue_WET_d370abe4
+name: seal_ring_S500_500_Svia_d48e3ec3
 settings:
-  padding: 10
+  padding: 10.0
   seal: via_stack
   size:
-  - 500
-  - 500
-  width: 10
+  - 500.0
+  - 500.0
+  width: 10.0
   with_east: true
   with_north: true
   with_south: true

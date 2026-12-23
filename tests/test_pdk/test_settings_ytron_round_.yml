@@ -1,18 +1,14 @@
-info:
-  left_width: 200
-  rho: 1
-  right_width: 200
-  source_width: 401.998
-name: ytron_round_R1_AL500_300_SL500_AW200_200_T2p5_TR10_LWG
+info: {}
+name: ytron_round_R1_AL500_30_209c8f8f
 settings:
   arm_lengths:
-  - 500
-  - 300
+  - 500.0
+  - 300.0
   arm_widths:
-  - 200
-  - 200
+  - 200.0
+  - 200.0
   layer: WG
-  rho: 1
-  source_length: 500
+  rho: 1.0
+  source_length: 500.0
   theta: 2.5
-  theta_resolution: 10
+  theta_resolution: 10.0

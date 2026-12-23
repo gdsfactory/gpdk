@@ -1,7 +1,6 @@
 instances:
-  rectangle:
-    component: rectangle
-    info: {}
+  rectangle_S2_10_LWG_CFa_5d433cb2_0_5000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -10,13 +9,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 10
-  rectangle10:
-    component: rectangle
-    info: {}
+  rectangle_S2_10_LWG_CFa_5d433cb2_10000_15000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -25,13 +23,124 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
+      size:
+      - 2
+      - 10
+  rectangle_S2_10_LWG_CFa_5d433cb2_20000_25000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 2
+      - 10
+  rectangle_S2_10_LWG_CFa_5d433cb2_30000_35000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 2
+      - 10
+  rectangle_S2_10_LWG_CFa_5d433cb2_40000_45000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 2
+      - 10
+  rectangle_S2_10_LWG_CFa_5d433cb2_60000_10000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 2
+      - 10
+  rectangle_S2_10_LWG_CFa_5d433cb2_70000_20000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 2
+      - 10
+  rectangle_S2_10_LWG_CFa_5d433cb2_80000_30000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 2
+      - 10
+  rectangle_S2_10_LWG_CFa_5d433cb2_90000_40000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 2
+      - 10
+  rectangle_S2_55_LWG_CFa_25cf98e7_100000_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
       size:
       - 2
       - 55
-  rectangle11:
-    component: rectangle
-    info: {}
+  rectangle_S2_55_LWG_CFa_25cf98e7_50000_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -40,13 +149,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 55
-  rectangle12:
-    component: rectangle
-    info: {}
+  rectangle_S2_5_LWG_CFal_d932d4f2_15000_20000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -55,13 +163,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 5
-  rectangle13:
-    component: rectangle
-    info: {}
+  rectangle_S2_5_LWG_CFal_d932d4f2_25000_30000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -70,13 +177,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 5
-  rectangle14:
-    component: rectangle
-    info: {}
+  rectangle_S2_5_LWG_CFal_d932d4f2_35000_40000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -85,13 +191,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 5
-  rectangle15:
-    component: rectangle
-    info: {}
+  rectangle_S2_5_LWG_CFal_d932d4f2_45000_50000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -100,13 +205,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 5
-  rectangle16:
-    component: rectangle
-    info: {}
+  rectangle_S2_5_LWG_CFal_d932d4f2_5000_10000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -115,13 +219,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 5
-  rectangle17:
-    component: rectangle
-    info: {}
+  rectangle_S2_5_LWG_CFal_d932d4f2_55000_5000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -130,13 +233,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 5
-  rectangle18:
-    component: rectangle
-    info: {}
+  rectangle_S2_5_LWG_CFal_d932d4f2_65000_15000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -145,13 +247,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 5
-  rectangle19:
-    component: rectangle
-    info: {}
+  rectangle_S2_5_LWG_CFal_d932d4f2_75000_25000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -160,13 +261,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 5
-  rectangle2:
-    component: rectangle
-    info: {}
+  rectangle_S2_5_LWG_CFal_d932d4f2_85000_35000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -175,28 +275,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
-      size:
-      - 2
-      - 10
-  rectangle20:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 5
-  rectangle21:
-    component: rectangle
-    info: {}
+  rectangle_S2_5_LWG_CFal_d932d4f2_95000_45000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -205,120 +289,14 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 2
       - 5
-  rectangle3:
-    component: rectangle
-    info: {}
+  text_rectangular_T0_S0p_7b62fa02_99000_1000_A90:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: null
-      size:
-      - 2
-      - 10
-  rectangle4:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: null
-      size:
-      - 2
-      - 10
-  rectangle5:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: null
-      size:
-      - 2
-      - 10
-  rectangle6:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: null
-      size:
-      - 2
-      - 10
-  rectangle7:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: null
-      size:
-      - 2
-      - 10
-  rectangle8:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: null
-      size:
-      - 2
-      - 10
-  rectangle9:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: null
-      size:
-      - 2
-      - 10
-  text_rectangular:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -327,102 +305,10 @@ instances:
       - 0
       size: 0.7
       text: '0'
-  text_rectangular10:
-    component: text_rectangular
-    info: {}
+  text_rectangular_Tm100__8b547100_-1000_6000_A90:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
-      justify: left
-      layer: WG
-      layers: null
-      position:
-      - 0
-      - 0
-      size: 0.7
-      text: '-60'
-  text_rectangular11:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
-      justify: left
-      layer: WG
-      layers: null
-      position:
-      - 0
-      - 0
-      size: 0.7
-      text: '-70'
-  text_rectangular2:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
-      justify: left
-      layer: WG
-      layers: null
-      position:
-      - 0
-      - 0
-      size: 0.7
-      text: '-10'
-  text_rectangular3:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
-      justify: left
-      layer: WG
-      layers: null
-      position:
-      - 0
-      - 0
-      size: 0.7
-      text: '-40'
-  text_rectangular4:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
-      justify: left
-      layer: WG
-      layers: null
-      position:
-      - 0
-      - 0
-      size: 0.7
-      text: '-30'
-  text_rectangular5:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
-      justify: left
-      layer: WG
-      layers: null
-      position:
-      - 0
-      - 0
-      size: 0.7
-      text: '-90'
-  text_rectangular6:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
-      justify: left
-      layer: WG
-      layers: null
-      position:
-      - 0
-      - 0
-      size: 0.7
-      text: '-80'
-  text_rectangular7:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -431,11 +317,10 @@ instances:
       - 0
       size: 0.7
       text: '-100'
-  text_rectangular8:
-    component: text_rectangular
-    info: {}
+  text_rectangular_Tm10_S_5dd31428_89000_41000_A90:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -443,12 +328,11 @@ instances:
       - 0
       - 0
       size: 0.7
-      text: '-50'
-  text_rectangular9:
-    component: text_rectangular
-    info: {}
+      text: '-10'
+  text_rectangular_Tm20_S_23bff2e7_79000_31000_A90:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -457,166 +341,197 @@ instances:
       - 0
       size: 0.7
       text: '-20'
+  text_rectangular_Tm30_S_2729966a_69000_21000_A90:
+    component: gpdk.cells.texts.text_rectangular
+    settings:
+      font: null
+      justify: left
+      layer: WG
+      layers: null
+      position:
+      - 0
+      - 0
+      size: 0.7
+      text: '-30'
+  text_rectangular_Tm40_S_52ea35f9_59000_11000_A90:
+    component: gpdk.cells.texts.text_rectangular
+    settings:
+      font: null
+      justify: left
+      layer: WG
+      layers: null
+      position:
+      - 0
+      - 0
+      size: 0.7
+      text: '-40'
+  text_rectangular_Tm50_S_6493218c_49000_1000_A90:
+    component: gpdk.cells.texts.text_rectangular
+    settings:
+      font: null
+      justify: left
+      layer: WG
+      layers: null
+      position:
+      - 0
+      - 0
+      size: 0.7
+      text: '-50'
+  text_rectangular_Tm60_S_01072d0b_39000_46000_A90:
+    component: gpdk.cells.texts.text_rectangular
+    settings:
+      font: null
+      justify: left
+      layer: WG
+      layers: null
+      position:
+      - 0
+      - 0
+      size: 0.7
+      text: '-60'
+  text_rectangular_Tm70_S_8137bb1e_29000_36000_A90:
+    component: gpdk.cells.texts.text_rectangular
+    settings:
+      font: null
+      justify: left
+      layer: WG
+      layers: null
+      position:
+      - 0
+      - 0
+      size: 0.7
+      text: '-70'
+  text_rectangular_Tm80_S_2edf183d_19000_26000_A90:
+    component: gpdk.cells.texts.text_rectangular
+    settings:
+      font: null
+      justify: left
+      layer: WG
+      layers: null
+      position:
+      - 0
+      - 0
+      size: 0.7
+      text: '-80'
+  text_rectangular_Tm90_S_cb19a710_9000_16000_A90:
+    component: gpdk.cells.texts.text_rectangular
+    settings:
+      font: null
+      justify: left
+      layer: WG
+      layers: null
+      position:
+      - 0
+      - 0
+      size: 0.7
+      text: '-90'
 nets: []
 placements:
-  rectangle:
-    mirror: false
-    rotation: 0
+  rectangle_S2_10_LWG_CFa_5d433cb2_0_5000:
     x: 0
-    y: 5
-  rectangle10:
-    mirror: false
-    rotation: 0
-    x: 100
     y: 0
-  rectangle11:
-    mirror: false
-    rotation: 0
-    x: 50
+  rectangle_S2_10_LWG_CFa_5d433cb2_10000_15000:
+    x: 0.4
     y: 0
-  rectangle12:
-    mirror: false
-    rotation: 0
-    x: 15
-    y: 20
-  rectangle13:
-    mirror: false
-    rotation: 0
-    x: 25
-    y: 30
-  rectangle14:
-    mirror: false
-    rotation: 0
-    x: 35
-    y: 40
-  rectangle15:
-    mirror: false
-    rotation: 0
-    x: 45
-    y: 50
-  rectangle16:
-    mirror: false
-    rotation: 0
-    x: 5
-    y: 10
-  rectangle17:
-    mirror: false
-    rotation: 0
-    x: 55
-    y: 5
-  rectangle18:
-    mirror: false
-    rotation: 0
-    x: 65
-    y: 15
-  rectangle19:
-    mirror: false
-    rotation: 0
-    x: 75
-    y: 25
-  rectangle2:
-    mirror: false
-    rotation: 0
-    x: 10
-    y: 15
-  rectangle20:
-    mirror: false
-    rotation: 0
-    x: 85
-    y: 35
-  rectangle21:
-    mirror: false
-    rotation: 0
-    x: 95
-    y: 45
-  rectangle3:
-    mirror: false
-    rotation: 0
-    x: 20
-    y: 25
-  rectangle4:
-    mirror: false
-    rotation: 0
-    x: 30
-    y: 35
-  rectangle5:
-    mirror: false
-    rotation: 0
-    x: 40
-    y: 45
-  rectangle6:
-    mirror: false
-    rotation: 0
-    x: 60
-    y: 10
-  rectangle7:
-    mirror: false
-    rotation: 0
-    x: 70
-    y: 20
-  rectangle8:
-    mirror: false
-    rotation: 0
-    x: 80
-    y: 30
-  rectangle9:
-    mirror: false
-    rotation: 0
-    x: 90
-    y: 40
-  text_rectangular:
-    mirror: false
+  rectangle_S2_10_LWG_CFa_5d433cb2_20000_25000:
+    x: 0.8
+    y: 0
+  rectangle_S2_10_LWG_CFa_5d433cb2_30000_35000:
+    x: 1.2
+    y: 0
+  rectangle_S2_10_LWG_CFa_5d433cb2_40000_45000:
+    x: 1.6
+    y: 0
+  rectangle_S2_10_LWG_CFa_5d433cb2_60000_10000:
+    x: 2.4
+    y: 0
+  rectangle_S2_10_LWG_CFa_5d433cb2_70000_20000:
+    x: 2.8
+    y: 0
+  rectangle_S2_10_LWG_CFa_5d433cb2_80000_30000:
+    x: 3.2
+    y: 0
+  rectangle_S2_10_LWG_CFa_5d433cb2_90000_40000:
+    x: 3.6
+    y: 0
+  rectangle_S2_55_LWG_CFa_25cf98e7_100000_0:
+    x: 4
+    y: 0
+  rectangle_S2_55_LWG_CFa_25cf98e7_50000_0:
+    x: 2
+    y: 0
+  rectangle_S2_5_LWG_CFal_d932d4f2_15000_20000:
+    x: 0.6
+    y: 0
+  rectangle_S2_5_LWG_CFal_d932d4f2_25000_30000:
+    x: 1
+    y: 0
+  rectangle_S2_5_LWG_CFal_d932d4f2_35000_40000:
+    x: 1.4
+    y: 0
+  rectangle_S2_5_LWG_CFal_d932d4f2_45000_50000:
+    x: 1.8
+    y: 0
+  rectangle_S2_5_LWG_CFal_d932d4f2_5000_10000:
+    x: 0.2
+    y: 0
+  rectangle_S2_5_LWG_CFal_d932d4f2_55000_5000:
+    x: 2.2
+    y: 0
+  rectangle_S2_5_LWG_CFal_d932d4f2_65000_15000:
+    x: 2.6
+    y: 0
+  rectangle_S2_5_LWG_CFal_d932d4f2_75000_25000:
+    x: 3
+    y: 0
+  rectangle_S2_5_LWG_CFal_d932d4f2_85000_35000:
+    x: 3.4
+    y: 0
+  rectangle_S2_5_LWG_CFal_d932d4f2_95000_45000:
+    x: 3.8
+    y: 0
+  text_rectangular_T0_S0p_7b62fa02_99000_1000_A90:
     rotation: 90
-    x: 99
-    y: 1
-  text_rectangular10:
-    mirror: false
+    x: 4
+    y: 0.16
+  text_rectangular_Tm100__8b547100_-1000_6000_A90:
     rotation: 90
-    x: 39
-    y: 46
-  text_rectangular11:
-    mirror: false
+    x: 0
+    y: 0.16
+  text_rectangular_Tm10_S_5dd31428_89000_41000_A90:
     rotation: 90
-    x: 29
-    y: 36
-  text_rectangular2:
-    mirror: false
+    x: 3.6
+    y: 0.16
+  text_rectangular_Tm20_S_23bff2e7_79000_31000_A90:
     rotation: 90
-    x: 89
-    y: 41
-  text_rectangular3:
-    mirror: false
+    x: 3.2
+    y: 0.16
+  text_rectangular_Tm30_S_2729966a_69000_21000_A90:
     rotation: 90
-    x: 59
-    y: 11
-  text_rectangular4:
-    mirror: false
+    x: 2.8
+    y: 0.16
+  text_rectangular_Tm40_S_52ea35f9_59000_11000_A90:
     rotation: 90
-    x: 69
-    y: 21
-  text_rectangular5:
-    mirror: false
+    x: 2.4
+    y: 0.16
+  text_rectangular_Tm50_S_6493218c_49000_1000_A90:
     rotation: 90
-    x: 9
-    y: 16
-  text_rectangular6:
-    mirror: false
+    x: 2
+    y: 0.16
+  text_rectangular_Tm60_S_01072d0b_39000_46000_A90:
     rotation: 90
-    x: 19
-    y: 26
-  text_rectangular7:
-    mirror: false
+    x: 1.6
+    y: 0.16
+  text_rectangular_Tm70_S_8137bb1e_29000_36000_A90:
     rotation: 90
-    x: -1
-    y: 6
-  text_rectangular8:
-    mirror: false
+    x: 1.2
+    y: 0.16
+  text_rectangular_Tm80_S_2edf183d_19000_26000_A90:
     rotation: 90
-    x: 49
-    y: 1
-  text_rectangular9:
-    mirror: false
+    x: 0.8
+    y: 0.16
+  text_rectangular_Tm90_S_cb19a710_9000_16000_A90:
     rotation: 90
-    x: 79
-    y: 31
+    x: 0.4
+    y: 0.16
 ports: {}

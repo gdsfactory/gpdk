@@ -1,9 +1,9 @@
 info: {}
-name: compass_S4_2_LWG_PTelectrical_PI0_PO180_90_0_m90_ARPTrue
+name: compass_S4_2_LWG_PTelec_f019920d
 settings:
   auto_rename_ports: true
   layer: WG
-  port_inclusion: 0
+  port_inclusion: 0.0
   port_orientations:
   - 180
   - 90
@@ -11,5 +11,5 @@ settings:
   - -90
   port_type: electrical
   size:
-  - 4
-  - 2
+  - 4.0
+  - 2.0

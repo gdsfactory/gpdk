@@ -1,17 +1,11 @@
 instances:
-  pad:
+  pad_S100_100_LMTOP_PO27_4c9a6681_0_0:
     array:
       column_pitch: 150
       columns: 6
       row_pitch: 150
       rows: 1
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+    component: gdsfactory.components.pads.pad.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -19,22 +13,23 @@ instances:
       port_inclusion: 0
       port_orientation: 270
       port_orientations:
-      - 270
+      - 180
+      - 90
+      - 0
+      - -90
       port_type: pad
       size:
       - 100
       - 100
 nets: []
 placements:
-  pad:
-    mirror: false
-    rotation: 0
+  pad_S100_100_LMTOP_PO27_4c9a6681_0_0:
     x: 0
     y: 0
 ports:
-  e11: pad<0.0>,e1
-  e12: pad<1.0>,e1
-  e13: pad<2.0>,e1
-  e14: pad<3.0>,e1
-  e15: pad<4.0>,e1
-  e16: pad<5.0>,e1
+  e11: pad_S100_100_LMTOP_PO27_4c9a6681_0_0<0.0>,e4
+  e12: pad_S100_100_LMTOP_PO27_4c9a6681_0_0<1.0>,e4
+  e13: pad_S100_100_LMTOP_PO27_4c9a6681_0_0<2.0>,e4
+  e14: pad_S100_100_LMTOP_PO27_4c9a6681_0_0<3.0>,e4
+  e15: pad_S100_100_LMTOP_PO27_4c9a6681_0_0<4.0>,e4
+  e16: pad_S100_100_LMTOP_PO27_4c9a6681_0_0<5.0>,e4

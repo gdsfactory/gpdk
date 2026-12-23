@@ -1,10 +1,6 @@
 instances:
-  ec_0:
-    component: edge_coupler_silicon
-    info:
-      length: 100
-      width1: 0.5
-      width2: 0.2
+  edge_coupler_silicon_L1_ed05971c_0_0:
+    component: gpdk.cells.edge_couplers.edge_coupler_silicon
     settings:
       cross_section: strip
       length: 100
@@ -17,12 +13,8 @@ instances:
       width1: 0.5
       width2: 0.2
       with_two_ports: true
-  ec_1:
-    component: edge_coupler_silicon
-    info:
-      length: 100
-      width1: 0.5
-      width2: 0.2
+  edge_coupler_silicon_L1_ed05971c_0_127000:
+    component: gpdk.cells.edge_couplers.edge_coupler_silicon
     settings:
       cross_section: strip
       length: 100
@@ -35,12 +27,8 @@ instances:
       width1: 0.5
       width2: 0.2
       with_two_ports: true
-  ec_2:
-    component: edge_coupler_silicon
-    info:
-      length: 100
-      width1: 0.5
-      width2: 0.2
+  edge_coupler_silicon_L1_ed05971c_0_254000:
+    component: gpdk.cells.edge_couplers.edge_coupler_silicon
     settings:
       cross_section: strip
       length: 100
@@ -53,12 +41,8 @@ instances:
       width1: 0.5
       width2: 0.2
       with_two_ports: true
-  ec_3:
-    component: edge_coupler_silicon
-    info:
-      length: 100
-      width1: 0.5
-      width2: 0.2
+  edge_coupler_silicon_L1_ed05971c_0_381000:
+    component: gpdk.cells.edge_couplers.edge_coupler_silicon
     settings:
       cross_section: strip
       length: 100
@@ -71,12 +55,8 @@ instances:
       width1: 0.5
       width2: 0.2
       with_two_ports: true
-  ec_4:
-    component: edge_coupler_silicon
-    info:
-      length: 100
-      width1: 0.5
-      width2: 0.2
+  edge_coupler_silicon_L1_ed05971c_0_508000:
+    component: gpdk.cells.edge_couplers.edge_coupler_silicon
     settings:
       cross_section: strip
       length: 100
@@ -89,11 +69,10 @@ instances:
       width1: 0.5
       width2: 0.2
       with_two_ports: true
-  text_rectangular:
-    component: text_rectangular
-    info: {}
+  text_rectangular_T1_S10_d71b3dbf_10000_20000:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -102,11 +81,10 @@ instances:
       - 0
       size: 10
       text: '1'
-  text_rectangular2:
-    component: text_rectangular
-    info: {}
+  text_rectangular_T2_S10_37159ac0_10000_147000:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -115,11 +93,10 @@ instances:
       - 0
       size: 10
       text: '2'
-  text_rectangular3:
-    component: text_rectangular
-    info: {}
+  text_rectangular_T3_S10_6029e1b1_10000_274000:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -128,11 +105,10 @@ instances:
       - 0
       size: 10
       text: '3'
-  text_rectangular4:
-    component: text_rectangular
-    info: {}
+  text_rectangular_T4_S10_44eeea2a_10000_401000:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -141,11 +117,10 @@ instances:
       - 0
       size: 10
       text: '4'
-  text_rectangular5:
-    component: text_rectangular
-    info: {}
+  text_rectangular_T5_S10_43f1f383_10000_528000:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -156,59 +131,39 @@ instances:
       text: '5'
 nets: []
 placements:
-  ec_0:
-    mirror: false
-    rotation: 0
+  edge_coupler_silicon_L1_ed05971c_0_0:
     x: 0
     y: 0
-  ec_1:
-    mirror: false
-    rotation: 0
+  edge_coupler_silicon_L1_ed05971c_0_127000:
     x: 0
-    y: 127
-  ec_2:
-    mirror: false
-    rotation: 0
+    y: 0.32
+  edge_coupler_silicon_L1_ed05971c_0_254000:
     x: 0
-    y: 254
-  ec_3:
-    mirror: false
-    rotation: 0
+    y: 0.64
+  edge_coupler_silicon_L1_ed05971c_0_381000:
     x: 0
-    y: 381
-  ec_4:
-    mirror: false
-    rotation: 0
+    y: 0.96
+  edge_coupler_silicon_L1_ed05971c_0_508000:
     x: 0
-    y: 508
-  text_rectangular:
-    mirror: false
-    rotation: 0
-    x: 10
-    y: 20
-  text_rectangular2:
-    mirror: false
-    rotation: 0
-    x: 10
-    y: 147
-  text_rectangular3:
-    mirror: false
-    rotation: 0
-    x: 10
-    y: 274
-  text_rectangular4:
-    mirror: false
-    rotation: 0
-    x: 10
-    y: 401
-  text_rectangular5:
-    mirror: false
-    rotation: 0
-    x: 10
-    y: 528
+    y: 1.28
+  text_rectangular_T1_S10_d71b3dbf_10000_20000:
+    x: 0
+    y: 0.16
+  text_rectangular_T2_S10_37159ac0_10000_147000:
+    x: 0
+    y: 0.48
+  text_rectangular_T3_S10_6029e1b1_10000_274000:
+    x: 0
+    y: 0.8
+  text_rectangular_T4_S10_44eeea2a_10000_401000:
+    x: 0
+    y: 1.12
+  text_rectangular_T5_S10_43f1f383_10000_528000:
+    x: 0
+    y: 1.44
 ports:
-  o1: ec_0,o1
-  o2: ec_1,o1
-  o3: ec_2,o1
-  o4: ec_3,o1
-  o5: ec_4,o1
+  o1: edge_coupler_silicon_L1_ed05971c_0_0,o1
+  o2: edge_coupler_silicon_L1_ed05971c_0_127000,o1
+  o3: edge_coupler_silicon_L1_ed05971c_0_254000,o1
+  o4: edge_coupler_silicon_L1_ed05971c_0_381000,o1
+  o5: edge_coupler_silicon_L1_ed05971c_0_508000,o1

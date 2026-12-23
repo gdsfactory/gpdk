@@ -1,0 +1,68 @@
+instances:
+  mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0:
+    component: gpdk.cells.mzis.mzi
+    settings:
+      add_optical_ports_arms: false
+      auto_detect_port_names: false
+      auto_rename_ports: true
+      bend: bend_euler
+      combiner: mmi2x2
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      cross_section_x_bot: null
+      cross_section_x_top: null
+      delta_length: 0
+      length_x: -1
+      length_y: 2
+      min_length: 0.01
+      mirror_bot: false
+      nbends: 2
+      port1: o1
+      port2: o2
+      port_e0_combiner: o4
+      port_e0_splitter: o3
+      port_e1_combiner: o3
+      port_e1_splitter: o2
+      splitter: mmi1x2
+      straight: straight
+      straight_x_bot: null
+      straight_x_top: straight_heater_metal
+      straight_y: null
+      with_splitter: true
+nets: []
+placements:
+  mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0:
+    x: 0
+    y: 0
+ports:
+  e1: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,e1
+  e2: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,e2
+  e3: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,e3
+  e4: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,e4
+  e5: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,e5
+  e6: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,e6
+  e7: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,e7
+  e8: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,e8
+  o1: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,o1
+  o2: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,o2
+  o3: mzi_DL0_LY2_LXm1_Smmi1x_4bbdd541_0_0,o3

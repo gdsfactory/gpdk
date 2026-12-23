@@ -1,7 +1,7 @@
 info:
   xsize: 11
   ysize: 11
-name: via_stack_S11_11_LM1_M2_MTOP_LONone_Vvia1_via2_None_LTP_265ece44
+name: via_stack_S11_11_LM1_M2_5369cef1
 settings:
   correct_size: false
   layers:
@@ -12,10 +12,10 @@ settings:
   - 180
   - 90
   - 0
-  - -90
+  - 270
   size:
-  - 11
-  - 11
+  - 11.0
+  - 11.0
   slot_horizontal: false
   slot_vertical: false
   vias:

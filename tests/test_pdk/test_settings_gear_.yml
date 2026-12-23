@@ -1,8 +1,9 @@
 info: {}
-name: gear_NT20_MS2_PA20_HRNone_HHR0_LWG
+name: gear_NT20_MS2_PA20_HR0_HHR0_LWG
 settings:
-  hub_hole_radius: 0
+  hub_hole_radius: 0.0
+  hub_radius: 0.0
   layer: WG
-  module_size: 2
+  module_size: 2.0
   n_teeth: 20
-  pressure_angle: 20
+  pressure_angle: 20.0

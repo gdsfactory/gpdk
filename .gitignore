@@ -183,3 +183,4 @@ cython_debug/
 
 # Keep the isolated model verifier reproducible in CI.
 !tools/model-verification/uv.lock
+.gdsf/

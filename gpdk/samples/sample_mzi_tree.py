@@ -111,7 +111,7 @@ def sample_mzi_switch(
     return c
 
 
-def _outputs_top_bottom(ref: gf.ComponentReference) -> tuple[gf.Port, gf.Port]:
+def _outputs_top_bottom(ref: gf.Instance) -> tuple[gf.Port, gf.Port]:
     """Return (top, bottom) output ports of an MZI, robust to mirroring."""
     o2, o3 = ref.ports["o2"], ref.ports["o3"]
     return (o2, o3) if o2.dy >= o3.dy else (o3, o2)
@@ -123,7 +123,7 @@ def _place_tree(
     levels: int,
     x_spacing: float,
     y_spacing: float,
-) -> list[list[gf.ComponentReference]]:
+) -> list[list[gf.Instance]]:
     """Place the binary tree; lower-half MZIs (y < 0) are mirrored so their heaters face the south pad row."""
     mzi_refs = []
     for level in range(levels):
@@ -143,7 +143,7 @@ def _place_tree(
 
 def _route_tree_optical(
     c: gf.Component,
-    mzi_refs: list[list[gf.ComponentReference]],
+    mzi_refs: list[list[gf.Instance]],
     radius: float = 40.0,
 ) -> None:
     """Connect each parent's outputs to its children, top to top, so the waveguides never cross regardless of mirroring.
@@ -171,7 +171,7 @@ def _route_tree_optical(
 
 
 def _heater_columns(
-    mzi_refs: list[list[gf.ComponentReference]],
+    mzi_refs: list[list[gf.Instance]],
     mzi: gf.Component,
     x_spacing: float,
     lane_margin: float,

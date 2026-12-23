@@ -1,9 +1,9 @@
 info: {}
-name: taper_parabolic_L20_W0p5_W5_E0p5_N100_LWG
+name: taper_parabolic_L20_W0p_d76ed852
 settings:
   exp: 0.5
   layer: WG
-  length: 20
+  length: 20.0
   npoints: 100
   width1: 0.5
-  width2: 5
+  width2: 5.0

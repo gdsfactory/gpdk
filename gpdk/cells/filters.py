@@ -6,41 +6,35 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
-from gdsfactory.components.filters.awg import (
-    free_propagation_region_input as _default_free_propagation_region_input,
-)
-from gdsfactory.components.filters.awg import (
-    free_propagation_region_output as _default_free_propagation_region_output,
-)
-from gdsfactory.components.filters.mode_converter import (
-    bend_s as _default_bend_s,
-)
-from gdsfactory.components.filters.mode_converter import (
-    partial as _default_partial,
-)
-from gdsfactory.components.filters.terminator import (
-    strip as _default_strip,
-)
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    ckt_schematic,
-    terminator_schematic,
-)
 
-
-@gf.cell(tags=["filters"])
+@gf.cell
 def awg(
     arms: int = 10,
     outputs: int = 3,
-    free_propagation_region_input_function: ComponentSpec = _default_free_propagation_region_input,
-    free_propagation_region_output_function: ComponentSpec = _default_free_propagation_region_output,
+    free_propagation_region_input_function: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "free_propagation_region_input",
+    free_propagation_region_output_function: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "free_propagation_region_output",
     fpr_spacing: float = 50.0,
     arm_spacing: float = 1.0,
     length_increment: float = 0.0,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns an Arrayed Waveguide grating.
 
@@ -54,10 +48,12 @@ def awg(
         free_propagation_region_output_function: for output.
         fpr_spacing: x separation between input/output free propagation region.
         arm_spacing: y separation between arms (used when length_increment == 0).
-        length_increment: constant length step dL (um); when > 0 the arms form a
-            nested fan where arm i is exactly i*dL longer than arm 0 -- the property
-            that makes an AWG disperse light by wavelength.
+        length_increment: constant length step dL (um); when > 0 the arms form a nested fan where arm i is exactly i*dL longer than arm 0 -- the property that makes an AWG disperse light by wavelength.
         cross_section: cross_section function.
+
+    Notes:
+        An arrayed waveguide grating: two free-propagation regions, their arms
+        joined by a `route_bundle`, as gdsfactory9's `awg` with `length_increment=0`.
     """
     return _components.awg(
         arms=arms,
@@ -71,15 +67,18 @@ def awg(
     )
 
 
-@gf.cell(tags=["filters"])
+@gf.cell
 def dbr(
     w1: float = 0.45,
     w2: float = 0.55,
     l1: float = 0.159,
     l2: float = 0.159,
     n: int = 10,
-    cross_section: CrossSectionSpec = "strip",
     straight_length: float = 0.01,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Distributed Bragg Reflector.
 
@@ -89,8 +88,8 @@ def dbr(
         l1: thin length in um.
         l2: thick length in um.
         n: number of periods.
-        cross_section: cross_section spec.
         straight_length: length of the straight section between cutbacks.
+        cross_section: cross_section spec.
 
     ```text
            l1      l2
@@ -104,6 +103,10 @@ def dbr(
         _______
                |_________
     ```
+
+    Notes:
+        `n` `dbr_cell`s in a row, with a short straight at each end. Like
+        gdsfactory9's, only the west port `o1` is exposed.
     """
     return _components.dbr(
         w1=w1,
@@ -111,25 +114,28 @@ def dbr(
         l1=l1,
         l2=l2,
         n=n,
-        cross_section=cross_section,
         straight_length=straight_length,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["filters"])
+@gf.cell
 def dbr_cell(
     w1: float = 0.45,
     w2: float = 0.55,
     l1: float = 0.159,
     l2: float = 0.159,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Distributed Bragg Reflector unit cell.
 
     Args:
         w1: thin width in um.
-        l1: thin length in um.
         w2: thick width in um.
+        l1: thin length in um.
         l2: thick length in um.
         cross_section: cross_section spec.
 
@@ -145,6 +151,9 @@ def dbr_cell(
         _______
                |_________
     ```
+
+    Notes:
+        One Bragg period: `l1` of width `w1`, then `l2` of width `w2`.
     """
     return _components.dbr_cell(
         w1=w1,
@@ -155,7 +164,7 @@ def dbr_cell(
     )
 
 
-@gf.cell(tags=["filters"])
+@gf.cell
 def dbr_tapered(
     length: float = 10.0,
     period: float = 0.85,
@@ -164,8 +173,11 @@ def dbr_tapered(
     w2: float = 1.0,
     taper_length: float = 20.0,
     fins: bool = False,
-    fin_size: Size = (0.2, 0.05),
-    cross_section: CrossSectionSpec = "strip",
+    fin_size: tuple[float, float] = (0.2, 0.05),
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Distributed Bragg Reflector Cell class.
 
@@ -173,28 +185,15 @@ def dbr_tapered(
     periodic straight structure with varying width (1-D photonic crystal).
 
     Args:
-       length: Length of the DBR region.
-       period: Period of the repeated unit.
-       dc: Duty cycle of the repeated unit (must be a float between 0 and 1.0).
-       w1: thin section width. w1 = 0 corresponds to disconnected periodic blocks.
-       w2: wide section width.
-       taper_length: between the input/output straight and the DBR region.
-       fins: If `True`, adds fins to the input/output straights.
-       fin_size: Specifies the x- and y-size of the `fins`. Defaults to 200 nm x 50 nm
-       cross_section: cross_section spec.
-
-    ```text
-                 period
-        <-----><-------->
-                _________
-        _______|
-    ```
-
-    ```text
-          w1       w2       ...  n times
-        _______
-               |_________
-    ```
+        length: see :func:`gdsfactory.components.filters.dbr_tapered.dbr_tapered` for details.
+        period: see :func:`gdsfactory.components.filters.dbr_tapered.dbr_tapered` for details.
+        dc: see :func:`gdsfactory.components.filters.dbr_tapered.dbr_tapered` for details.
+        w1: see :func:`gdsfactory.components.filters.dbr_tapered.dbr_tapered` for details.
+        w2: see :func:`gdsfactory.components.filters.dbr_tapered.dbr_tapered` for details.
+        taper_length: see :func:`gdsfactory.components.filters.dbr_tapered.dbr_tapered` for details.
+        fins: see :func:`gdsfactory.components.filters.dbr_tapered.dbr_tapered` for details.
+        fin_size: see :func:`gdsfactory.components.filters.dbr_tapered.dbr_tapered` for details.
+        cross_section: see :func:`gdsfactory.components.filters.dbr_tapered.dbr_tapered` for details.
     """
     return _components.dbr_tapered(
         length=length,
@@ -209,12 +208,12 @@ def dbr_tapered(
     )
 
 
-@gf.cell(tags=["filters"])
+@gf.cell
 def fiber(
-    core_diameter: float = 10,
-    cladding_diameter: float = 125,
-    layer_core: LayerSpec = "WG",
-    layer_cladding: LayerSpec = "WGCLAD",
+    core_diameter: float = 10.0,
+    cladding_diameter: float = 125.0,
+    layer_core: tuple[int, int] | str | LayerValue = "WG",
+    layer_cladding: tuple[int, int] | str | LayerValue = "WGCLAD",
 ) -> gf.Component:
     r"""Returns a fiber.
 
@@ -223,6 +222,10 @@ def fiber(
         cladding_diameter: in um.
         layer_core: layer spec for fiber core.
         layer_cladding: layer spec for fiber cladding.
+
+    Notes:
+        A fiber's footprint: core and cladding circles, port `F0` at the
+        centre.
     """
     return _components.fiber(
         core_diameter=core_diameter,
@@ -232,14 +235,14 @@ def fiber(
     )
 
 
-@gf.cell(tags=["filters"])
+@gf.cell
 def fiber_array(
     n: int = 8,
     pitch: float = 127.0,
-    core_diameter: float = 10,
-    cladding_diameter: float = 125,
-    layer_core: LayerSpec = "WG",
-    layer_cladding: LayerSpec = "WGCLAD",
+    core_diameter: float = 10.0,
+    cladding_diameter: float = 125.0,
+    layer_core: tuple[int, int] | str | LayerValue = "WG",
+    layer_cladding: tuple[int, int] | str | LayerValue = "WGCLAD",
 ) -> gf.Component:
     r"""Returns a fiber array.
 
@@ -261,6 +264,9 @@ def fiber_array(
        |_________|
           length
     ```
+
+    Notes:
+        `n` fibers `pitch` apart along x, ports `F0` .. `F<n-1>`.
     """
     return _components.fiber_array(
         n=n,
@@ -272,7 +278,7 @@ def fiber_array(
     )
 
 
-@gf.cell(tags=["filters"])
+@gf.cell
 def free_propagation_region(
     width1: float = 2.0,
     width2: float = 20.0,
@@ -280,7 +286,10 @@ def free_propagation_region(
     wg_width: float = 0.5,
     inputs: int = 1,
     outputs: int = 10,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Free propagation region.
 
@@ -300,6 +309,11 @@ def free_propagation_region(
            width1|  | width2
                   \ |
                    \|
+
+    Notes:
+        A slab widening from `width1` to `width2` over `length`, as in an AWG:
+        `inputs` ports `W<i>` (one: `o1`) on its narrow side and `outputs`
+        ports `E<i>` spread over its wide side.
     """
     return _components.free_propagation_region(
         width1=width1,
@@ -312,11 +326,108 @@ def free_propagation_region(
     )
 
 
-@gf.cell(tags=["filters"])
+@gf.cell
+def free_propagation_region_input(
+    width1: float = 2.0,
+    width2: float = 20.0,
+    length: float = 20.0,
+    wg_width: float = 0.5,
+    inputs: int = 1,
+    outputs: int = 10,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+) -> gf.Component:
+    r"""A `free_propagation_region` with one input.
+
+    Args:
+        width1: width of the input region.
+        width2: width of the output region.
+        length: length of the free propagation region.
+        wg_width: waveguide width.
+        inputs: number of inputs.
+        outputs: number of outputs.
+        cross_section: cross_section function.
+
+                 length
+                 <-->
+                   /|
+                  / |
+           width1|  | width2
+                  \ |
+                   \|
+    """
+    return _components.free_propagation_region_input(
+        width1=width1,
+        width2=width2,
+        length=length,
+        wg_width=wg_width,
+        inputs=inputs,
+        outputs=outputs,
+        cross_section=cross_section,
+    )
+
+
+@gf.cell
+def free_propagation_region_output(
+    width1: float = 10.0,
+    width2: float = 20.0,
+    length: float = 20.0,
+    wg_width: float = 0.5,
+    inputs: int = 10,
+    outputs: int = 10,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+) -> gf.Component:
+    r"""A `free_propagation_region` with ten inputs over a 10 um side.
+
+    Args:
+        width1: width of the input region.
+        width2: width of the output region.
+        length: length of the free propagation region.
+        wg_width: waveguide width.
+        inputs: number of inputs.
+        outputs: number of outputs.
+        cross_section: cross_section function.
+
+                 length
+                 <-->
+                   /|
+                  / |
+           width1|  | width2
+                  \ |
+                   \|
+    """
+    return _components.free_propagation_region_output(
+        width1=width1,
+        width2=width2,
+        length=length,
+        wg_width=wg_width,
+        inputs=inputs,
+        outputs=outputs,
+        cross_section=cross_section,
+    )
+
+
+@gf.cell
 def loop_mirror(
-    component: ComponentSpec = "mmi1x2",
-    bend90: ComponentSpec = "bend_euler",
-    cross_section: CrossSectionSpec = "strip",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi1x2",
+    bend90: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns Sagnac loop_mirror.
 
@@ -324,6 +435,10 @@ def loop_mirror(
         component: 1x2 splitter.
         bend90: 90 deg bend.
         cross_section: cross_section settings.
+
+    Notes:
+        A Sagnac loop mirror: `component`'s two outputs joined by a route of
+        `bend90` bends.
     """
     return _components.loop_mirror(
         component=component,
@@ -332,18 +447,33 @@ def loop_mirror(
     )
 
 
-@gf.cell(tags=["filters"], schematic_function=ckt_schematic)
+@gf.cell
 def mode_converter(
     gap: float = 0.3,
-    length: float = 10,
-    coupler_straight_asymmetric: ComponentSpec = "coupler_straight_asymmetric",
-    bend: ComponentSpec = _default_partial(_default_bend_s, size=(25, 3)),
-    taper: ComponentSpec = "taper",
+    length: float = 10.0,
+    coupler_straight_asymmetric: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler_straight_asymmetric",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_s_mode_converter",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
     mm_width: float = 1.2,
-    mc_mm_width: float = 1,
+    mc_mm_width: float = 1.0,
     sm_width: float = 0.5,
-    taper_length: float = 25,
-    cross_section: CrossSectionSpec = "strip",
+    taper_length: float = 25.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns Mode converter from TE0 to TE1.
 
@@ -375,6 +505,13 @@ def mode_converter(
 
         = : multimode width
         - : singlemode width
+
+    Notes:
+        A mode converter: a `coupler_straight_asymmetric` of a single-mode
+        (`sm_width`) and a multimode (`mc_mm_width`) guide, the multimode one
+        tapered to `mm_width` at both ends (`o1`, `o3`), the single-mode one
+        bent away by `bend_s_mode_converter`s (`o2`, `o4`). gdsfactory9's coupler,
+        bend and taper are components; here the demo's.
     """
     return _components.mode_converter(
         gap=gap,
@@ -390,17 +527,20 @@ def mode_converter(
     )
 
 
-@gf.cell(tags=["filters"])
+@gf.cell
 def polarization_splitter_rotator(
-    width_taper_in: Float3 = (0.54, 0.69, 0.83),
-    length_taper_in: Float2 | Float3 = (4.0, 44.0),
-    width_coupler: Float2 = (0.9, 0.404),
+    width_taper_in: tuple[float, ...] = (0.54, 0.69, 0.83),
+    length_taper_in: tuple[float, float] = (4.0, 44.0),
+    width_coupler: tuple[float, float] = (0.9, 0.404),
     length_coupler: float = 7.0,
     gap: float = 0.15,
     width_out: float = 0.54,
     length_out: float = 14.33,
-    dy: Delta = 5.0,
-    cross_section: CrossSectionSpec = "strip",
+    dy: float = 5.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns polarization splitter rotator.
 
@@ -419,10 +559,15 @@ def polarization_splitter_rotator(
         dy: Port-to-port distance between the splitter region in um.
         cross_section: cross-section spec.
 
-
     Notes:
         The length of third input taper is automatically determined
         if only two lengths are in arguments.
+
+    Notes:
+        A polarization splitter-rotator: three tapers into an asymmetric
+        coupler, whose wide guide tapers out to `width_out` (`o2`) and whose
+        narrow one leaves through an S-bend widening linearly to `width_out`
+        (`o3`). The third input taper's length follows from the first's slope.
     """
     return _components.polarization_splitter_rotator(
         width_taper_in=width_taper_in,
@@ -437,55 +582,99 @@ def polarization_splitter_rotator(
     )
 
 
-@gf.cell(tags=["filters"], schematic_function=terminator_schematic)
+@gf.cell
+def polarization_splitter_rotator_bend(
+    length_out: float = 14.33,
+    dy: float = 5.0,
+    width1: float = 0.404,
+    width2: float = 0.54,
+) -> gf.Component:
+    r"""`polarization_splitter_rotator`'s S-bend: a 201-point Bezier whose width grows linearly with its length from `width1` to `width2`.
+
+    Args:
+        length_out: length of the output S-bend.
+        dy: vertical offset of the S-bend.
+        width1: width at the input.
+        width2: width at the output.
+    """
+    return _components.polarization_splitter_rotator_bend(
+        length_out=length_out,
+        dy=dy,
+        width1=width1,
+        width2=width2,
+    )
+
+
+@gf.cell
 def terminator(
-    length: float | None = 50,
-    cross_section_input: CrossSectionSpec = _default_strip,
-    cross_section_tip: CrossSectionSpec | None = None,
+    length: float | None = 50.0,
     tapered_width: float = 0.2,
-    doping_layers: LayerSpecs = ("NPP",),
+    doping_layers: tuple[str] = ("NPP",),
     doping_offset: float = 1.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_input: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    cross_section_tip: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
 ) -> gf.Component:
     r"""Returns doped taper to terminate waveguides.
 
     Args:
-        length: distance between input and narrow tapered end.
-        cross_section_input: input cross-section.
-        cross_section_tip: cross-section at the end of the termination.
-        tapered_width: width of the default cross-section at the end of the termination.
-            Only used if cross_section_tip is not None.
-        doping_layers: doping layers to superimpose on the taper. Default N++.
-        doping_offset: offset of the doping layer beyond the bbox
+        length: see :func:`gdsfactory.components.filters.terminator.terminator` for details.
+        tapered_width: see :func:`gdsfactory.components.filters.terminator.terminator` for details.
+        doping_layers: see :func:`gdsfactory.components.filters.terminator.terminator` for details.
+        doping_offset: see :func:`gdsfactory.components.filters.terminator.terminator` for details.
+        cross_section: see :func:`gdsfactory.components.filters.terminator.terminator` for details.
+        cross_section_input: see :func:`gdsfactory.components.filters.terminator.terminator` for details.
+        cross_section_tip: see :func:`gdsfactory.components.filters.terminator.terminator` for details.
     """
     return _components.terminator(
         length=length,
-        cross_section_input=cross_section_input,
-        cross_section_tip=cross_section_tip,
         tapered_width=tapered_width,
         doping_layers=doping_layers,
         doping_offset=doping_offset,
+        cross_section=cross_section,
+        cross_section_input=cross_section_input,
+        cross_section_tip=cross_section_tip,
     )
 
 
-@gf.cell(tags=["filters"], schematic_function=terminator_schematic)
+@gf.cell
 def terminator_spiral(
     separation: float = 3.0,
     width_tip: float = 0.2,
-    number_of_loops: float = 1,
+    number_of_loops: float = 1.0,
     npoints: int = 1000,
-    min_bend_radius: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
+    min_bend_radius: float | None = 3.5,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns doped taper to terminate waveguides.
 
     Args:
         separation: separation between the loops.
-        width_tip: width of the default cross-section at the end of the termination.
-            Only used if cross_section_tip is not None.
+        width_tip: width of the default cross-section at the end of the termination. Only used if cross_section_tip is not None.
         number_of_loops: number of loops in the spiral.
         npoints: points for the spiral.
         min_bend_radius: minimum bend radius for the spiral.
         cross_section: input cross-section.
+
+    Notes:
+        A termination wound into an Archimedean spiral that narrows linearly
+        from `cross_section` at its outer end (`o1`) to `width_tip` at its
+        centre. `min_bend_radius` defaults to the generic strip's minimum
+        radius.
     """
     return _components.terminator_spiral(
         separation=separation,
@@ -505,9 +694,12 @@ __all__ = [
     "fiber",
     "fiber_array",
     "free_propagation_region",
+    "free_propagation_region_input",
+    "free_propagation_region_output",
     "loop_mirror",
     "mode_converter",
     "polarization_splitter_rotator",
+    "polarization_splitter_rotator_bend",
     "terminator",
     "terminator_spiral",
 ]

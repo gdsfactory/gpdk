@@ -6,130 +6,138 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+
 import gdsfactory as gf
 from gdsfactory import components as _components
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    bend_schematic,
-    sbend_schematic,
-)
 
-
-@gf.cell(tags=["bends"], schematic_function=bend_schematic)
+@gf.cell
 def bend_circular(
-    radius: float | None = None,
+    radius: float | None = 10.0,
     angle: float = 90.0,
-    npoints: int | None = None,
-    angular_step: float | None = None,
-    layer: gf.typings.LayerSpec | None = None,
+    npoints: int | None = 0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    layer: tuple[int, int] | str | LayerValue | None = None,
     width: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
+    angular_step: float | None = None,
     allow_min_radius_violation: bool = False,
+    port_type: str | None = None,
 ) -> gf.Component:
     r"""Returns a radial arc.
 
     Args:
-        radius: in um. Defaults to cross_section_radius.
-        angle: angle of arc (degrees).
-        npoints: number of points.
-        angular_step: If provided, determines the angular step (in degrees) between points. Mutually exclusive with npoints.
-        layer: layer to use. Defaults to cross_section.layer.
-        width: width to use. Defaults to cross_section.width.
-        cross_section: spec (CrossSection, string or dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
+        radius: see :func:`gdsfactory.components.bends.bend_circular.bend_circular` for details.
+        angle: see :func:`gdsfactory.components.bends.bend_circular.bend_circular` for details.
+        npoints: see :func:`gdsfactory.components.bends.bend_circular.bend_circular` for details.
+        cross_section: see :func:`gdsfactory.components.bends.bend_circular.bend_circular` for details.
+        layer: see :func:`gdsfactory.components.bends.bend_circular.bend_circular` for details.
+        width: see :func:`gdsfactory.components.bends.bend_circular.bend_circular` for details.
+        angular_step: see :func:`gdsfactory.components.bends.bend_circular.bend_circular` for details.
+        allow_min_radius_violation: see :func:`gdsfactory.components.bends.bend_circular.bend_circular` for details.
+        port_type: see :func:`gdsfactory.components.bends.bend_circular.bend_circular` for details.
     """
     return _components.bend_circular(
         radius=radius,
         angle=angle,
         npoints=npoints,
-        angular_step=angular_step,
+        cross_section=cross_section,
         layer=layer,
         width=width,
-        cross_section=cross_section,
+        angular_step=angular_step,
         allow_min_radius_violation=allow_min_radius_violation,
+        port_type=port_type,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=bend_schematic)
+@gf.cell
 def bend_circular180(
-    radius: float | None = None,
-    angle: float = 180,
-    npoints: int | None = None,
-    angular_step: float | None = None,
-    layer: gf.typings.LayerSpec | None = None,
-    width: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    allow_min_radius_violation: bool = False,
+    radius: float = 10.0,
+    angle: float = 180.0,
+    npoints: int = 0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Returns a radial arc.
+    r"""`bend_circular` turned half round.
 
     Args:
-        radius: in um. Defaults to cross_section_radius.
+        radius: bend radius in um. Defaults to 10; None is not a radius.
         angle: angle of arc (degrees).
         npoints: number of points.
-        angular_step: If provided, determines the angular step (in degrees) between points. Mutually exclusive with npoints.
-        layer: layer to use. Defaults to cross_section.layer.
-        width: width to use. Defaults to cross_section.width.
         cross_section: spec (CrossSection, string or dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
     """
     return _components.bend_circular180(
         radius=radius,
         angle=angle,
         npoints=npoints,
-        angular_step=angular_step,
-        layer=layer,
-        width=width,
         cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.vcell
+@gf.cell
 def bend_circular_all_angle(
-    radius: float | None = None,
+    radius: float | None = 10.0,
     angle: float = 90.0,
-    npoints: int | None = None,
-    angular_step: float | None = None,
-    layer: gf.typings.LayerSpec | None = None,
+    npoints: int | None = 0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    layer: tuple[int, int] | str | LayerValue | None = None,
     width: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
+    angular_step: float | None = None,
     allow_min_radius_violation: bool = False,
-) -> gf.ComponentAllAngle:
+) -> gf.Component:
     r"""Returns a radial arc.
 
     Args:
-        radius: in um. Defaults to cross_section_radius.
+        radius: bend radius in um. Defaults to 10; None is not a radius.
         angle: angle of arc (degrees).
         npoints: number of points.
-        angular_step: If provided, determines the angular step (in degrees) between points. Mutually exclusive with npoints.
+        cross_section: spec (CrossSection, string or dict).
         layer: layer to use. Defaults to cross_section.layer.
         width: width to use. Defaults to cross_section.width.
-        cross_section: spec (CrossSection, string or dict).
+        angular_step: If provided, determines the angular step (in degrees) between points. Mutually exclusive with npoints.
         allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
+
+    Notes:
+        gdsfactory9's `bend_circular_all_angle`: the same circular bend, with an
+        arbitrary angle, swept point by
+        point (issue #29): its polygons and ports keep their exact coordinates, so a parent that
+        places it off grid rounds them once.
     """
     return _components.bend_circular_all_angle(
         radius=radius,
         angle=angle,
         npoints=npoints,
-        angular_step=angular_step,
+        cross_section=cross_section,
         layer=layer,
         width=width,
-        cross_section=cross_section,
+        angular_step=angular_step,
         allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=bend_schematic)
+@gf.cell
 def bend_circular_heater(
-    radius: float | None = None,
-    angle: float = 90,
-    npoints: int | None = None,
+    radius: float | None = 10.0,
+    angle: float = 90.0,
+    npoints: int | None = 0,
     heater_to_wg_distance: float = 1.2,
     heater_width: float = 0.5,
-    layer_heater: LayerSpec = "HEATER",
-    cross_section: CrossSectionSpec = "strip",
+    layer_heater: tuple[int, int] | str | LayerValue = "HEATER",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     allow_min_radius_violation: bool = False,
 ) -> gf.Component:
     r"""Creates an arc of arclength `theta` starting at angle `start_angle`.
@@ -143,6 +151,10 @@ def bend_circular_heater(
         layer_heater: for heater.
         cross_section: specification (CrossSection, string, CrossSectionFactory dict).
         allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
+
+    Notes:
+        A `bend_circular` with a heater strip `heater_to_wg_distance` from
+        the core on each side.
     """
     return _components.bend_circular_heater(
         radius=radius,
@@ -156,32 +168,42 @@ def bend_circular_heater(
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=bend_schematic)
+@gf.cell
 def bend_euler(
-    radius: float | None = None,
+    radius: float | None = 10.0,
     angle: float = 90.0,
     p: float = 0.5,
     with_arc_floorplan: bool = True,
-    npoints: int | None = None,
+    npoints: int | None = 0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
     angular_step: float | None = None,
-    layer: LayerSpec | None = None,
+    layer: tuple[int, int] | str | LayerValue | None = None,
     width: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
     allow_min_radius_violation: bool = False,
 ) -> gf.Component:
     r"""Regular degree euler bend.
 
     Args:
-        radius: in um. Defaults to cross_section_radius.
+        radius: bend radius in um. Defaults to 10; None is not a radius.
         angle: total angle of the curve.
         p: Proportion of the curve that is an Euler curve.
         with_arc_floorplan: if True the size of the bend will be adjusted to match an arc bend with the specified radius. If False: `radius` is the minimum radius of curvature.
         npoints: Number of points used per 360 degrees.
+        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
         angular_step: if not None, the angle step in degrees for the all_angle bend.
         layer: layer to use. Defaults to cross_section.layer.
         width: width to use. Defaults to cross_section.width.
-        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
         allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
+
+    Notes:
+        `_bend_euler` without its private `bands` flag.
+        The flag surfaces a profile's non-core bands as ports and only `coupler90`
+        needs it, so it lives on the helper. `layer`/`width` are gdsfactory9's
+        deprecated profile spelling.
     """
     return _components.bend_euler(
         radius=radius,
@@ -189,40 +211,35 @@ def bend_euler(
         p=p,
         with_arc_floorplan=with_arc_floorplan,
         npoints=npoints,
+        cross_section=cross_section,
         angular_step=angular_step,
         layer=layer,
         width=width,
-        cross_section=cross_section,
         allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=bend_schematic)
+@gf.cell
 def bend_euler180(
-    radius: float | None = None,
-    angle: float = 180,
+    radius: float = 10.0,
+    angle: float = 180.0,
     p: float = 0.5,
     with_arc_floorplan: bool = True,
-    npoints: int | None = None,
-    angular_step: float | None = None,
-    layer: LayerSpec | None = None,
-    width: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    allow_min_radius_violation: bool = False,
+    npoints: int = 0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Regular degree euler bend.
+    r"""`bend_euler` turned half round.
 
     Args:
-        radius: in um. Defaults to cross_section_radius.
+        radius: bend radius in um. Defaults to 10; None is not a radius.
         angle: total angle of the curve.
         p: Proportion of the curve that is an Euler curve.
         with_arc_floorplan: if True the size of the bend will be adjusted to match an arc bend with the specified radius. If False: `radius` is the minimum radius of curvature.
         npoints: Number of points used per 360 degrees.
-        angular_step: if not None, the angle step in degrees for the all_angle bend.
-        layer: layer to use. Defaults to cross_section.layer.
-        width: width to use. Defaults to cross_section.width.
         cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
     """
     return _components.bend_euler180(
         radius=radius,
@@ -230,40 +247,46 @@ def bend_euler180(
         p=p,
         with_arc_floorplan=with_arc_floorplan,
         npoints=npoints,
-        angular_step=angular_step,
-        layer=layer,
-        width=width,
         cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.vcell
+@gf.cell
 def bend_euler_all_angle(
-    radius: float | None = None,
+    radius: float | None = 10.0,
     angle: float = 90.0,
     p: float = 0.5,
     with_arc_floorplan: bool = True,
-    npoints: int | None = None,
-    angular_step: float | None = None,
-    layer: gf.typings.LayerSpec | None = None,
+    npoints: int | None = 0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    layer: tuple[int, int] | str | LayerValue | None = None,
     width: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
+    angular_step: float | None = None,
     allow_min_radius_violation: bool = False,
-) -> gf.ComponentAllAngle:
+) -> gf.Component:
     r"""Regular degree euler bend.
 
     Args:
-        radius: in um. Defaults to cross_section_radius.
+        radius: bend radius in um. Defaults to 10; None is not a radius.
         angle: total angle of the curve.
         p: Proportion of the curve that is an Euler curve.
         with_arc_floorplan: If False: `radius` is the minimum radius of curvature
         npoints: Number of points used per 360 degrees.
-        angular_step: if not None, the angle step in degrees for the all_angle bend.
+        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
         layer: layer to use. Defaults to cross_section.layer.
         width: width to use. Defaults to cross_section.width.
-        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
+        angular_step: if not None, the angle step in degrees for the all_angle bend.
         allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
+
+    Notes:
+        gdsfactory9's `bend_euler_all_angle`: `bend_euler`'s geometry, with an
+        arbitrary angle, swept point by
+        point (issue #29): its polygons and ports keep their exact coordinates, so a parent that
+        places it off grid rounds them once.
     """
     return _components.bend_euler_all_angle(
         radius=radius,
@@ -271,42 +294,46 @@ def bend_euler_all_angle(
         p=p,
         with_arc_floorplan=with_arc_floorplan,
         npoints=npoints,
-        angular_step=angular_step,
+        cross_section=cross_section,
         layer=layer,
         width=width,
-        cross_section=cross_section,
+        angular_step=angular_step,
         allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=sbend_schematic)
+@gf.cell
 def bend_euler_s(
-    radius: float | None = None,
+    radius: float | None = 10.0,
     p: float = 0.5,
     with_arc_floorplan: bool = True,
-    npoints: int | None = None,
-    angular_step: float | None = None,
-    layer: LayerSpec | None = None,
+    npoints: int | None = 0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    layer: tuple[int, int] | str | LayerValue | None = None,
     width: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    allow_min_radius_violation: bool = False,
     port1: str = "o1",
     port2: str = "o2",
+    angular_step: float | None = None,
+    allow_min_radius_violation: bool = False,
 ) -> gf.Component:
     r"""Sbend made of 2 euler bends.
 
     Args:
-        radius: in um. Defaults to cross_section_radius.
+        radius: bend radius in um. Defaults to 10; None is not a radius.
         p: Proportion of the curve that is an Euler curve.
         with_arc_floorplan: If False: `radius` is the minimum radius of curvature.
         npoints: Number of points used per 360 degrees.
-        angular_step: if not None, the angle step in degrees for the all_angle bend.
+        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
         layer: layer to use. Defaults to cross_section.layer.
         width: width to use. Defaults to cross_section.width.
-        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
         port1: input port name.
         port2: output port name.
+        angular_step: if not None, the angle step in degrees for the all_angle bend.
+        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
 
     ```text
                         _____ o2
@@ -320,36 +347,44 @@ def bend_euler_s(
                  /
          o1_____/
     ```
+
+    Notes:
+        An S-bend of two 90-degree Euler bends, the second mirrored so the path
+        turns left, then right, ending parallel to where it started.
     """
     return _components.bend_euler_s(
         radius=radius,
         p=p,
         with_arc_floorplan=with_arc_floorplan,
         npoints=npoints,
-        angular_step=angular_step,
+        cross_section=cross_section,
         layer=layer,
         width=width,
-        cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
         port1=port1,
         port2=port2,
+        angular_step=angular_step,
+        allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=bend_schematic)
+@gf.cell
 def bend_modified_hermite(
-    radius: float = 15,
+    radius: float = 15.0,
     angle: float = 90.0,
     inner_tangent_magnitude: float = 26.5,
-    outer_tangent_magnitude: float = 30,
+    outer_tangent_magnitude: float = 30.0,
     npoints: int = 100,
-    cross_section: CrossSectionSpec = "strip",
-    allow_min_radius_violation: bool = False,
-    layer: LayerSpec | None = None,
     width1: float | None = None,
     width2: float | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    layer: tuple[int, int] | str | LayerValue | None = None,
     port1: str = "o1",
     port2: str = "o2",
+    allow_min_radius_violation: bool = False,
 ) -> gf.Component:
     r"""Modified Hermite curve, described in "Low-Loss Silicon Nitride Bent Waveguides at O-Band with Modified Hermite Curves", Donghao Li et al, <https://www.mdpi.com/2304-6732/13/2/175> .
 
@@ -363,13 +398,19 @@ def bend_modified_hermite(
         inner_tangent_magnitude: a1 parameter from Li et al.
         outer_tangent_magnitude: a2 parameter from Li et al.
         npoints: number of points to use for the inner wall of the curve, and the outer wall.
-        cross_section: spec (CrossSection, string or dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
-        layer: layer to use. Defaults to cross_section.layer.
         width1: width to use at input. Defaults to cross_section.width.
         width2: width to use at output. Defaults to cross_section.width.
+        cross_section: spec (CrossSection, string or dict).
+        layer: layer to use. Defaults to cross_section.layer.
         port1: name of input port.
         port2: name of output port.
+        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
+
+    Notes:
+        A bend whose inner and outer edges are separate Hermite curves, from
+        `width1` at `(radius, 0)` heading north to `width2` at `angle`
+        (`width1`/`width2` None mean the cross-section's width; an explicit `0.0`
+        is a zero width). `o1` faces south.
     """
     return _components.bend_modified_hermite(
         radius=radius,
@@ -377,36 +418,31 @@ def bend_modified_hermite(
         inner_tangent_magnitude=inner_tangent_magnitude,
         outer_tangent_magnitude=outer_tangent_magnitude,
         npoints=npoints,
-        cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
-        layer=layer,
         width1=width1,
         width2=width2,
+        cross_section=cross_section,
+        layer=layer,
         port1=port1,
         port2=port2,
+        allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=bend_schematic)
+@gf.cell
 def bend_modified_hermite180(
-    radius: float = 15,
-    angle: float = 180,
+    radius: float = 15.0,
+    angle: float = 180.0,
     inner_tangent_magnitude: float = 26.5,
-    outer_tangent_magnitude: float = 30,
+    outer_tangent_magnitude: float = 30.0,
     npoints: int = 100,
-    cross_section: CrossSectionSpec = "strip",
-    allow_min_radius_violation: bool = False,
-    layer: LayerSpec | None = None,
     width1: float | None = None,
     width2: float | None = None,
-    port1: str = "o1",
-    port2: str = "o2",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Modified Hermite curve, described in "Low-Loss Silicon Nitride Bent Waveguides at O-Band with Modified Hermite Curves", Donghao Li et al, <https://www.mdpi.com/2304-6732/13/2/175> .
-
-    Default parameters are taken from Table 3 of <https://www.mdpi.com/2304-6732/13/2/175> .
-
-    Note that the default inner_tangent_magnitude and outer_tangent_magnitude parameters will need to be changed if you change radius or angle, as optimal values for those parameters depend on radius and angle.
+    r"""`bend_modified_hermite` through 180 degrees.
 
     Args:
         radius: effective bend radius
@@ -414,13 +450,9 @@ def bend_modified_hermite180(
         inner_tangent_magnitude: a1 parameter from Li et al.
         outer_tangent_magnitude: a2 parameter from Li et al.
         npoints: number of points to use for the inner wall of the curve, and the outer wall.
-        cross_section: spec (CrossSection, string or dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
-        layer: layer to use. Defaults to cross_section.layer.
         width1: width to use at input. Defaults to cross_section.width.
         width2: width to use at output. Defaults to cross_section.width.
-        port1: name of input port.
-        port2: name of output port.
+        cross_section: spec (CrossSection, string or dict).
     """
     return _components.bend_modified_hermite180(
         radius=radius,
@@ -428,31 +460,31 @@ def bend_modified_hermite180(
         inner_tangent_magnitude=inner_tangent_magnitude,
         outer_tangent_magnitude=outer_tangent_magnitude,
         npoints=npoints,
-        cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
-        layer=layer,
         width1=width1,
         width2=width2,
-        port1=port1,
-        port2=port2,
+        cross_section=cross_section,
     )
 
 
-@gf.vcell
+@gf.cell
 def bend_modified_hermite_all_angle(
-    radius: float = 15,
+    radius: float = 15.0,
     angle: float = 90.0,
     inner_tangent_magnitude: float = 26.5,
-    outer_tangent_magnitude: float = 30,
+    outer_tangent_magnitude: float = 30.0,
     npoints: int = 100,
-    cross_section: CrossSectionSpec = "strip",
-    allow_min_radius_violation: bool = False,
-    layer: LayerSpec | None = None,
     width1: float | None = None,
     width2: float | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    layer: tuple[int, int] | str | LayerValue | None = None,
     port1: str = "o1",
     port2: str = "o2",
-) -> gf.ComponentAllAngle:
+    allow_min_radius_violation: bool = False,
+) -> gf.Component:
     r"""Modified Hermite curve, described in "Low-Loss Silicon Nitride Bent Waveguides at O-Band with Modified Hermite Curves", Donghao Li et al, <https://www.mdpi.com/2304-6732/13/2/175> .
 
     Default parameters are taken from Table 3 of <https://www.mdpi.com/2304-6732/13/2/175> .
@@ -468,13 +500,20 @@ def bend_modified_hermite_all_angle(
         inner_tangent_magnitude: a1 parameter from Li et al.
         outer_tangent_magnitude: a2 parameter from Li et al.
         npoints: number of points to use for the inner wall of the curve, and the outer wall.
-        cross_section: spec (CrossSection, string or dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
-        layer: layer to use. Defaults to cross_section.layer.
         width1: width to use at input. Defaults to cross_section.width.
         width2: width to use at output. Defaults to cross_section.width.
+        cross_section: spec (CrossSection, string or dict).
+        layer: layer to use. Defaults to cross_section.layer.
         port1: name of input port.
         port2: name of output port.
+        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
+
+    Notes:
+        gdsfactory9's `bend_modified_hermite_all_angle`: `bend_modified_hermite`
+        with an arbitrary angle, swept point by
+        point (issue #29): its polygons and
+        ports keep their exact coordinates, so a parent that places it off
+        grid rounds them once.
     """
     return _components.bend_modified_hermite_all_angle(
         radius=radius,
@@ -482,28 +521,32 @@ def bend_modified_hermite_all_angle(
         inner_tangent_magnitude=inner_tangent_magnitude,
         outer_tangent_magnitude=outer_tangent_magnitude,
         npoints=npoints,
-        cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
-        layer=layer,
         width1=width1,
         width2=width2,
+        cross_section=cross_section,
+        layer=layer,
         port1=port1,
         port2=port2,
+        allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=sbend_schematic)
+@gf.cell
 def bend_modified_hermite_s(
-    radius: float = 15,
+    radius: float = 15.0,
     inner_tangent_magnitude: float = 26.5,
-    outer_tangent_magnitude: float = 30,
+    outer_tangent_magnitude: float = 30.0,
     npoints: int = 100,
-    cross_section: CrossSectionSpec = "strip",
-    allow_min_radius_violation: bool = False,
-    layer: LayerSpec | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    layer: tuple[int, int] | str | LayerValue | None = None,
     width: float | None = None,
     port1: str = "o1",
     port2: str = "o2",
+    allow_min_radius_violation: bool = False,
 ) -> gf.Component:
     r"""Sbend made of 2 modified Hermite bends.
 
@@ -513,11 +556,15 @@ def bend_modified_hermite_s(
         outer_tangent_magnitude: a2 parameter from Li et al.
         npoints: number of points to use for the inner wall of the curve, and the outer wall.
         cross_section: spec (CrossSection, string or dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
         layer: layer to use. Defaults to cross_section.layer.
         width: width  at input and output (the width generally varies in the interior of the bend). Defaults to cross_section.width.
         port1: name of input port.
         port2: name of output port.
+        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
+
+    Notes:
+        An S-bend of two 90-degree modified-Hermite bends, the second mirrored
+        so it ends parallel to where it started.
     """
     return _components.bend_modified_hermite_s(
         radius=radius,
@@ -525,21 +572,24 @@ def bend_modified_hermite_s(
         outer_tangent_magnitude=outer_tangent_magnitude,
         npoints=npoints,
         cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
         layer=layer,
         width=width,
         port1=port1,
         port2=port2,
+        allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=sbend_schematic)
+@gf.cell
 def bend_s(
-    size: Size = (11.0, 1.8),
+    size: tuple[float, float] = (11.0, 1.8),
     npoints: int = 99,
-    cross_section: CrossSectionSpec = "strip",
-    allow_min_radius_violation: bool = False,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     width: float | None = None,
+    allow_min_radius_violation: bool = False,
 ) -> gf.Component:
     r"""Return S bend with bezier curve.
 
@@ -550,29 +600,60 @@ def bend_s(
         size: in x and y direction.
         npoints: number of points.
         cross_section: spec.
-        allow_min_radius_violation: bool.
         width: width to use. Defaults to cross_section.width.
+        allow_min_radius_violation: bool.
+
+    Notes:
+        A cubic-Bezier S-bend over `size[0]`, offset by `size[1]`, leaving and
+        arriving horizontally; a straight when `size[1]` is 0. `width` overrides the
+        cross-section's.
     """
     return _components.bend_s(
         size=size,
         npoints=npoints,
         cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
         width=width,
+        allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=sbend_schematic)
+@gf.cell
+def bend_s_mode_converter(
+    size: tuple[float, float] = (25.0, 3.0),
+    npoints: int = 99,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+) -> gf.Component:
+    r"""A `bend_s` 25 um long, offset by 3 um.
+
+    Args:
+        size: size in x and y.
+        npoints: number of points.
+        cross_section: spec.
+    """
+    return _components.bend_s_mode_converter(
+        size=size,
+        npoints=npoints,
+        cross_section=cross_section,
+    )
+
+
+@gf.cell
 def bend_s_offset(
     offset: float = 40.0,
-    radius: float | None = 10.0,
-    cross_section: CrossSectionSpec = "strip",
-    width: float | None = None,
-    with_euler: bool | None = None,
+    radius: float | None = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    width: float | None = 0.0,
     p: float = 1,
     with_arc_floorplan: bool = False,
-    npoints: int | None = None,
+    npoints: int | None = 0,
     angular_step: float | None = None,
+    with_euler: bool | None = None,
 ) -> gf.Component:
     r"""Return S bend made of two bends with a straight section.
 
@@ -581,35 +662,43 @@ def bend_s_offset(
         radius: in um. if None, uses cross_section_radius.
         cross_section: spec.
         width: width to use. Defaults to cross_section.width.
-        with_euler: deprecated, use p=0 for circular arc instead.
         p: 1 means standard Euler bend. 0 means circular arc.
         with_arc_floorplan: if True the size of the bend will be adjusted to match an arc bend with the specified radius. If False: `radius` is the minimum radius of curvature.
         npoints: number of points.
         angular_step: If provided, determines the angular step (in degrees) between points. Mutually exclusive with npoints.
+        with_euler: deprecated, use p=0 for circular arc instead.
+
+    Notes:
+        An S-bend of two Euler bends with a straight between them, offset by
+        `offset`: `with_arc_floorplan` sizes the bend like an arc, `p` 1 is an
+        Euler bend and `p` 0 a circular one. `angular_step` samples the bends.
     """
     return _components.bend_s_offset(
         offset=offset,
         radius=radius,
         cross_section=cross_section,
         width=width,
-        with_euler=with_euler,
         p=p,
         with_arc_floorplan=with_arc_floorplan,
         npoints=npoints,
         angular_step=angular_step,
+        with_euler=with_euler,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=bend_schematic)
+@gf.cell
 def bend_topic(
-    radius: float | None = None,
+    radius: float | None = 0.0,
     angle: float = 90.0,
     p: float = 0.1,
     npoints: int = 100,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    layer: tuple[int, int] | str | LayerValue = "",
+    width: float | None = 0.0,
     allow_min_radius_violation: bool = False,
-    layer: LayerSpec | None = None,
-    width: float | None = None,
 ) -> gf.Component:
     r"""Returns a regular degree Third Order Polynomial Interconnected Circular (TOPIC) bend component.
 
@@ -626,9 +715,14 @@ def bend_topic(
         p: used to calculate the angle of the bend at the end of TOP / start of circular arc, as p*angle. It should be within [0, 0.5).
         npoints: Number of points used per 360 degrees.
         cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
         layer: layer to use. Defaults to cross_section.layer.
         width: width to use. Defaults to cross_section.width.
+        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
+
+    Notes:
+        A Third Order Polynomial Interconnected Circular (TOPIC) bend of
+        `radius` through `angle` degrees: two TOP transitions joined by the
+        circular arc whose centre the constraint `p` fixes.
     """
     return _components.bend_topic(
         radius=radius,
@@ -636,65 +730,58 @@ def bend_topic(
         p=p,
         npoints=npoints,
         cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
         layer=layer,
         width=width,
+        allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=bend_schematic)
+@gf.cell
 def bend_topic180(
-    radius: float | None = None,
-    angle: float = 180,
+    radius: float = 0.0,
     p: float = 0.1,
     npoints: int = 100,
-    cross_section: CrossSectionSpec = "strip",
-    allow_min_radius_violation: bool = False,
-    layer: LayerSpec | None = None,
-    width: float | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    layer: tuple[int, int] | str | LayerValue = "",
+    width: float = 0.0,
 ) -> gf.Component:
-    r"""Returns a regular degree Third Order Polynomial Interconnected Circular (TOPIC) bend component.
-
-    The implementation follows the description in this publication <https://arxiv.org/html/2411.15025v1>.
-
-    The bend consists of three parts:
-    a. Initial transition from straight to bend, known as TOP segment.
-    b. Circular part whose center and radius are calculated analytically.
-    c. Mirroring of TOP segment with respect to the bisection of the angle.
+    r"""`bend_topic` turned half round (gdsfactory9's `bend_topic180`).
 
     Args:
         radius: radius at the start and end of bend.
-        angle: total angle of the curve in degrees.
         p: used to calculate the angle of the bend at the end of TOP / start of circular arc, as p*angle. It should be within [0, 0.5).
         npoints: Number of points used per 360 degrees.
         cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
         layer: layer to use. Defaults to cross_section.layer.
         width: width to use. Defaults to cross_section.width.
     """
     return _components.bend_topic180(
         radius=radius,
-        angle=angle,
         p=p,
         npoints=npoints,
         cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
         layer=layer,
         width=width,
     )
 
 
-@gf.vcell
+@gf.cell
 def bend_topic_all_angle(
-    radius: float | None = None,
+    radius: float | None = 0.0,
     angle: float = 90.0,
     p: float = 0.1,
     npoints: int = 100,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    layer: tuple[int, int] | str | LayerValue = "",
+    width: float | None = 0.0,
     allow_min_radius_violation: bool = False,
-    layer: LayerSpec | None = None,
-    width: float | None = None,
-) -> gf.ComponentAllAngle:
+) -> gf.Component:
     r"""Returns a Third Order Polynomial Interconnected Circular (TOPIC) bend component of arbitrary angle.
 
     The implementation follows the description in this publication <https://arxiv.org/html/2411.15025v1>.
@@ -710,9 +797,16 @@ def bend_topic_all_angle(
         p: used to calculate the angle of the bend at the end of TOP / start of circular arc, as p*angle. It should be within [0, 0.5).
         npoints: Number of points used per 360 degrees.
         cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
         layer: layer to use. Defaults to cross_section.layer.
         width: width to use. Defaults to cross_section.width.
+        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
+
+    Notes:
+        gdsfactory9's `bend_topic_all_angle`: `bend_topic` with an arbitrary
+        angle, swept point by
+        point (issue #29): its polygons and
+        ports keep their exact coordinates, so a parent that places it off
+        grid rounds them once.
     """
     return _components.bend_topic_all_angle(
         radius=radius,
@@ -720,23 +814,26 @@ def bend_topic_all_angle(
         p=p,
         npoints=npoints,
         cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
         layer=layer,
         width=width,
+        allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=sbend_schematic)
+@gf.cell
 def bend_topic_s(
-    radius: float | None = None,
+    radius: float | None = 0.0,
     p: float = 0.1,
     npoints: int = 100,
-    layer: LayerSpec | None = None,
-    width: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    allow_min_radius_violation: bool = False,
+    layer: tuple[int, int] | str | LayerValue = "",
+    width: float | None = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     port1: str = "o1",
     port2: str = "o2",
+    allow_min_radius_violation: bool = False,
 ) -> gf.Component:
     r"""Sbend made of 2 topic bends.
 
@@ -744,12 +841,12 @@ def bend_topic_s(
         radius: radius at the start and end of bend.
         p: used to calculate the angle of the bend at the end of TOP / start of circular arc, as p*angle. It should be within [0, 0.5).
         npoints: Number of points used per 360 degrees.
-        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
         layer: layer to use. Defaults to cross_section.layer.
         width: width to use. Defaults to cross_section.width.
+        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
         port1: input port name.
         port2: output port name.
+        allow_min_radius_violation: if True allows radius to be smaller than cross_section radius.
 
     ```text
                         _____ o2
@@ -763,6 +860,10 @@ def bend_topic_s(
                  /
          o1_____/
     ```
+
+    Notes:
+        An S-bend of two 90-degree `bend_topic`s, the second mirrored so it
+        ends parallel to where it started.
     """
     return _components.bend_topic_s(
         radius=radius,
@@ -771,23 +872,35 @@ def bend_topic_s(
         layer=layer,
         width=width,
         cross_section=cross_section,
-        allow_min_radius_violation=allow_min_radius_violation,
         port1=port1,
         port2=port2,
+        allow_min_radius_violation=allow_min_radius_violation,
     )
 
 
-@gf.cell(tags=["bends"], schematic_function=sbend_schematic)
+@gf.cell
 def bezier(
-    control_points: Coordinates = ((0.0, 0.0), (5.0, 0.0), (5.0, 1.8), (10.0, 1.8)),
+    control_points: collections.abc.Sequence[tuple[float, float]] = (
+        (0.0, 0.0),
+        (5.0, 0.0),
+        (5.0, 1.8),
+        (10.0, 1.8),
+    ),
     npoints: int = 201,
     with_manhattan_facing_angles: bool = True,
     start_angle: int | None = None,
     end_angle: int | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    bend_radius_error_type: ErrorType | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    bend_radius_error_type: str | None = None,
     allow_min_radius_violation: bool = False,
     width: float | None = None,
+    width_function: collections.abc.Callable[[float], float]
+    | dict[int, collections.abc.Callable[[float], float]]
+    | None = None,
 ) -> gf.Component:
     r"""Returns Bezier bend.
 
@@ -801,6 +914,14 @@ def bezier(
         bend_radius_error_type: error type.
         allow_min_radius_violation: bool.
         width: width to use. Defaults to cross_section.width.
+        width_function: optional main-strip width along the extruded path.
+
+    Notes:
+        A Bezier bend through `control_points` (gdsfactory9's `bezier`). The ends
+        face `start_angle`/`end_angle`, derived from the control points when they
+        are `None`; `crossing45` passes its own. `width_function`
+        varies the core band's width along the path (gdsfactory9's
+        `Path.extrude(width_function=...)`).
     """
     return _components.bezier(
         control_points=control_points,
@@ -812,6 +933,7 @@ def bezier(
         bend_radius_error_type=bend_radius_error_type,
         allow_min_radius_violation=allow_min_radius_violation,
         width=width,
+        width_function=width_function,
     )
 
 
@@ -829,6 +951,7 @@ __all__ = [
     "bend_modified_hermite_all_angle",
     "bend_modified_hermite_s",
     "bend_s",
+    "bend_s_mode_converter",
     "bend_s_offset",
     "bend_topic",
     "bend_topic180",

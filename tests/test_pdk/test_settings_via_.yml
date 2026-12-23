@@ -4,12 +4,14 @@ info:
   row_pitch: 2
   xsize: 0.7
   ysize: 0.7
-name: via_S0p7_0p7_E1_LVIAC_BLNone_BO0_BONone_P2_CPNone_RPNone
+name: via_S0p7_0p7_LVIAC_E1_P_b4478efe
 settings:
-  bbox_offset: 0
-  enclosure: 1
+  bbox_offset: 0.0
+  column_pitch: 0.0
+  enclosure: 1.0
   layer: VIAC
-  pitch: 2
+  pitch: 2.0
+  row_pitch: 0.0
   size:
   - 0.7
   - 0.7

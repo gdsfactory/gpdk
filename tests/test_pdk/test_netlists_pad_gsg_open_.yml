@@ -1,21 +1,39 @@
+connections:
+  array_Cpad_C1_R3_CP0_RP_8dbc3939_122000_0,e1_1_1: rectangle_S22_7_LMTOP_C_451b8eba_-5000_-7000,e4
+  array_Cpad_C1_R3_CP0_RP_8dbc3939_122000_0,e1_3_1: rectangle_S22_7_LMTOP_C_451b8eba_-5000_7000,e2
 instances:
-  array:
-    component: array
-    info: {}
+  array_Cpad_C1_R3_CP0_RP_8dbc3939_122000_0:
+    component: gpdk.cells.containers.array
     settings:
       add_ports: true
       auto_rename_ports: false
       centered: true
       column_pitch: 0
       columns: 1
-      component: pad
+      component:
+        definition: gpdk.cells.pads.pad
+        kind: cell
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          layer: MTOP
+          port_inclusion: 0
+          port_orientation: 0
+          port_orientations:
+          - 180
+          - 90
+          - 0
+          - -90
+          port_type: pad
+          size:
+          - 100
+          - 100
       post_process: null
       row_pitch: 150
       rows: 3
       size: null
-  rectangle:
-    component: rectangle
-    info: {}
+  rectangle_S22_7_LMTOP_C_451b8eba_-5000_-7000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: MTOP
@@ -28,9 +46,8 @@ instances:
       size:
       - 22
       - 7
-  rectangle2:
-    component: rectangle
-    info: {}
+  rectangle_S22_7_LMTOP_C_451b8eba_-5000_7000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: MTOP
@@ -43,21 +60,19 @@ instances:
       size:
       - 22
       - 7
-nets: []
+nets:
+- p1: array_Cpad_C1_R3_CP0_RP_8dbc3939_122000_0,e1_1_1
+  p2: rectangle_S22_7_LMTOP_C_451b8eba_-5000_-7000,e4
+- p1: array_Cpad_C1_R3_CP0_RP_8dbc3939_122000_0,e1_3_1
+  p2: rectangle_S22_7_LMTOP_C_451b8eba_-5000_7000,e2
 placements:
-  array:
-    mirror: false
-    rotation: 0
-    x: 122
+  array_Cpad_C1_R3_CP0_RP_8dbc3939_122000_0:
+    x: 0.2
     y: 0
-  rectangle:
-    mirror: false
-    rotation: 0
-    x: -5
-    y: -7
-  rectangle2:
-    mirror: false
-    rotation: 0
-    x: -5
-    y: 7
+  rectangle_S22_7_LMTOP_C_451b8eba_-5000_-7000:
+    x: 0
+    y: 0
+  rectangle_S22_7_LMTOP_C_451b8eba_-5000_7000:
+    x: 0
+    y: 0.16
 ports: {}

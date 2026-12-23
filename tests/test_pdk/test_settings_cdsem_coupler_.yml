@@ -1,12 +1,13 @@
 info: {}
-name: cdsem_coupler_L420_G0p15_0p2_0p25_CSstrip_no_ports_Ttex_8b024562
+name: cdsem_coupler_L420_G0p1_e6ad9b81
 settings:
-  cross_section: strip_no_ports
+  cross_section: strip
   gaps:
   - 0.15
   - 0.2
   - 0.25
-  length: 420
-  spacing: 7
+  length: 420.0
+  spacing: 7.0
   text: text_rectangular
-  text_size: 1
+  text_size: 1.0
+  width: 0.0

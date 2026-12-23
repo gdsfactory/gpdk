@@ -5,10 +5,12 @@ info:
   row_pitch: 2
   xsize: 0.7
   ysize: 0.7
-name: via_circular_R0p35_E1_LVIAC_P2_CPNone_RPNone_AR2p5
+name: via_circular_R0p35_LVIA_deb226f4
 settings:
   angle_resolution: 2.5
-  enclosure: 1
+  column_pitch: 0.0
+  enclosure: 1.0
   layer: VIAC
-  pitch: 2
+  pitch: 2.0
   radius: 0.35
+  row_pitch: 0.0

@@ -1,10 +1,10 @@
 info: {}
-name: coupler_bent_G0p2_R26_L8p6_W0p4_W0p4_LS10_CSstrip
+name: coupler_bent_G0p2_R26_L_c7003451
 settings:
   cross_section: strip
   gap: 0.2
   length: 8.6
-  length_straight: 10
-  radius: 26
+  length_straight: 10.0
+  radius: 26.0
   width1: 0.4
   width2: 0.4

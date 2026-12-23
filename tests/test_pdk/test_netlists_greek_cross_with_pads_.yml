@@ -1,7 +1,15 @@
+connections:
+  greek_cross_L30_LWG_N_W_bd28a5b3_275000_0,e1: pad_S100_100_LMTOP_PO0__fd0881f6_50000_0,e4
+  greek_cross_L30_LWG_N_W_bd28a5b3_275000_0,e2: pad_S100_100_LMTOP_PO0__fd0881f6_350000_0,e2
+  greek_cross_L30_LWG_N_W_bd28a5b3_275000_0,e3: pad_S100_100_LMTOP_PO0__fd0881f6_500000_0,e2
+  greek_cross_L30_LWG_N_W_bd28a5b3_275000_0,e4: pad_S100_100_LMTOP_PO0__fd0881f6_200000_0,e4
+  pad_S100_100_LMTOP_PO0__fd0881f6_200000_0,e4: via_stack_m1_mtop_S11_11_200000_-55500,e2
+  pad_S100_100_LMTOP_PO0__fd0881f6_350000_0,e2: via_stack_m1_mtop_S11_11_350000_55500,e4
+  pad_S100_100_LMTOP_PO0__fd0881f6_500000_0,e2: via_stack_m1_mtop_S11_11_500000_55500,e4
+  pad_S100_100_LMTOP_PO0__fd0881f6_50000_0,e4: via_stack_m1_mtop_S11_11_50000_-55500,e2
 instances:
-  greek_cross:
-    component: greek_cross
-    info: {}
+  greek_cross_L30_LWG_N_W_bd28a5b3_275000_0:
+    component: gpdk.cells.pcms.greek_cross
     settings:
       layer_index: 0
       layers:
@@ -13,14 +21,8 @@ instances:
       widths:
       - 2
       - 3
-  pad:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_200000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -36,14 +38,8 @@ instances:
       size:
       - 100
       - 100
-  pad2:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_350000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -59,14 +55,8 @@ instances:
       size:
       - 100
       - 100
-  pad3:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_500000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -82,14 +72,8 @@ instances:
       size:
       - 100
       - 100
-  pad4:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_50000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -105,163 +89,77 @@ instances:
       size:
       - 100
       - 100
-  via_stack_m1_mtop:
-    component: via_stack_m1_mtop
-    info:
-      xsize: 11
-      ysize: 11
+  via_stack_m1_mtop_S11_11_200000_-55500:
+    component: gpdk.cells.vias.via_stack_m1_mtop
     settings:
-      correct_size: false
-      layer_offsets: null
-      layer_to_port_orientations: null
-      layers:
-      - M1
-      - M2
-      - MTOP
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
       size:
       - 11
       - 11
-      slot_horizontal: false
-      slot_vertical: false
-      vias:
-      - via1
-      - via2
-      - null
-  via_stack_m1_mtop2:
-    component: via_stack_m1_mtop
-    info:
-      xsize: 11
-      ysize: 11
+  via_stack_m1_mtop_S11_11_350000_55500:
+    component: gpdk.cells.vias.via_stack_m1_mtop
     settings:
-      correct_size: false
-      layer_offsets: null
-      layer_to_port_orientations: null
-      layers:
-      - M1
-      - M2
-      - MTOP
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
       size:
       - 11
       - 11
-      slot_horizontal: false
-      slot_vertical: false
-      vias:
-      - via1
-      - via2
-      - null
-  via_stack_m1_mtop3:
-    component: via_stack_m1_mtop
-    info:
-      xsize: 11
-      ysize: 11
+  via_stack_m1_mtop_S11_11_500000_55500:
+    component: gpdk.cells.vias.via_stack_m1_mtop
     settings:
-      correct_size: false
-      layer_offsets: null
-      layer_to_port_orientations: null
-      layers:
-      - M1
-      - M2
-      - MTOP
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
       size:
       - 11
       - 11
-      slot_horizontal: false
-      slot_vertical: false
-      vias:
-      - via1
-      - via2
-      - null
-  via_stack_m1_mtop4:
-    component: via_stack_m1_mtop
-    info:
-      xsize: 11
-      ysize: 11
+  via_stack_m1_mtop_S11_11_50000_-55500:
+    component: gpdk.cells.vias.via_stack_m1_mtop
     settings:
-      correct_size: false
-      layer_offsets: null
-      layer_to_port_orientations: null
-      layers:
-      - M1
-      - M2
-      - MTOP
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
       size:
       - 11
       - 11
-      slot_horizontal: false
-      slot_vertical: false
-      vias:
-      - via1
-      - via2
-      - null
-nets: []
+nets:
+- p1: greek_cross_L30_LWG_N_W_bd28a5b3_275000_0,e1
+  p2: pad_S100_100_LMTOP_PO0__fd0881f6_50000_0,e4
+- p1: greek_cross_L30_LWG_N_W_bd28a5b3_275000_0,e2
+  p2: pad_S100_100_LMTOP_PO0__fd0881f6_350000_0,e2
+- p1: greek_cross_L30_LWG_N_W_bd28a5b3_275000_0,e3
+  p2: pad_S100_100_LMTOP_PO0__fd0881f6_500000_0,e2
+- p1: greek_cross_L30_LWG_N_W_bd28a5b3_275000_0,e4
+  p2: pad_S100_100_LMTOP_PO0__fd0881f6_200000_0,e4
+- p1: pad_S100_100_LMTOP_PO0__fd0881f6_200000_0,e4
+  p2: via_stack_m1_mtop_S11_11_200000_-55500,e2
+- p1: pad_S100_100_LMTOP_PO0__fd0881f6_350000_0,e2
+  p2: via_stack_m1_mtop_S11_11_350000_55500,e4
+- p1: pad_S100_100_LMTOP_PO0__fd0881f6_500000_0,e2
+  p2: via_stack_m1_mtop_S11_11_500000_55500,e4
+- p1: pad_S100_100_LMTOP_PO0__fd0881f6_50000_0,e4
+  p2: via_stack_m1_mtop_S11_11_50000_-55500,e2
 placements:
-  greek_cross:
-    mirror: false
-    rotation: 0
-    x: 275
+  greek_cross_L30_LWG_N_W_bd28a5b3_275000_0:
+    x: 0.4
+    y: 0.16
+  pad_S100_100_LMTOP_PO0__fd0881f6_200000_0:
+    x: 0.2
+    y: 0.16
+  pad_S100_100_LMTOP_PO0__fd0881f6_350000_0:
+    x: 0.6
+    y: 0.16
+  pad_S100_100_LMTOP_PO0__fd0881f6_500000_0:
+    x: 0.8
+    y: 0.16
+  pad_S100_100_LMTOP_PO0__fd0881f6_50000_0:
+    x: 0
+    y: 0.16
+  via_stack_m1_mtop_S11_11_200000_-55500:
+    x: 0.2
     y: 0
-  pad:
-    mirror: false
-    rotation: 0
-    x: 200
+  via_stack_m1_mtop_S11_11_350000_55500:
+    x: 0.6
+    y: 0.32
+  via_stack_m1_mtop_S11_11_500000_55500:
+    x: 0.8
+    y: 0.32
+  via_stack_m1_mtop_S11_11_50000_-55500:
+    x: 0
     y: 0
-  pad2:
-    mirror: false
-    rotation: 0
-    x: 350
-    y: 0
-  pad3:
-    mirror: false
-    rotation: 0
-    x: 500
-    y: 0
-  pad4:
-    mirror: false
-    rotation: 0
-    x: 50
-    y: 0
-  via_stack_m1_mtop:
-    mirror: false
-    rotation: 0
-    x: 200
-    y: -55.5
-  via_stack_m1_mtop2:
-    mirror: false
-    rotation: 0
-    x: 350
-    y: 55.5
-  via_stack_m1_mtop3:
-    mirror: false
-    rotation: 0
-    x: 500
-    y: 55.5
-  via_stack_m1_mtop4:
-    mirror: false
-    rotation: 0
-    x: 50
-    y: -55.5
 ports:
-  e1: pad4,e4
-  e2: pad,e4
-  e3: pad2,e4
-  e4: pad3,e4
+  e1: greek_cross_L30_LWG_N_W_bd28a5b3_275000_0,e1
+  e2: greek_cross_L30_LWG_N_W_bd28a5b3_275000_0,e4
+  e3: pad_S100_100_LMTOP_PO0__fd0881f6_350000_0,e4
+  e4: pad_S100_100_LMTOP_PO0__fd0881f6_500000_0,e4

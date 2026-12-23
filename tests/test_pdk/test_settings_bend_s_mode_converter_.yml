@@ -1,0 +1,8 @@
+info: {}
+name: bend_s_mode_converter_S_f07b8050
+settings:
+  cross_section: strip
+  npoints: 99
+  size:
+  - 25.0
+  - 3.0

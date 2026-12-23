@@ -6,16 +6,19 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
 from gdsfactory.typings import *  # noqa: F403
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def C(
     width: float = 1.0,
-    size: Size = (10.0, 20.0),
-    layer: LayerSpec = "WG",
+    size: tuple[float, float] = (10.0, 20.0),
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""C geometry with ports on both ends.
@@ -37,6 +40,10 @@ def C(
         ||<---> size[0]
         |______ o2
     ```
+
+    Notes:
+        A C: two arms `size[0]` long joined by a `size[1]` spine, ports at the
+        arm ends (`o1` top, `o2` bottom).
     """
     return _components.C(
         width=width,
@@ -46,11 +53,11 @@ def C(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def L(
-    width: int | float = 1,
-    size: tuple[int, int] = (10, 20),
-    layer: LayerSpec = "MTOP",
+    width: float = 1.0,
+    size: tuple[float, float] = (10.0, 20.0),
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Generates an 'L' geometry with ports on both ends.
@@ -62,6 +69,10 @@ def L(
         size: length and height of the base.
         layer: spec.
         port_type: for port.
+
+    Notes:
+        An L: a `size[0]` arm and a `size[1]` arm meeting at the origin, ports at
+        their ends (`e1` up, `e2` right).
     """
     return _components.L(
         width=width,
@@ -71,14 +82,18 @@ def L(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def bbox(
-    component: gf.Component | ComponentReference,
-    layer: LayerSpec,
-    top: float = 0,
-    bottom: float = 0,
-    left: float = 0,
-    right: float = 0,
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "rectangle",
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    top: float = 0.0,
+    bottom: float = 0.0,
+    left: float = 0.0,
+    right: float = 0.0,
 ) -> gf.Component:
     r"""Returns bounding box rectangle from coordinates.
 
@@ -89,6 +104,11 @@ def bbox(
         bottom: south offset.
         left: west offset.
         right: east offset.
+
+    Notes:
+        A rectangle around `component`'s bounds, grown by `top`/`bottom`/`left`/
+        `right`, on `layer`. gdsfactory9 takes the component and layer as required
+        parameters; here they default to a `rectangle` on `WG`.
     """
     return _components.bbox(
         component=component,
@@ -100,11 +120,11 @@ def bbox(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def circle(
     radius: float = 10.0,
     angle_resolution: float = 2.5,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Generate a circle geometry.
 
@@ -112,6 +132,9 @@ def circle(
         radius: of the circle.
         angle_resolution: number of degrees per point.
         layer: layer.
+
+    Notes:
+        A circle centred on the origin.
     """
     return _components.circle(
         radius=radius,
@@ -120,13 +143,13 @@ def circle(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def circle_wave(
     radius: float = 10.0,
     amplitude: float = 1.0,
     n_oscillations: int = 8,
     angle_resolution: float = 1.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a circle with a sinusoidal boundary variation.
 
@@ -138,6 +161,9 @@ def circle_wave(
         n_oscillations: number of oscillations around the boundary.
         angle_resolution: degrees per point.
         layer: layer spec.
+
+    Notes:
+        A circle whose radius ripples `n_oscillations` times around it.
     """
     return _components.circle_wave(
         radius=radius,
@@ -148,13 +174,13 @@ def circle_wave(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def compass(
-    size: Size = (4.0, 2.0),
-    layer: LayerSpec = "WG",
+    size: tuple[float, float] = (4.0, 2.0),
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = "electrical",
     port_inclusion: float = 0.0,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    port_orientations: collections.abc.Sequence[int] = (180, 90, 0, -90),
     auto_rename_ports: bool = True,
 ) -> gf.Component:
     r"""Rectangle with ports on each edge (north, south, east, and west).
@@ -166,6 +192,15 @@ def compass(
         port_inclusion: from edge.
         port_orientations: list of port_orientations to add. None does not add ports.
         auto_rename_ports: auto rename ports.
+
+    Notes:
+        A rectangle centred on the origin with a port on each side, one per
+        `port_orientations` entry (west, north, east, south by default), each set
+        `port_inclusion` in from its edge. As gdsfactory9's, the size is snapped to
+        the 2x grid (`snap_to_grid2x`), so a half-dbu size lands on an even edge
+        and its corners fall on the grid, and `auto_rename_ports` renumbers the
+        electrical ports clockwise (west, north, east, south) as gdsfactory9's
+        `auto_rename_ports` does.
     """
     return _components.compass(
         size=size,
@@ -177,11 +212,11 @@ def compass(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def cross(
     length: float = 10.0,
     width: float = 3.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = None,
 ) -> gf.Component:
     r"""Returns a cross from two rectangles of length and width.
@@ -191,6 +226,9 @@ def cross(
         width: float Width of the arms of the cross.
         layer: layer for geometry.
         port_type: None, optical, electrical.
+
+    Notes:
+        Two `width`-wide bars, `length` long, crossing at the origin.
     """
     return _components.cross(
         length=length,
@@ -200,7 +238,7 @@ def cross(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def dash(
     width: float = 10.0,
     width_end: float = 1.0,
@@ -208,7 +246,7 @@ def dash(
     taper_length: float = 5.0,
     tip_length: float = 2.0,
     n_bezier_points: int = 30,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a dash shape with Bezier-curved tapered tips.
 
@@ -224,6 +262,10 @@ def dash(
         tip_length: length of each rounded tip beyond the taper.
         n_bezier_points: points per Bezier curve segment.
         layer: layer spec.
+
+    Notes:
+        A dash: a `width` bar `length` long whose ends taper, on Bezier curves,
+        to rounded tips `width_end` wide.
     """
     return _components.dash(
         width=width,
@@ -236,11 +278,11 @@ def dash(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def ellipse(
     radii: tuple[float, float] = (10.0, 5.0),
     angle_resolution: float = 2.5,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns ellipse component.
 
@@ -252,6 +294,9 @@ def ellipse(
     The orientation of the ellipse is determined by the order of the radii variables;
     if the first element is larger, the ellipse will be horizontal and if the second
     element is larger, the ellipse will be vertical.
+
+    Notes:
+        An ellipse centred on the origin, with semi-axes `radii=(x, y)`.
     """
     return _components.ellipse(
         radii=radii,
@@ -260,10 +305,10 @@ def ellipse(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def fiducial_squares(
-    layers: LayerSpecs = ("WG",),
-    size: Float2 = (5, 5),
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue] = ("WG",),
+    size: tuple[float, float] = (5.0, 5.0),
     offset: float = 0.14,
 ) -> gf.Component:
     r"""Returns fiducials with two squares.
@@ -272,6 +317,10 @@ def fiducial_squares(
         layers: list of layers to draw the squares.
         size: size of each square in um.
         offset: space between squares in x and y.
+
+    Notes:
+        Two squares touching diagonally at the origin, `offset` apart, on each
+        of `layers`.
     """
     return _components.fiducial_squares(
         layers=layers,
@@ -280,14 +329,12 @@ def fiducial_squares(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def fractal(
-    fractal_type: Literal[
-        "sierpinski_triangle", "sierpinski_carpet", "vicsek_cross", "vicsek_saltire"
-    ] = "sierpinski_triangle",
+    fractal_type: str = "sierpinski_triangle",
     depth: int = 4,
     size: float = 100.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a fractal pattern.
 
@@ -296,6 +343,10 @@ def fractal(
         depth: recursion depth (max recommended: 6).
         size: overall size of the fractal.
         layer: layer spec.
+
+    Notes:
+        A fractal of `depth` levels, `size` across: a Sierpinski triangle or
+        carpet, or a Vicsek cross or saltire.
     """
     return _components.fractal(
         fractal_type=fractal_type,
@@ -305,85 +356,87 @@ def fractal(
     )
 
 
-@gf.cell(tags=["shapes"])
-def hexagon(
-    sides: int = 6,
-    side_length: float = 10,
-    layer: LayerSpec = "WG",
-    port_width: float | None = None,
-    port_type: str | None = "placement",
+@gf.cell
+def grating_coupler_dual_pol_unit_cell(
+    size: tuple[float, float] = (0.3, 0.3),
+    layer: tuple[int, int] | str | LayerValue = "SLAB150",
+    centered: bool = True,
 ) -> gf.Component:
-    r"""Returns a regular N-sided polygon, with ports on each edge.
+    r"""One cell of a dual-polarization grating: a centred `rectangle` with no ports.
 
     Args:
-        sides: number of sides for the polygon.
-        side_length: of the edges.
+        size: size in x and y.
         layer: Specific layer to put polygon geometry on.
-        port_width: the width of port of the polygon (in electrical pads, the port width may not equal to the side length).
-        port_type: optical, electrical.
+        centered: True sets center to (0, 0), False sets south-west to (0, 0).
     """
-    return _components.hexagon(
-        sides=sides,
-        side_length=side_length,
+    return _components.grating_coupler_dual_pol_unit_cell(
+        size=size,
         layer=layer,
-        port_width=port_width,
-        port_type=port_type,
+        centered=centered,
     )
 
 
-@gf.cell(tags=["shapes"])
-def marker_te(
-    size: Size = (10.4, 10.4),
-    layer: LayerSpec = "TE",
-    centered: bool = True,
-    port_type: str | None = "electrical",
-    port_orientations: Ints | None = (180, 90, 0, -90),
+@gf.cell
+def hexagon(
+    side_length: float = 10.0,
+    port_width: float = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
-    r"""Returns a rectangle.
+    r"""A `regular_polygon` of six sides.
 
     Args:
-        size: (tuple) Width and height of rectangle.
+        side_length: of the edges.
+        port_width: the width of port of the polygon (in electrical pads, the port width may not equal to the side length).
+        layer: Specific layer to put polygon geometry on.
+    """
+    return _components.hexagon(
+        side_length=side_length,
+        port_width=port_width,
+        layer=layer,
+    )
+
+
+@gf.cell
+def marker_te(
+    size: tuple[float, float] = (10.4, 10.4),
+    layer: tuple[int, int] | str | LayerValue = "TE",
+    centered: bool = True,
+) -> gf.Component:
+    r"""A centred square on the `TE` layer, marking a TE grating coupler.
+
+    Args:
+        size: size in x and y.
         layer: Specific layer to put polygon geometry on.
         centered: True sets center to (0, 0), False sets south-west to (0, 0).
-        port_type: optical, electrical.
-        port_orientations: list of port_orientations to add. None adds no ports.
     """
     return _components.marker_te(
         size=size,
         layer=layer,
         centered=centered,
-        port_type=port_type,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def marker_tm(
-    size: Size = (10.4, 10.4),
-    layer: LayerSpec = "TM",
+    size: tuple[float, float] = (10.4, 10.4),
+    layer: tuple[int, int] | str | LayerValue = "TM",
     centered: bool = True,
-    port_type: str | None = "electrical",
-    port_orientations: Ints | None = (180, 90, 0, -90),
 ) -> gf.Component:
-    r"""Returns a rectangle.
+    r"""A centred square on the `TM` layer, marking a TM grating coupler.
 
     Args:
-        size: (tuple) Width and height of rectangle.
+        size: size in x and y.
         layer: Specific layer to put polygon geometry on.
         centered: True sets center to (0, 0), False sets south-west to (0, 0).
-        port_type: optical, electrical.
-        port_orientations: list of port_orientations to add. None adds no ports.
     """
     return _components.marker_tm(
         size=size,
         layer=layer,
         centered=centered,
-        port_type=port_type,
-        port_orientations=port_orientations,
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def nxn(
     west: int = 1,
     east: int = 4,
@@ -392,33 +445,29 @@ def nxn(
     xsize: float = 8.0,
     ysize: float = 8.0,
     wg_width: float = 0.5,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     wg_margin: float = 1.0,
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    port_type: str | None = None,
 ) -> gf.Component:
     r"""Returns a nxn component with nxn ports (west, east, north, south).
 
     Args:
-        west: number of west ports.
-        east: number of east ports.
-        north: number of north ports.
-        south: number of south ports.
-        xsize: size in X.
-        ysize: size in Y.
-        wg_width: width of the straight ports.
-        layer: layer.
-        wg_margin: margin from straight to component edge.
-        kwargs: port_settings.
-
-    ```text
-            3   4
-            |___|_
-        2 -|      |- 5
-           |      |
-        1 -|______|- 6
-            |   |
-            8   7
-    ```
+        west: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
+        east: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
+        north: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
+        south: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
+        xsize: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
+        ysize: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
+        wg_width: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
+        layer: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
+        wg_margin: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
+        cross_section: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
+        port_type: see :func:`gdsfactory.components.shapes.nxn.nxn` for details.
     """
     return _components.nxn(
         west=west,
@@ -430,44 +479,39 @@ def nxn(
         wg_width=wg_width,
         layer=layer,
         wg_margin=wg_margin,
-        **kwargs,
-    )
-
-
-@gf.cell(tags=["shapes"])
-def octagon(
-    sides: int = 8,
-    side_length: float = 10,
-    layer: LayerSpec = "WG",
-    port_width: float | None = None,
-    port_type: str | None = "placement",
-) -> gf.Component:
-    r"""Returns a regular N-sided polygon, with ports on each edge.
-
-    Args:
-        sides: number of sides for the polygon.
-        side_length: of the edges.
-        layer: Specific layer to put polygon geometry on.
-        port_width: the width of port of the polygon (in electrical pads, the port width may not equal to the side length).
-        port_type: optical, electrical.
-    """
-    return _components.octagon(
-        sides=sides,
-        side_length=side_length,
-        layer=layer,
-        port_width=port_width,
+        cross_section=cross_section,
         port_type=port_type,
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
+def octagon(
+    side_length: float = 10.0,
+    port_width: float = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
+) -> gf.Component:
+    r"""A `regular_polygon` of eight sides.
+
+    Args:
+        side_length: of the edges.
+        port_width: the width of port of the polygon (in electrical pads, the port width may not equal to the side length).
+        layer: Specific layer to put polygon geometry on.
+    """
+    return _components.octagon(
+        side_length=side_length,
+        port_width=port_width,
+        layer=layer,
+    )
+
+
+@gf.cell
 def pie_arc(
     radius: float = 10.0,
-    radius_y: float | None = None,
+    radius_y: float | None = 0.0,
     start_angle: float = 0.0,
     end_angle: float = 90.0,
     angle_resolution: float = 2.5,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a pie-shaped arc (sector/wedge), centered at origin.
 
@@ -481,6 +525,9 @@ def pie_arc(
         end_angle: end angle in degrees.
         angle_resolution: degrees per arc point.
         layer: layer spec.
+
+    Notes:
+        A pie slice from the origin; `radius_y` (when not 0) makes it elliptical.
     """
     return _components.pie_arc(
         radius=radius,
@@ -492,13 +539,13 @@ def pie_arc(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def rect_su_shape(
     L1: float = 10.0,
     L2: float = 10.0,
     L3: float = 20.0,
     width: float = 1.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = "electrical",
 ) -> gf.Component:
     r"""Returns a rectangular S- or U-shaped routing structure.
@@ -514,6 +561,10 @@ def rect_su_shape(
         width: width of all segments.
         layer: layer spec.
         port_type: None, optical, or electrical.
+
+    Notes:
+        An S or U of three `width` segments: up `L1`, across `L2`, up `L3`,
+        with electrical ports at the two ends when all three are positive.
     """
     return _components.rect_su_shape(
         L1=L1,
@@ -525,13 +576,13 @@ def rect_su_shape(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def rect_taper(
     rect_width: float = 1.0,
     rect_length: float = 10.0,
     taper_length: float = 5.0,
     taper_width: float = 4.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = "optical",
 ) -> gf.Component:
     r"""Returns a rectangle connected to a linear taper.
@@ -547,6 +598,10 @@ def rect_taper(
         taper_width: end width of the taper.
         layer: layer spec.
         port_type: None, optical, or electrical.
+
+    Notes:
+        A `rect_width` bar `rect_length` long that tapers to `taper_width` over
+        `taper_length`; optical ports `o1` west and `o2` east.
     """
     return _components.rect_taper(
         rect_width=rect_width,
@@ -558,13 +613,13 @@ def rect_taper(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def rectangle(
-    size: Size = (4.0, 2.0),
-    layer: LayerSpec = "WG",
+    size: tuple[float, float] = (4.0, 2.0),
+    layer: tuple[int, int] | str | LayerValue = "WG",
     centered: bool = False,
     port_type: str | None = "electrical",
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    port_orientations: collections.abc.Sequence[int] = (180, 90, 0, -90),
 ) -> gf.Component:
     r"""Returns a rectangle.
 
@@ -572,8 +627,14 @@ def rectangle(
         size: (tuple) Width and height of rectangle.
         layer: Specific layer to put polygon geometry on.
         centered: True sets center to (0, 0), False sets south-west to (0, 0).
-        port_type: optical, electrical.
+        port_type: optical, electrical. None adds no ports.
         port_orientations: list of port_orientations to add. None adds no ports.
+
+    Notes:
+        A `compass` placed with its lower-left corner at the origin (or centred),
+        with the same ports. gdsfactory9's `size=(x, y)` is the first
+        positional; `port_type` is the ports' type, and a falsy
+        one (`None`) adds no ports, as gdsfactory9's.
     """
     return _components.rectangle(
         size=size,
@@ -584,22 +645,23 @@ def rectangle(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def rectangles(
-    size: Size = (4.0, 2.0),
-    offsets: Sequence[float] | None = None,
-    layers: LayerSpecs = ("WG", "SLAB150"),
+    size: tuple[float, float] = (4.0, 2.0),
+    offsets: collections.abc.Sequence[float] | None = (0.0, 0.0),
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue] = (
+        "WG",
+        "SLAB150",
+    ),
     centered: bool = True,
-    **kwargs: Any,
 ) -> gf.Component:
     r"""Returns overimposed rectangles.
 
     Args:
         size: (tuple) Width and height of rectangle.
-        layers: Specific layer to put polygon geometry on.
         offsets: list of offsets. If None, all rectangles have a zero offset.
+        layers: Specific layer to put polygon geometry on.
         centered: True sets center to (0, 0), False sets south-west of first rectangle to (0, 0).
-        kwargs: additional arguments to pass to rectangle.
 
     Keyword Args:
         port_type: optical, electrical.
@@ -616,22 +678,25 @@ def rectangles(
             │              │
             └──────────────┘
     ```
+
+    Notes:
+        Two `rectangle`s with a common centre, the second grown by `offsets[1]`
+        on each side (the first by `offsets[0]`), one per `layers` entry.
     """
     return _components.rectangles(
         size=size,
         offsets=offsets,
         layers=layers,
         centered=centered,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def regular_polygon(
     sides: int = 6,
-    side_length: float = 10,
-    layer: LayerSpec = "WG",
-    port_width: float | None = None,
+    side_length: float = 10.0,
+    port_width: float | None = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = "placement",
 ) -> gf.Component:
     r"""Returns a regular N-sided polygon, with ports on each edge.
@@ -639,27 +704,33 @@ def regular_polygon(
     Args:
         sides: number of sides for the polygon.
         side_length: of the edges.
-        layer: Specific layer to put polygon geometry on.
         port_width: the width of port of the polygon (in electrical pads, the port width may not equal to the side length).
+        layer: Specific layer to put polygon geometry on.
         port_type: optical, electrical.
+
+    Notes:
+        A regular polygon with a flat bottom side, centred on the origin, with a
+        placement port facing out of the middle of each side, `o1` the bottom one
+        and the rest counter-clockwise (gdsfactory9 renames only optical and
+        electrical ports). `port_width` 0 means `side_length`.
     """
     return _components.regular_polygon(
         sides=sides,
         side_length=side_length,
-        layer=layer,
         port_width=port_width,
+        layer=layer,
         port_type=port_type,
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def rounded_rectangle(
     width: float = 20.0,
     height: float = 10.0,
     corner_radius_x: float = 3.0,
-    corner_radius_y: float | None = None,
+    corner_radius_y: float | None = 0.0,
     n_corner_points: int = 20,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = None,
 ) -> gf.Component:
     r"""Returns a rectangle with rounded corners, centered at origin.
@@ -672,6 +743,10 @@ def rounded_rectangle(
         n_corner_points: number of points per corner arc.
         layer: layer spec.
         port_type: None, optical, or electrical.
+
+    Notes:
+        A rectangle centred on the origin with elliptical corners
+        (`corner_radius_y` 0 means the same as `corner_radius_x`).
     """
     return _components.rounded_rectangle(
         width=width,
@@ -684,12 +759,12 @@ def rounded_rectangle(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def star(
     inner_radius: float = 5.0,
     outer_radius: float = 10.0,
     n_points: int = 5,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a star shape with alternating inner and outer radii.
 
@@ -698,6 +773,9 @@ def star(
         outer_radius: radius of outer vertices.
         n_points: number of star points.
         layer: layer spec.
+
+    Notes:
+        A star with `n_points` tips.
     """
     return _components.star(
         inner_radius=inner_radius,
@@ -707,14 +785,14 @@ def star(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def torus(
     inner_radius: float = 5.0,
     outer_radius: float = 10.0,
     start_angle: float = 0.0,
     end_angle: float = 360.0,
     angle_resolution: float = 2.5,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = None,
 ) -> gf.Component:
     r"""Returns a torus (annular sector / ring sector) centered at origin.
@@ -727,6 +805,10 @@ def torus(
         angle_resolution: degrees per arc point.
         layer: layer spec.
         port_type: None, optical, or electrical.
+
+    Notes:
+        A ring (or a ring sector) as one polygon: the outer arc, then the inner
+        arc back, which closes a full ring with a zero-width seam.
     """
     return _components.torus(
         inner_radius=inner_radius,
@@ -739,7 +821,7 @@ def torus(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def torus_wave(
     inner_radius: float = 5.0,
     outer_radius: float = 10.0,
@@ -747,7 +829,7 @@ def torus_wave(
     n_oscillations: int = 8,
     in_phase: bool = True,
     angle_resolution: float = 1.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a torus (full ring) with sinusoidal boundary modulation.
 
@@ -763,6 +845,10 @@ def torus_wave(
         in_phase: if True, inner and outer modulations are in phase.
         angle_resolution: degrees per point.
         layer: layer spec.
+
+    Notes:
+        A torus whose edges wave `amplitude` in and out `n_oscillations` times,
+        the inner in or out of phase with the outer.
     """
     return _components.torus_wave(
         inner_radius=inner_radius,
@@ -775,13 +861,13 @@ def torus_wave(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def triangle(
-    x: float = 10,
-    xtop: float = 0,
-    y: float = 20,
-    ybot: float = 0,
-    layer: LayerSpec = "WG",
+    x: float = 10.0,
+    xtop: float = 0.0,
+    y: float = 20.0,
+    ybot: float = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Return triangle.
 
@@ -804,6 +890,10 @@ def triangle(
           |______|ybot
               x
     ```
+
+    Notes:
+        A right triangle (or trapezoid): base `x`, height `y`, top width `xtop`,
+        right-edge height `ybot`.
     """
     return _components.triangle(
         x=x,
@@ -814,167 +904,131 @@ def triangle(
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def triangle2(
-    spacing: float = 3,
-    **kwargs: Any,
+    spacing: float = 3.0,
+    x: float = 10.0,
+    xtop: float = 0.0,
+    y: float = 20.0,
+    ybot: float = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Return 2 triangles (bot, top).
 
     Args:
-        spacing: between top and bottom.
-        kwargs: triangle arguments.
-
-    Keyword Args:
-        x: base xsize.
-        xtop: top xsize.
-        y: ysize.
-        ybot: bottom ysize.
-        layer: layer.
-
-          _
-         | \
-         |  \
-         |   \
-         |    \
-         |     \
-         |      \
-         |       \
-         |       |  spacing
-         |      /
-         |     /
-         |    /
-         |   /
-         |  /
-         |_/
+        spacing: see :func:`gdsfactory.components.shapes.triangles.triangle2` for details.
+        x: see :func:`gdsfactory.components.shapes.triangles.triangle2` for details.
+        xtop: see :func:`gdsfactory.components.shapes.triangles.triangle2` for details.
+        y: see :func:`gdsfactory.components.shapes.triangles.triangle2` for details.
+        ybot: see :func:`gdsfactory.components.shapes.triangles.triangle2` for details.
+        layer: see :func:`gdsfactory.components.shapes.triangles.triangle2` for details.
     """
     return _components.triangle2(
         spacing=spacing,
-        **kwargs,
+        x=x,
+        xtop=xtop,
+        y=y,
+        ybot=ybot,
+        layer=layer,
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def triangle2_thin(
-    spacing: float = 3,
-    **kwargs: Any,
+    spacing: float = 3.0,
+    x: float = 2.0,
+    xtop: float = 0.2,
+    y: float = 5.0,
+    ybot: float = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
-    r"""Return 2 triangles (bot, top).
+    r"""`triangle2` of thin triangles.
 
     Args:
-        spacing: between top and bottom.
-        kwargs: triangle arguments.
-
-    Keyword Args:
-        x: base xsize.
-        xtop: top xsize.
-        y: ysize.
-        ybot: bottom ysize.
-        layer: layer.
-
-          _
-         | \
-         |  \
-         |   \
-         |    \
-         |     \
-         |      \
-         |       \
-         |       |  spacing
-         |      /
-         |     /
-         |    /
-         |   /
-         |  /
-         |_/
+        spacing: see :func:`gdsfactory.components.shapes.triangles.triangle2_thin` for details.
+        x: see :func:`gdsfactory.components.shapes.triangles.triangle2_thin` for details.
+        xtop: see :func:`gdsfactory.components.shapes.triangles.triangle2_thin` for details.
+        y: see :func:`gdsfactory.components.shapes.triangles.triangle2_thin` for details.
+        ybot: see :func:`gdsfactory.components.shapes.triangles.triangle2_thin` for details.
+        layer: see :func:`gdsfactory.components.shapes.triangles.triangle2_thin` for details.
     """
     return _components.triangle2_thin(
         spacing=spacing,
-        **kwargs,
+        x=x,
+        xtop=xtop,
+        y=y,
+        ybot=ybot,
+        layer=layer,
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def triangle4(
-    **kwargs: Any,
+    spacing: float = 3.0,
+    x: float = 10.0,
+    xtop: float = 0.0,
+    y: float = 20.0,
+    ybot: float = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Return 4 triangles.
 
     Args:
-        kwargs: triangle arguments.
-
-    Keyword Args:
-        x: base xsize.
-        xtop: top xsize.
-        y: ysize.
-        ybot: bottom ysize.
-        layer: layer.
-
-                  / | \
-                 /  |  \
-                /   |   \
-               /    |    \
-              /     |     \
-             /      |      \
-            /       |       \
-            |       |       |
-            \       |      /
-             \      |     /
-              \     |    /
-               \    |   /
-                \   |  /
-                 \  |_/
+        spacing: see :func:`gdsfactory.components.shapes.triangles.triangle4` for details.
+        x: see :func:`gdsfactory.components.shapes.triangles.triangle4` for details.
+        xtop: see :func:`gdsfactory.components.shapes.triangles.triangle4` for details.
+        y: see :func:`gdsfactory.components.shapes.triangles.triangle4` for details.
+        ybot: see :func:`gdsfactory.components.shapes.triangles.triangle4` for details.
+        layer: see :func:`gdsfactory.components.shapes.triangles.triangle4` for details.
     """
     return _components.triangle4(
-        **kwargs,
+        spacing=spacing,
+        x=x,
+        xtop=xtop,
+        y=y,
+        ybot=ybot,
+        layer=layer,
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def triangle4_thin(
-    **kwargs: Any,
+    spacing: float = 3.0,
+    x: float = 2.0,
+    xtop: float = 0.2,
+    y: float = 5.0,
+    ybot: float = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
-    r"""Return 4 triangles.
+    r"""`triangle4` of thin triangles.
 
     Args:
-        kwargs: triangle arguments.
-
-    Keyword Args:
-        x: base xsize.
-        xtop: top xsize.
-        y: ysize.
-        ybot: bottom ysize.
-        layer: layer.
-
-                  / | \
-                 /  |  \
-                /   |   \
-               /    |    \
-              /     |     \
-             /      |      \
-            /       |       \
-            |       |       |
-            \       |      /
-             \      |     /
-              \     |    /
-               \    |   /
-                \   |  /
-                 \  |_/
+        spacing: see :func:`gdsfactory.components.shapes.triangles.triangle4_thin` for details.
+        x: see :func:`gdsfactory.components.shapes.triangles.triangle4_thin` for details.
+        xtop: see :func:`gdsfactory.components.shapes.triangles.triangle4_thin` for details.
+        y: see :func:`gdsfactory.components.shapes.triangles.triangle4_thin` for details.
+        ybot: see :func:`gdsfactory.components.shapes.triangles.triangle4_thin` for details.
+        layer: see :func:`gdsfactory.components.shapes.triangles.triangle4_thin` for details.
     """
     return _components.triangle4_thin(
-        **kwargs,
+        spacing=spacing,
+        x=x,
+        xtop=xtop,
+        y=y,
+        ybot=ybot,
+        layer=layer,
     )
 
 
-@gf.cell(tags=["shapes"])
+@gf.cell
 def triangle_thin(
-    x: float = 2,
+    x: float = 2.0,
     xtop: float = 0.2,
-    y: float = 5,
-    ybot: float = 0,
-    layer: LayerSpec = "WG",
+    y: float = 5.0,
+    ybot: float = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
-    r"""Return triangle.
+    r"""A thin `triangle`: 2 um wide, 0.2 um at the top, 5 um high.
 
     Args:
         x: base xsize.
@@ -1017,6 +1071,7 @@ __all__ = [
     "ellipse",
     "fiducial_squares",
     "fractal",
+    "grating_coupler_dual_pol_unit_cell",
     "hexagon",
     "marker_te",
     "marker_tm",

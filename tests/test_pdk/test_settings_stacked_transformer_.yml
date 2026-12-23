@@ -9,25 +9,28 @@ info:
   turns_primary: 3
   turns_secondary: 3
   width: 10
-name: stacked_transformer_DO150_N3_N3_S8_W10_S2_CTPFalse_CTSF_8d9de55c
+name: stacked_transformer_DO1_f073e8bc
 settings:
   N1: 3
   N2: 3
   add_pgs: false
   center_tap_primary: false
   center_tap_secondary: false
-  d_out: 150
-  inductance: 0.0
+  d_out: 150.0
+  inductance: 3.3303e-11
   layer_crossing_primary: M3
   layer_crossing_secondary: M1
+  layer_winding_primary: M4
   layer_winding_secondary: M2
   layers_pgs: []
-  pgs_diameter: 180
-  pgs_spacing: 2
-  pgs_width: 4
-  resistance: 0.578
+  pgs_diameter: 180.0
+  pgs_spacing: 2.0
+  pgs_width: 4.0
+  port_spacing: 0.0
+  resistance: 0.5777
   sides: 8
-  spacing: 2
+  spacing: 2.0
+  via_extent: 0.0
   via_primary: via3
   via_secondary: via1
-  width: 10
+  width: 10.0

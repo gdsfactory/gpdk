@@ -1,42 +1,9 @@
 instances:
-  compass:
-    component: compass
-    info: {}
+  compass_S4_4_LHEATER_PT_82f21c24_0_0:
+    component: gdsfactory.components.shapes.compass.compass
     settings:
       auto_rename_ports: true
       layer: HEATER
-      port_inclusion: 0
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: null
-      size:
-      - 4
-      - 4
-  compass2:
-    component: compass
-    info: {}
-    settings:
-      auto_rename_ports: true
-      layer: M2
-      port_inclusion: 0
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: null
-      size:
-      - 4
-      - 4
-  compass3:
-    component: compass
-    info: {}
-    settings:
-      auto_rename_ports: false
-      layer: M3
       port_inclusion: 0
       port_orientations:
       - 180
@@ -47,75 +14,69 @@ instances:
       size:
       - 4
       - 4
-  via1:
-    component: via1
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+  compass_S4_4_LM2_PTelec_09994fb6_0_0:
+    component: gdsfactory.components.shapes.compass.compass
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
+      auto_rename_ports: true
+      layer: M2
+      port_inclusion: 0
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 4
+      - 4
+  compass_S4_4_LMTOP_PTel_c62d1e97_0_0:
+    component: gdsfactory.components.shapes.compass.compass
+    settings:
+      auto_rename_ports: true
+      layer: MTOP
+      port_inclusion: 0
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 4
+      - 4
+  via1_S0p7_0p7_LVIA1_0_0:
+    component: gpdk.cells.vias.via1
+    settings:
       layer: VIA1
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
-  via2:
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+  via2_S0p7_0p7_LVIA2_0_0:
+    component: gpdk.cells.vias.via2
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
       layer: VIA2
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
 nets: []
 placements:
-  compass:
-    mirror: false
-    rotation: 0
+  compass_S4_4_LHEATER_PT_82f21c24_0_0:
     x: 0
     y: 0
-  compass2:
-    mirror: false
-    rotation: 0
+  compass_S4_4_LM2_PTelec_09994fb6_0_0:
     x: 0
-    y: 0
-  compass3:
-    mirror: false
-    rotation: 0
+    y: 0.16
+  compass_S4_4_LMTOP_PTel_c62d1e97_0_0:
     x: 0
-    y: 0
-  via1:
-    mirror: false
-    rotation: 0
+    y: 0.32
+  via1_S0p7_0p7_LVIA1_0_0:
     x: 0
-    y: 0
-  via2:
-    mirror: false
-    rotation: 0
+    y: 0.48
+  via2_S0p7_0p7_LVIA2_0_0:
     x: 0
-    y: 0
+    y: 0.64
 ports:
-  e1: compass3,e1
-  e2: compass3,e2
-  e3: compass3,e3
-  e4: compass3,e4
+  e1: compass_S4_4_LMTOP_PTel_c62d1e97_0_0,e1
+  e2: compass_S4_4_LMTOP_PTel_c62d1e97_0_0,e2
+  e3: compass_S4_4_LMTOP_PTel_c62d1e97_0_0,e3
+  e4: compass_S4_4_LMTOP_PTel_c62d1e97_0_0,e4

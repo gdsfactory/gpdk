@@ -1,81 +1,221 @@
 instances:
-  cdsem_bend180:
-    component: cdsem_bend180
-    info: {}
+  cdsem_bend180_W0p45_R10_f69838ba_430000_80625:
+    component: gpdk.cells.pcms.cdsem_bend180
     settings:
       bend90: bend_circular
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       radius: 10
       straight: straight
       text: text_rectangular
       text_size: 1
       wg_length: 420
       width: 0.45
-  cdsem_bend180_2:
-    component: cdsem_bend180
-    info: {}
+  cdsem_bend180_W0p4_R10__70d530db_430000_55200:
+    component: gpdk.cells.pcms.cdsem_bend180
     settings:
       bend90: bend_circular
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       radius: 10
       straight: straight
       text: text_rectangular
       text_size: 1
       wg_length: 420
       width: 0.4
-  cdsem_bend180_3:
-    component: cdsem_bend180
-    info: {}
+  cdsem_bend180_W0p5_R10__f24320ea_430000_106100:
+    component: gpdk.cells.pcms.cdsem_bend180
     settings:
       bend90: bend_circular
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       radius: 10
       straight: straight
       text: text_rectangular
       text_size: 1
       wg_length: 420
       width: 0.5
-  cdsem_bend180_4:
-    component: cdsem_bend180
-    info: {}
+  cdsem_bend180_W0p6_R10__54cd1e55_430000_131650:
+    component: gpdk.cells.pcms.cdsem_bend180
     settings:
       bend90: bend_circular
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       radius: 10
       straight: straight
       text: text_rectangular
       text_size: 1
       wg_length: 420
       width: 0.6
-  cdsem_bend180_5:
-    component: cdsem_bend180
-    info: {}
+  cdsem_bend180_W0p8_R10__dae6d837_430000_157350:
+    component: gpdk.cells.pcms.cdsem_bend180
     settings:
       bend90: bend_circular
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       radius: 10
       straight: straight
       text: text_rectangular
       text_size: 1
       wg_length: 420
       width: 0.8
-  cdsem_bend180_6:
-    component: cdsem_bend180
-    info: {}
+  cdsem_bend180_W1_R10_WL_7aaf2f7e_430000_183750:
+    component: gpdk.cells.pcms.cdsem_bend180
     settings:
       bend90: bend_circular
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       radius: 10
       straight: straight
       text: text_rectangular
       text_size: 1
       wg_length: 420
       width: 1
-  cdsem_straight:
-    component: cdsem_straight
-    info: {}
+  cdsem_straight_W0p4_0p4_870806e2_0_0:
+    component: gpdk.cells.pcms.cdsem_straight
     settings:
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length: 420
       positions: null
       spacing: 7
@@ -88,42 +228,31 @@ instances:
       - 0.6
       - 0.8
       - 1
-  cdsem_straight_density:
-    component: cdsem_straight_density
-    info: {}
+  cdsem_straight_density__0d62a8f8_0_220770:
+    component: gpdk.cells.pcms.cdsem_straight_density
     settings:
-      cross_section: strip
-      gaps:
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      label: DL
-      length: 420
-      text: text_rectangular
-      text_size: 1
-      widths:
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-      - 0.28
-  cdsem_straight_density2:
-    component: cdsem_straight_density
-    info: {}
-    settings:
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       gaps:
       - 0.32
       - 0.32
@@ -150,11 +279,82 @@ instances:
       - 0.32
       - 0.32
       - 0.32
-  cdsem_straight_density3:
-    component: cdsem_straight_density
-    info: {}
+  cdsem_straight_density__c8ebeae8_0_199750:
+    component: gpdk.cells.pcms.cdsem_straight_density
     settings:
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      gaps:
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      label: DL
+      length: 420
+      text: text_rectangular
+      text_size: 1
+      widths:
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+      - 0.28
+  cdsem_straight_density__ef8b4a4f_0_210070:
+    component: gpdk.cells.pcms.cdsem_straight_density
+    settings:
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       gaps:
       - 0.3
       - 0.3
@@ -183,54 +383,34 @@ instances:
       - 0.3
 nets: []
 placements:
-  cdsem_bend180:
-    mirror: false
-    rotation: 0
-    x: 430
-    y: 80.625
-  cdsem_bend180_2:
-    mirror: false
-    rotation: 0
-    x: 430
-    y: 55.2
-  cdsem_bend180_3:
-    mirror: false
-    rotation: 0
-    x: 430
-    y: 106.1
-  cdsem_bend180_4:
-    mirror: false
-    rotation: 0
-    x: 430
-    y: 131.65
-  cdsem_bend180_5:
-    mirror: false
-    rotation: 0
-    x: 430
-    y: 157.35
-  cdsem_bend180_6:
-    mirror: false
-    rotation: 0
-    x: 430
-    y: 183.75
-  cdsem_straight:
-    mirror: false
-    rotation: 0
+  cdsem_bend180_W0p45_R10_f69838ba_430000_80625:
+    x: 0.2
+    y: 0.16
+  cdsem_bend180_W0p4_R10__70d530db_430000_55200:
+    x: 0.2
+    y: 0
+  cdsem_bend180_W0p5_R10__f24320ea_430000_106100:
+    x: 0.2
+    y: 0.32
+  cdsem_bend180_W0p6_R10__54cd1e55_430000_131650:
+    x: 0.2
+    y: 0.48
+  cdsem_bend180_W0p8_R10__dae6d837_430000_157350:
+    x: 0.2
+    y: 0.64
+  cdsem_bend180_W1_R10_WL_7aaf2f7e_430000_183750:
+    x: 0.2
+    y: 0.8
+  cdsem_straight_W0p4_0p4_870806e2_0_0:
     x: 0
     y: 0
-  cdsem_straight_density:
-    mirror: false
-    rotation: 0
+  cdsem_straight_density__0d62a8f8_0_220770:
     x: 0
-    y: 199.75
-  cdsem_straight_density2:
-    mirror: false
-    rotation: 0
+    y: 1.12
+  cdsem_straight_density__c8ebeae8_0_199750:
     x: 0
-    y: 220.77
-  cdsem_straight_density3:
-    mirror: false
-    rotation: 0
+    y: 0.8
+  cdsem_straight_density__ef8b4a4f_0_210070:
     x: 0
-    y: 210.07
+    y: 0.96
 ports: {}

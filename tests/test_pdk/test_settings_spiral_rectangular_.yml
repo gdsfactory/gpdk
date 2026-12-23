@@ -1,8 +1,8 @@
 info: {}
-name: spiral_rectangular_NT4_W1_SL10_P3_LWG
+name: spiral_rectangular_NT4__740ea36b
 settings:
   layer: WG
   n_turns: 4
-  pitch: 3
-  start_length: 10
-  width: 1
+  pitch: 3.0
+  start_length: 10.0
+  width: 1.0

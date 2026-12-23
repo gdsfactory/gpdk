@@ -6,28 +6,20 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+
 import gdsfactory as gf
+import numpy
 from gdsfactory import components as _components
-from gdsfactory.components.tapers.taper_adiabatic import (
-    neff_TE1550SOI_220nm as _default_neff_TE1550SOI_220nm,
-)
-from gdsfactory.components.tapers.taper_from_csv import (
-    data as _default_data,
-)
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    taper_schematic,
-    transition_schematic,
-)
 
-
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
+@gf.cell
 def ramp(
     length: float = 10.0,
     width1: float = 5.0,
     width2: float | None = 8.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Return a ramp component.
 
@@ -38,6 +30,9 @@ def ramp(
         width1: Width of the start of the ramp section.
         width2: Width of the end of the ramp section (defaults to width1).
         layer: Specific layer to put polygon geometry on.
+
+    Notes:
+        A one-sided taper: flat along y=0, from `width1` to `width2`.
     """
     return _components.ramp(
         length=length,
@@ -47,20 +42,23 @@ def ramp(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
+@gf.cell
 def taper(
     length: float = 10.0,
     width1: float = 0.5,
-    width2: float | None = None,
-    layer: LayerSpec | None = None,
+    width2: float | None = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "",
     port: Port | None = None,
     with_two_ports: bool = True,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     port_names: tuple[str, str] = ("o1", "o2"),
     port_types: tuple[str, str] = ("optical", "optical"),
     with_bbox: bool = True,
 ) -> gf.Component:
-    r"""Linear taper, which tapers only the main cross section section.
+    r"""Linear taper with a physical cross-section at each end.
 
     Args:
         length: taper length.
@@ -68,12 +66,20 @@ def taper(
         width2: width of the east/right port. Defaults to width1.
         layer: layer for the taper.
         port: can taper from a port instead of defining width1.
-        with_two_ports: includes a second port.
-            False for terminator and edge coupler fiber interface.
+        with_two_ports: includes a second port. False for terminator and edge coupler fiber interface.
         cross_section: specification (CrossSection, string, CrossSectionFactory dict).
         port_names: input and output port names. Second name only used if with_two_ports.
         port_types: input and output port types. Second type only used if with_two_ports.
         with_bbox: box in bbox_layers and bbox_offsets to avoid DRC sharp edges.
+
+    Notes:
+        A linear taper from `width1` to `width2` (0 means `width1`), on the core
+        layer of `cross_section` (or `layer`). Bands spanning the spine grow or
+        shrink with the core; side bands stay fixed. Scalar widths snap to the
+        2x grid. A given `port` supplies its actual input width instead.
+        `with_bbox` is accepted but has no effect: gdsfactory10's profiles
+        carry no bounding-box sections, so there is nothing to draw (and
+        gdsfactory9's default `strip` adds none either).
     """
     return _components.taper(
         length=length,
@@ -89,33 +95,25 @@ def taper(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
-def taper_0p5_to_3_l36(
-    filepath: Path = _default_data / "taper_strip_0p5_3_36.csv",
-    cross_section: CrossSectionSpec = "strip",
-) -> gf.Component:
-    r"""Returns taper from CSV file.
-
-    Args:
-        filepath: for CSV file.
-        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-    """
-    return _components.taper_0p5_to_3_l36(
-        filepath=filepath,
-        cross_section=cross_section,
-    )
+@gf.cell
+def taper_0p5_to_3_l36() -> gf.Component:
+    r"""`taper_from_csv` on gdsfactory9's `taper_strip_0p5_3_36`."""
+    return _components.taper_0p5_to_3_l36()
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
+@gf.cell
 def taper_adiabatic(
     width1: float = 0.5,
     width2: float = 5.0,
     length: float = 0,
-    neff_w: Callable[[float], float] = _default_neff_TE1550SOI_220nm,
+    neff_w: collections.abc.Callable[..., float | numpy.ndarray] | None = None,
     alpha: float = 1,
     wavelength: float = 1.55,
     npoints: int = 200,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     max_length: float = 200,
 ) -> gf.Component:
     r"""Returns a straight adiabatic_taper from an effective index callable.
@@ -124,12 +122,8 @@ def taper_adiabatic(
         width1: initial width.
         width2: final width.
         length: 0 uses the optimized length, and otherwise the optimal shape is compressed/stretched to the specified length.
-        neff_w: a callable that returns the effective index as a function of width
-                - By default, will use a compact model of neff(y) for fundamental 1550 nm TE mode of 220nm-thick core with 3.45 index, fully clad with 1.44 index. Many coefficients are needed to capture the behaviour.
-        alpha: parameter that scales the rate of width change.
-                - closer to 0 means longer and more adiabatic;
-                - 1 is the intuitive limit beyond which higher order modes are excited;
-                - [2] reports good performance up to 1.4 for fundamental TE in SOI (for multiple core thicknesses)
+        neff_w: a callable that returns the effective index as a function of width - By default, will use a compact model of neff(y) for fundamental 1550 nm TE mode of 220nm-thick core with 3.45 index, fully clad with 1.44 index. Many coefficients are needed to capture the behaviour.
+        alpha: parameter that scales the rate of width change. - closer to 0 means longer and more adiabatic; - 1 is the intuitive limit beyond which higher order modes are excited; - [2] reports good performance up to 1.4 for fundamental TE in SOI (for multiple core thicknesses)
         wavelength: wavelength in um.
         npoints: number of points for sampling.
         cross_section: cross_section specification.
@@ -139,6 +133,12 @@ def taper_adiabatic(
         [1] Burns, W. K., et al. "Optical waveguide parabolic coupling horns." Appl. Phys. Lett., vol. 30, no. 1, 1 Jan. 1977, pp. 28-30, doi:10.1063/1.89199.
         [2] Fu, Yunfei, et al. "Efficient adiabatic silicon-on-insulator waveguide taper." Photonics Res., vol. 2, no. 3, 1 June 2014, pp. A41-A44, doi:10.1364/PRJ.2.000A41.
         npoints: number of points for sampling
+
+    Notes:
+        An adiabatic taper from `width1` to `width2` following the optimal
+        curve of the built-in effective-index model `neff_TE1550SOI_220nm`.
+        `length` 0 uses the curve's own length; otherwise the shape is stretched
+        to it.
     """
     return _components.taper_adiabatic(
         width1=width1,
@@ -153,15 +153,22 @@ def taper_adiabatic(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=transition_schematic)
+@gf.cell
 def taper_cross_section(
-    cross_section1: CrossSectionSpec = "strip_rib_tip",
-    cross_section2: CrossSectionSpec = "rib2",
-    length: float = 10,
+    cross_section1: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip_rib_tip",
+    cross_section2: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "rib2",
+    length: float = 10.0,
     npoints: int = 100,
     linear: bool = False,
     width_type: str = "sine",
-    exclude_layers: LayerSpecs | None = None,
+    exclude_layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue]
+    | None = None,
 ) -> gf.Component:
     r"""Returns taper transition between cross_section1 and cross_section2.
 
@@ -172,8 +179,7 @@ def taper_cross_section(
         npoints: number of points.
         linear: shape of the transition, sine when False.
         width_type: shape of the transition ONLY IF linear is False
-        exclude_layers: layers to exclude from the transition.
-            Sections on these layers will be omitted from the component.
+        exclude_layers: layers to exclude from the transition. Sections on these layers will be omitted from the component.
 
     ```text
                            _____________________
@@ -185,6 +191,13 @@ def taper_cross_section(
                          \
                           \_____________________
     ```
+
+    Notes:
+        A transition from `cross_section1` to `cross_section2` over `length`:
+        each band's width and centre change by `width_type` (`sine`, `linear` or
+        `parabolic`; `linear` True forces linear). Cores pair in profile order.
+        Auxiliary bands pair by layer and occurrence. `exclude_layers` omits
+        only auxiliary bands. The same profile at both ends is a straight.
     """
     return _components.taper_cross_section(
         cross_section1=cross_section1,
@@ -197,27 +210,26 @@ def taper_cross_section(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=transition_schematic)
+@gf.cell
 def taper_cross_section_linear(
-    cross_section1: CrossSectionSpec = "strip_rib_tip",
-    cross_section2: CrossSectionSpec = "rib2",
-    length: float = 10,
+    cross_section1: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip_rib_tip",
+    cross_section2: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "rib2",
+    length: float = 10.0,
     npoints: int = 2,
-    linear: bool = True,
-    width_type: str = "sine",
-    exclude_layers: LayerSpecs | None = None,
 ) -> gf.Component:
-    r"""Returns taper transition between cross_section1 and cross_section2.
+    r"""A `taper_cross_section` that changes linearly, sampled at its ends.
 
     Args:
         cross_section1: start cross_section factory.
         cross_section2: end cross_section factory.
         length: transition length.
         npoints: number of points.
-        linear: shape of the transition, sine when False.
-        width_type: shape of the transition ONLY IF linear is False
-        exclude_layers: layers to exclude from the transition.
-            Sections on these layers will be omitted from the component.
 
     ```text
                            _____________________
@@ -235,33 +247,29 @@ def taper_cross_section_linear(
         cross_section2=cross_section2,
         length=length,
         npoints=npoints,
-        linear=linear,
-        width_type=width_type,
-        exclude_layers=exclude_layers,
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=transition_schematic)
+@gf.cell
 def taper_cross_section_parabolic(
-    cross_section1: CrossSectionSpec = "strip_rib_tip",
-    cross_section2: CrossSectionSpec = "rib2",
-    length: float = 10,
+    cross_section1: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip_rib_tip",
+    cross_section2: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "rib2",
+    length: float = 10.0,
     npoints: int = 101,
-    linear: bool = False,
-    width_type: str = "parabolic",
-    exclude_layers: LayerSpecs | None = None,
 ) -> gf.Component:
-    r"""Returns taper transition between cross_section1 and cross_section2.
+    r"""A `taper_cross_section` that changes as a square root.
 
     Args:
         cross_section1: start cross_section factory.
         cross_section2: end cross_section factory.
         length: transition length.
         npoints: number of points.
-        linear: shape of the transition, sine when False.
-        width_type: shape of the transition ONLY IF linear is False
-        exclude_layers: layers to exclude from the transition.
-            Sections on these layers will be omitted from the component.
 
     ```text
                            _____________________
@@ -279,33 +287,29 @@ def taper_cross_section_parabolic(
         cross_section2=cross_section2,
         length=length,
         npoints=npoints,
-        linear=linear,
-        width_type=width_type,
-        exclude_layers=exclude_layers,
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=transition_schematic)
+@gf.cell
 def taper_cross_section_sine(
-    cross_section1: CrossSectionSpec = "strip_rib_tip",
-    cross_section2: CrossSectionSpec = "rib2",
-    length: float = 10,
+    cross_section1: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip_rib_tip",
+    cross_section2: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "rib2",
+    length: float = 10.0,
     npoints: int = 101,
-    linear: bool = False,
-    width_type: str = "sine",
-    exclude_layers: LayerSpecs | None = None,
 ) -> gf.Component:
-    r"""Returns taper transition between cross_section1 and cross_section2.
+    r"""A `taper_cross_section` that changes as a half cosine.
 
     Args:
         cross_section1: start cross_section factory.
         cross_section2: end cross_section factory.
         length: transition length.
         npoints: number of points.
-        linear: shape of the transition, sine when False.
-        width_type: shape of the transition ONLY IF linear is False
-        exclude_layers: layers to exclude from the transition.
-            Sections on these layers will be omitted from the component.
 
     ```text
                            _____________________
@@ -323,72 +327,59 @@ def taper_cross_section_sine(
         cross_section2=cross_section2,
         length=length,
         npoints=npoints,
-        linear=linear,
-        width_type=width_type,
-        exclude_layers=exclude_layers,
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
+@gf.cell
 def taper_electrical(
     length: float = 10.0,
     width1: float = 0.5,
     width2: float | None = None,
-    layer: LayerSpec | None = None,
-    port: Port | None = None,
-    with_two_ports: bool = True,
-    cross_section: CrossSectionSpec = "metal_routing",
-    port_names: tuple[str, str] = ("e1", "e2"),
-    port_types: tuple[str, str] = ("electrical", "electrical"),
-    with_bbox: bool = True,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "metal_routing",
 ) -> gf.Component:
-    r"""Linear taper, which tapers only the main cross section section.
+    r"""A `taper` on the metal profile with `e1`/`e2` ports, as gdsfactory9's `taper_electrical`; `width2=None` means the same width as `width1`.
 
     Args:
         length: taper length.
         width1: width of the west/left port.
         width2: width of the east/right port. Defaults to width1.
-        layer: layer for the taper.
-        port: can taper from a port instead of defining width1.
-        with_two_ports: includes a second port.
-            False for terminator and edge coupler fiber interface.
         cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-        port_names: input and output port names. Second name only used if with_two_ports.
-        port_types: input and output port types. Second type only used if with_two_ports.
-        with_bbox: box in bbox_layers and bbox_offsets to avoid DRC sharp edges.
     """
     return _components.taper_electrical(
         length=length,
         width1=width1,
         width2=width2,
-        layer=layer,
-        port=port,
-        with_two_ports=with_two_ports,
         cross_section=cross_section,
-        port_names=port_names,
-        port_types=port_types,
-        with_bbox=with_bbox,
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
+@gf.cell
 def taper_from_csv(
-    filepath: Path = _default_data / "taper_strip_0p5_3_36.csv",
-    cross_section: CrossSectionSpec = "strip",
+    name: str = "taper_strip_0p5_3_36",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    filepath: str | None = None,
 ) -> gf.Component:
     r"""Returns taper from CSV file.
 
     Args:
-        filepath: for CSV file.
-        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
+        name: see :func:`gdsfactory.components.tapers.taper_from_csv.taper_from_csv` for details.
+        cross_section: see :func:`gdsfactory.components.tapers.taper_from_csv.taper_from_csv` for details.
+        filepath: see :func:`gdsfactory.components.tapers.taper_from_csv.taper_from_csv` for details.
     """
     return _components.taper_from_csv(
-        filepath=filepath,
+        name=name,
         cross_section=cross_section,
+        filepath=filepath,
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
+@gf.cell
 def taper_hecken(
     length: float = 200,
     B: float = 4.0091,
@@ -397,10 +388,10 @@ def taper_hecken(
     Lk_per_sq: float = 2.5e-10,
     Z1: float | None = 50,
     Z2: float | None = 100,
-    width1: float | None = None,
-    width2: float | None = None,
+    width1: float | None = 0.0,
+    width2: float | None = 0.0,
     num_pts: int = 100,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Creates a Hecken-tapered microstrip.
 
@@ -419,6 +410,12 @@ def taper_hecken(
 
     Returns:
         Component containing a Hecken-tapered microstrip.
+
+    Notes:
+        A Hecken-tapered microstrip matching `Z1` to `Z2` over `length`; the
+        width profile follows the Hecken impedance taper, corrected for the
+        microstrip's varying velocity. `width1`/`width2` fix the ends' widths
+        instead of their impedances.
     """
     return _components.taper_hecken(
         length=length,
@@ -435,14 +432,14 @@ def taper_hecken(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
+@gf.cell
 def taper_meander(
     x_taper: tuple[float, ...] | None = None,
     w_taper: tuple[float, ...] | None = None,
-    meander_length: float = 1000,
-    spacing_factor: float = 3,
+    meander_length: float = 1000.0,
+    spacing_factor: float = 3.0,
     min_spacing: float = 0.5,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Create a meander from arrays of x-positions and widths.
 
@@ -458,6 +455,11 @@ def taper_meander(
 
     Returns:
         Component containing the meandered taper.
+
+    Notes:
+        A long taper following `x_taper`/`w_taper`'s width profile (widths 1, 5,
+        10, 5, 2, 1 at x 1 to 50 when unset), folded into straight sections of
+        `meander_length` joined by `taper_meander_arc`s.
     """
     return _components.taper_meander(
         x_taper=x_taper,
@@ -469,16 +471,77 @@ def taper_meander(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=transition_schematic)
+@gf.cell
+def taper_meander_arc(
+    radius: float = 10.0,
+    width1: float = 1.0,
+    width2: float = 2.0,
+    theta: float = 45.0,
+    angle_resolution: float = 2.5,
+    layer: tuple[int, int] | str | LayerValue = "WG",
+) -> gf.Component:
+    r"""One turn of `taper_meander`: an arc of `width1` through `theta`. As gdsfactory9's, `o2` sits at the centre of the arc's bounding box and faces `theta + 90` degrees, and has width `width2`.
+
+    Args:
+        radius: radius of the arc.
+        width1: width at the start.
+        width2: width at the end.
+        theta: angle of the turn in degrees.
+        angle_resolution: degrees per point.
+        layer: layer to draw on.
+    """
+    return _components.taper_meander_arc(
+        radius=radius,
+        width1=width1,
+        width2=width2,
+        theta=theta,
+        angle_resolution=angle_resolution,
+        layer=layer,
+    )
+
+
+@gf.cell
+def taper_meander_section(
+    x_start: float = 1.0,
+    x_end: float = 11.0,
+    num_pts: int = 30,
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    x_taper: collections.abc.Sequence[float] | None = None,
+    w_taper: collections.abc.Sequence[float] | None = None,
+) -> gf.Component:
+    r"""One straight section of `taper_meander`: `x_taper`/`w_taper`'s widths from `x_start` to `x_end`, linearly (the default profile when unset), laid from the origin.
+
+    Args:
+        x_start: start of the section in x.
+        x_end: end of the section in x.
+        num_pts: number of points.
+        layer: layer to draw on.
+        x_taper: x positions of the width profile.
+        w_taper: widths at `x_taper`.
+    """
+    return _components.taper_meander_section(
+        x_start=x_start,
+        x_end=x_end,
+        num_pts=num_pts,
+        layer=layer,
+        x_taper=x_taper,
+        w_taper=w_taper,
+    )
+
+
+@gf.cell
 def taper_nc_sc(
-    width1: float = 1,
+    width1: float = 1.0,
     width2: float = 0.5,
-    length: float = 20,
-    layer_wg: LayerSpec = "WG",
-    layer_nitride: LayerSpec = "WGN",
+    length: float = 20.0,
+    layer_wg: tuple[int, int] | str | LayerValue = "WG",
+    layer_nitride: tuple[int, int] | str | LayerValue = "WGN",
     width_tip_nitride: float = 0.15,
     width_tip_silicon: float = 0.15,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Taper from nitride to strip.
 
@@ -491,6 +554,10 @@ def taper_nc_sc(
         width_tip_nitride: tip width for nitride.
         width_tip_silicon: tip width for strip.
         cross_section: cross_section specification.
+
+    Notes:
+        A nitride-to-silicon transition: `taper_sc_nc` mirrored, from nitride
+        `width1` at x=-`length` to silicon `width2` at the origin.
     """
     return _components.taper_nc_sc(
         width1=width1,
@@ -504,14 +571,14 @@ def taper_nc_sc(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
+@gf.cell
 def taper_parabolic(
-    length: float = 20,
+    length: float = 20.0,
     width1: float = 0.5,
     width2: float = 5.0,
     exp: float = 0.5,
     npoints: int = 100,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a parabolic_taper.
 
@@ -522,6 +589,9 @@ def taper_parabolic(
         exp: exponent.
         npoints: number of points.
         layer: layer spec.
+
+    Notes:
+        A taper whose width grows as `width1 + (width2 - width1) * t**exp`.
     """
     return _components.taper_parabolic(
         length=length,
@@ -533,16 +603,19 @@ def taper_parabolic(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=transition_schematic)
+@gf.cell
 def taper_sc_nc(
     width1: float = 0.5,
-    width2: float = 1,
-    length: float = 20,
-    layer_wg: LayerSpec = "WG",
-    layer_nitride: LayerSpec = "WGN",
+    width2: float = 1.0,
+    length: float = 20.0,
+    layer_wg: tuple[int, int] | str | LayerValue = "WG",
+    layer_nitride: tuple[int, int] | str | LayerValue = "WGN",
     width_tip_nitride: float = 0.15,
     width_tip_silicon: float = 0.15,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Taper from strip to nitride.
 
@@ -555,6 +628,11 @@ def taper_sc_nc(
         width_tip_nitride: tip width for nitride.
         width_tip_silicon: tip width for strip.
         cross_section: cross_section specification.
+
+    Notes:
+        A silicon-to-nitride transition: silicon `width1` tapers to a
+        `width_tip_silicon` tip while nitride grows from `width_tip_nitride` to
+        `width2`; the far port is on the nitride.
     """
     return _components.taper_sc_nc(
         width1=width1,
@@ -568,20 +646,25 @@ def taper_sc_nc(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=transition_schematic)
+@gf.cell
 def taper_strip_to_ridge(
     length: float = 10.0,
     width1: float = 0.5,
     width2: float = 0.5,
     w_slab1: float = 0.15,
     w_slab2: float = 6.0,
-    layer_wg: LayerSpec = "WG",
-    layer_slab: LayerSpec = "SLAB90",
-    cross_section: CrossSectionSpec = "strip",
+    layer_wg: tuple[int, int] | str | LayerValue = "WG",
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB90",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     use_slab_port: bool = False,
-    slab_port_layer: LayerSpec | None = None,
+    slab_port_layer: tuple[int, int] | str | LayerValue | None = None,
 ) -> gf.Component:
     r"""Linear taper from strip to rib.
+
+    Ports carry both waveguide and slab sections for geometry-matched extensions.
 
     Args:
         length: taper length (um).
@@ -605,6 +688,12 @@ def taper_strip_to_ridge(
                     \            |
                      \__________________________
     ```
+
+    Notes:
+        A strip-to-rib transition: the core tapers `width1` -> `width2` while a
+        slab grows `w_slab1` -> `w_slab2` under it. The `o2` port carries the core
+        profile by default; `use_slab_port` puts the slab taper's own profile on it,
+        and `slab_port_layer` overrides the layer of that profile.
     """
     return _components.taper_strip_to_ridge(
         length=length,
@@ -620,17 +709,19 @@ def taper_strip_to_ridge(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=transition_schematic)
+@gf.cell
 def taper_strip_to_ridge_trenches(
     length: float = 10.0,
     width: float = 0.5,
     slab_offset: float = 3.0,
     trench_width: float = 2.0,
-    trench_layer: LayerSpec = "DEEP_ETCH",
-    layer_wg: LayerSpec = "WG",
+    trench_layer: tuple[int, int] | str | LayerValue = "DEEP_ETCH",
+    layer_wg: tuple[int, int] | str | LayerValue = "WG",
     trench_offset: float = 0.1,
 ) -> gf.Component:
     r"""Defines taper using trenches to define the etch.
+
+    Ports carry the core, surrounding waveguide, and both trench sections.
 
     Args:
         length: in um.
@@ -640,6 +731,10 @@ def taper_strip_to_ridge_trenches(
         trench_layer: trench layer.
         layer_wg: waveguide layer.
         trench_offset: after waveguide in um.
+
+    Notes:
+        A taper whose etch is defined by trenches, as gdsfactory9's
+        `taper_strip_to_ridge_trenches`.
     """
     return _components.taper_strip_to_ridge_trenches(
         length=length,
@@ -652,20 +747,20 @@ def taper_strip_to_ridge_trenches(
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=transition_schematic)
+@gf.cell
 def taper_strip_to_slab150(
     length: float = 10.0,
     width1: float = 0.5,
     width2: float = 0.5,
     w_slab1: float = 0.15,
     w_slab2: float = 6.0,
-    layer_wg: LayerSpec = "WG",
-    layer_slab: LayerSpec = "SLAB150",
-    cross_section: CrossSectionSpec = "strip",
-    use_slab_port: bool = False,
-    slab_port_layer: LayerSpec | None = None,
+    layer_wg: tuple[int, int] | str | LayerValue = "WG",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Linear taper from strip to rib.
+    r"""A `taper_strip_to_ridge` on `SLAB150`, as gdsfactory9's alias.
 
     Args:
         length: taper length (um).
@@ -674,10 +769,7 @@ def taper_strip_to_slab150(
         w_slab1: slab width in um.
         w_slab2: slab width in um.
         layer_wg: for input waveguide.
-        layer_slab: for output waveguide with slab.
         cross_section: for input waveguide.
-        use_slab_port: if True adds a second port for the slab.
-        slab_port_layer: if specified, overrides the layer for the slab port.
 
     ```text
                       __________________________
@@ -697,96 +789,64 @@ def taper_strip_to_slab150(
         w_slab1=w_slab1,
         w_slab2=w_slab2,
         layer_wg=layer_wg,
-        layer_slab=layer_slab,
         cross_section=cross_section,
-        use_slab_port=use_slab_port,
-        slab_port_layer=slab_port_layer,
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
-def taper_w10_l100(
-    filepath: Path = _default_data / "taper_strip_0p5_10_100.csv",
-    cross_section: CrossSectionSpec = "strip",
+@gf.cell
+def taper_terminator(
+    length: float = 10.0,
+    width1: float = 0.5,
+    width2: float = 0.1,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Returns taper from CSV file.
+    r"""A `taper` ending at `0.1`, as gdsfactory9's `taper_terminator`.
 
     Args:
-        filepath: for CSV file.
+        length: taper length.
+        width1: width of the west/left port.
+        width2: width of the east/right port. Defaults to width1.
         cross_section: specification (CrossSection, string, CrossSectionFactory dict).
     """
-    return _components.taper_w10_l100(
-        filepath=filepath,
+    return _components.taper_terminator(
+        length=length,
+        width1=width1,
+        width2=width2,
         cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
-def taper_w10_l150(
-    filepath: Path = _default_data / "taper_strip_0p5_10_150.csv",
-    cross_section: CrossSectionSpec = "strip",
-) -> gf.Component:
-    r"""Returns taper from CSV file.
-
-    Args:
-        filepath: for CSV file.
-        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-    """
-    return _components.taper_w10_l150(
-        filepath=filepath,
-        cross_section=cross_section,
-    )
+@gf.cell
+def taper_w10_l100() -> gf.Component:
+    r"""`taper_from_csv` on gdsfactory9's `taper_strip_0p5_10_100`."""
+    return _components.taper_w10_l100()
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
-def taper_w10_l200(
-    filepath: Path = _default_data / "taper_strip_0p5_10_200.csv",
-    cross_section: CrossSectionSpec = "strip",
-) -> gf.Component:
-    r"""Returns taper from CSV file.
-
-    Args:
-        filepath: for CSV file.
-        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-    """
-    return _components.taper_w10_l200(
-        filepath=filepath,
-        cross_section=cross_section,
-    )
+@gf.cell
+def taper_w10_l150() -> gf.Component:
+    r"""`taper_from_csv` on gdsfactory9's `taper_strip_0p5_10_150`."""
+    return _components.taper_w10_l150()
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
-def taper_w11_l200(
-    filepath: Path = _default_data / "taper_strip_0p5_11_200.csv",
-    cross_section: CrossSectionSpec = "strip",
-) -> gf.Component:
-    r"""Returns taper from CSV file.
-
-    Args:
-        filepath: for CSV file.
-        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-    """
-    return _components.taper_w11_l200(
-        filepath=filepath,
-        cross_section=cross_section,
-    )
+@gf.cell
+def taper_w10_l200() -> gf.Component:
+    r"""`taper_from_csv` on gdsfactory9's `taper_strip_0p5_10_200`."""
+    return _components.taper_w10_l200()
 
 
-@gf.cell(tags=["tapers"], schematic_function=taper_schematic)
-def taper_w12_l200(
-    filepath: Path = _default_data / "taper_strip_0p5_12_200.csv",
-    cross_section: CrossSectionSpec = "strip",
-) -> gf.Component:
-    r"""Returns taper from CSV file.
+@gf.cell
+def taper_w11_l200() -> gf.Component:
+    r"""`taper_from_csv` on gdsfactory9's `taper_strip_0p5_11_200`."""
+    return _components.taper_w11_l200()
 
-    Args:
-        filepath: for CSV file.
-        cross_section: specification (CrossSection, string, CrossSectionFactory dict).
-    """
-    return _components.taper_w12_l200(
-        filepath=filepath,
-        cross_section=cross_section,
-    )
+
+@gf.cell
+def taper_w12_l200() -> gf.Component:
+    r"""`taper_from_csv` on gdsfactory9's `taper_strip_0p5_12_200`."""
+    return _components.taper_w12_l200()
 
 
 __all__ = [
@@ -802,12 +862,15 @@ __all__ = [
     "taper_from_csv",
     "taper_hecken",
     "taper_meander",
+    "taper_meander_arc",
+    "taper_meander_section",
     "taper_nc_sc",
     "taper_parabolic",
     "taper_sc_nc",
     "taper_strip_to_ridge",
     "taper_strip_to_ridge_trenches",
     "taper_strip_to_slab150",
+    "taper_terminator",
     "taper_w10_l100",
     "taper_w10_l150",
     "taper_w10_l200",

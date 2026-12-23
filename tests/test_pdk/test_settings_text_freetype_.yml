@@ -1,8 +1,7 @@
 info: {}
-name: text_freetype_Ta_S10_Jleft_FOCRmApttf_LWG_LNone
+name: text_freetype_Ta_S10_Jl_a9453a35
 settings:
-  font: OCRmApttf
   justify: left
   layer: WG
-  size: 10
+  size: 10.0
   text: a

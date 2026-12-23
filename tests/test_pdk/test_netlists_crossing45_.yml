@@ -1,17 +1,6 @@
 instances:
-  bezier:
-    component: bezier
-    info:
-      end_angle: 0
-      length: 42.085
-      min_bend_radius: 44.312
-      route_info_length: 42.085
-      route_info_min_bend_radius: 44.312
-      route_info_n_bend_s: 1
-      route_info_strip_length: 42.085
-      route_info_type: strip
-      route_info_weight: 42.085
-      start_angle: 45
+  bezier_CP2p828_2p828_17_b8950aa3_-45255_-16971_A45_M:
+    component: gpdk.cells.bends.bezier
     settings:
       allow_min_radius_violation: false
       bend_radius_error_type: null
@@ -24,26 +13,36 @@ instances:
         - 20.027
       - - 40
         - 20
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       end_angle: 0
       npoints: 101
       start_angle: 45
       width: null
+      width_function: null
       with_manhattan_facing_angles: true
-    virtual: true
-  bezier2:
-    component: bezier
-    info:
-      end_angle: 0
-      length: 42.085
-      min_bend_radius: 44.312
-      route_info_length: 42.085
-      route_info_min_bend_radius: 44.312
-      route_info_n_bend_s: 1
-      route_info_strip_length: 42.085
-      route_info_type: strip
-      route_info_weight: 42.085
-      start_angle: 45
+  bezier_CP2p828_2p828_17_b8950aa3_-45255_16971_A315:
+    component: gpdk.cells.bends.bezier
     settings:
       allow_min_radius_violation: false
       bend_radius_error_type: null
@@ -56,26 +55,36 @@ instances:
         - 20.027
       - - 40
         - 20
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       end_angle: 0
       npoints: 101
       start_angle: 45
       width: null
+      width_function: null
       with_manhattan_facing_angles: true
-    virtual: true
-  bezier3:
-    component: bezier
-    info:
-      end_angle: 0
-      length: 42.085
-      min_bend_radius: 44.312
-      route_info_length: 42.085
-      route_info_min_bend_radius: 44.312
-      route_info_n_bend_s: 1
-      route_info_strip_length: 42.085
-      route_info_type: strip
-      route_info_weight: 42.085
-      start_angle: 45
+  bezier_CP2p828_2p828_17_b8950aa3_45255_-16971_A135:
+    component: gpdk.cells.bends.bezier
     settings:
       allow_min_radius_violation: false
       bend_radius_error_type: null
@@ -88,26 +97,36 @@ instances:
         - 20.027
       - - 40
         - 20
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       end_angle: 0
       npoints: 101
       start_angle: 45
       width: null
+      width_function: null
       with_manhattan_facing_angles: true
-    virtual: true
-  bezier4:
-    component: bezier
-    info:
-      end_angle: 0
-      length: 42.085
-      min_bend_radius: 44.312
-      route_info_length: 42.085
-      route_info_min_bend_radius: 44.312
-      route_info_n_bend_s: 1
-      route_info_strip_length: 42.085
-      route_info_type: strip
-      route_info_weight: 42.085
-      start_angle: 45
+  bezier_CP2p828_2p828_17_b8950aa3_45255_16971_A225_M:
+    component: gpdk.cells.bends.bezier
     settings:
       allow_min_radius_violation: false
       bend_radius_error_type: null
@@ -120,56 +139,56 @@ instances:
         - 20.027
       - - 40
         - 20
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       end_angle: 0
       npoints: 101
       start_angle: 45
       width: null
+      width_function: null
       with_manhattan_facing_angles: true
-    virtual: true
-  crossing:
-    component: crossing
-    info: {}
-    settings:
-      arm: crossing_arm
-    virtual: true
-nets:
-- p1: bezier2,o2
-  p2: crossing,o4
-- p1: bezier3,o2
-  p2: crossing,o1
-- p1: bezier4,o2
-  p2: crossing,o3
-- p1: bezier,o2
-  p2: crossing,o2
+nets: []
 placements:
-  bezier:
-    mirror: false
-    rotation: 315
-    x: -45.255
-    y: 16.971
-  bezier2:
-    mirror: false
-    rotation: 135
-    x: 45.255
-    y: -16.971
-  bezier3:
+  bezier_CP2p828_2p828_17_b8950aa3_-45255_-16971_A45_M:
     mirror: true
-    rotation: 45
-    x: -45.255
-    y: -16.971
-  bezier4:
-    mirror: true
-    rotation: 225
-    x: 45.255
-    y: 16.971
-  crossing:
-    mirror: false
     rotation: 45
     x: 0
     y: 0
+  bezier_CP2p828_2p828_17_b8950aa3_-45255_16971_A315:
+    rotation: 315
+    x: 0
+    y: 0.16
+  bezier_CP2p828_2p828_17_b8950aa3_45255_-16971_A135:
+    rotation: 135
+    x: 0.2
+    y: 0
+  bezier_CP2p828_2p828_17_b8950aa3_45255_16971_A225_M:
+    mirror: true
+    rotation: 225
+    x: 0.2
+    y: 0.16
 ports:
-  o1: bezier2,o1
-  o2: bezier3,o1
-  o3: bezier4,o1
-  o4: bezier,o1
+  o1: bezier_CP2p828_2p828_17_b8950aa3_45255_-16971_A135,o1
+  o2: bezier_CP2p828_2p828_17_b8950aa3_-45255_-16971_A45_M,o1
+  o3: bezier_CP2p828_2p828_17_b8950aa3_45255_16971_A225_M,o1
+  o4: bezier_CP2p828_2p828_17_b8950aa3_-45255_16971_A315,o1

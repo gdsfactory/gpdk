@@ -1,12 +1,12 @@
 info: {}
-name: mzi_pads_center_PTstraight_heater_metal_PBstraight_heat_c5e36233
+name: mzi_pads_center_PTstrai_de0bd489
 settings:
   auto_taper: false
   cross_section: strip
   cross_section_metal: metal_routing
-  delta_length: 40
-  length_x: 500
-  length_y: 40
+  delta_length: 40.0
+  length_x: 500.0
+  length_y: 40.0
   mzi: mzi
   mzi_gnd_bot: bot_r_e2
   mzi_gnd_top: top_l_e2
@@ -15,7 +15,7 @@ settings:
   pad: pad_small
   pad_gnd_bot: e4_1_2
   pad_gnd_top: e2_1_2
-  pad_pitch: pad_pitch
+  pad_pitch: 100.0
   pad_sig_bot: e1_1_1
   pad_sig_top: e3_1_3
   ps_bot: straight_heater_metal

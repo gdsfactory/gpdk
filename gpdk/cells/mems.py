@@ -11,13 +11,13 @@ from gdsfactory import components as _components
 from gdsfactory.typings import *  # noqa: F403
 
 
-@gf.cell(tags=["mems"])
+@gf.cell
 def anchored_flexure(
     hinge_width: float = 0.3,
     hinge_length: float = 5.0,
     pad_width: float = 10.0,
     pad_length: float = 10.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Returns a flexure hinge between two pads.
@@ -31,6 +31,9 @@ def anchored_flexure(
         pad_length: length (horizontal) of each pad.
         layer: layer spec.
         port_type: port type for electrical ports.
+
+    Notes:
+        Two pads joined by a thin hinge, centred on the origin.
     """
     return _components.anchored_flexure(
         hinge_width=hinge_width,
@@ -42,14 +45,14 @@ def anchored_flexure(
     )
 
 
-@gf.cell(tags=["mems"])
+@gf.cell
 def bent_beam(
     beam_width: float = 1.0,
     beam_length: float = 40.0,
     bend_angle: float = 170.0,
     anchor_width: float = 5.0,
     anchor_length: float = 5.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Returns a V-shaped bent beam thermal actuator.
@@ -65,6 +68,10 @@ def bent_beam(
         anchor_length: length (horizontal) of each anchor pad.
         layer: layer spec.
         port_type: port type for electrical ports.
+
+    Notes:
+        A chevron: two `beam_length` arms meeting at `bend_angle` above the
+        origin, between two anchors.
     """
     return _components.bent_beam(
         beam_width=beam_width,
@@ -77,7 +84,7 @@ def bent_beam(
     )
 
 
-@gf.cell(tags=["mems"])
+@gf.cell
 def bolometer(
     absorber_width: float = 20.0,
     absorber_length: float = 20.0,
@@ -86,7 +93,7 @@ def bolometer(
     n_legs: int = 4,
     pad_width: float = 5.0,
     pad_length: float = 5.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Returns a bolometer thermal detector.
@@ -104,6 +111,10 @@ def bolometer(
         pad_length: length of each anchor pad.
         layer: layer spec.
         port_type: port type for electrical ports.
+
+    Notes:
+        A square absorber held by `n_legs` legs spread round it, each ending
+        in a pad with a port `e<i>`.
     """
     return _components.bolometer(
         absorber_width=absorber_width,
@@ -118,13 +129,13 @@ def bolometer(
     )
 
 
-@gf.cell(tags=["mems"])
+@gf.cell
 def cantilever(
     beam_width: float = 2.0,
     beam_length: float = 20.0,
     anchor_width: float = 5.0,
     anchor_length: float = 5.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Returns a simple cantilever beam with an anchor.
@@ -138,6 +149,10 @@ def cantilever(
         anchor_length: length (horizontal) of the anchor pad.
         layer: layer spec.
         port_type: port type for electrical ports.
+
+    Notes:
+        A beam reaching east from an anchor at the origin; ports `e1` at the
+        anchor and `e2` at the free tip.
     """
     return _components.cantilever(
         beam_width=beam_width,
@@ -149,7 +164,7 @@ def cantilever(
     )
 
 
-@gf.cell(tags=["mems"])
+@gf.cell
 def comb_drive(
     finger_width: float = 0.5,
     finger_length: float = 10.0,
@@ -162,7 +177,7 @@ def comb_drive(
     spring_length: float = 20.0,
     n_spring_folds: int = 4,
     anchor_size: float = 10.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a comb drive actuator with interdigitated fingers and folded springs.
 
@@ -183,6 +198,10 @@ def comb_drive(
         n_spring_folds: number of folds in each folded spring.
         anchor_size: size of each square anchor pad.
         layer: layer spec.
+
+    Notes:
+        A comb drive: a shuttle with fingers on both sides between fixed
+        combs, held by four folded springs ending in anchors.
     """
     return _components.comb_drive(
         finger_width=finger_width,
@@ -200,13 +219,13 @@ def comb_drive(
     )
 
 
-@gf.cell(tags=["mems"])
+@gf.cell
 def doubly_clamped_beam(
     beam_width: float = 1.0,
     beam_length: float = 30.0,
     anchor_width: float = 5.0,
     anchor_length: float = 5.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Returns a doubly clamped beam fixed at both ends.
@@ -220,6 +239,9 @@ def doubly_clamped_beam(
         anchor_length: length (horizontal) of each anchor pad.
         layer: layer spec.
         port_type: port type for electrical ports.
+
+    Notes:
+        A beam clamped by an anchor at each end, centred on the origin.
     """
     return _components.doubly_clamped_beam(
         beam_width=beam_width,
@@ -231,7 +253,7 @@ def doubly_clamped_beam(
     )
 
 
-@gf.cell(tags=["mems"])
+@gf.cell
 def folded_spring(
     beam_width: float = 0.5,
     beam_length: float = 20.0,
@@ -239,7 +261,7 @@ def folded_spring(
     fold_gap: float = 1.0,
     anchor_width: float = 5.0,
     anchor_length: float = 3.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Returns a folded flexure spring (serpentine meander).
@@ -256,6 +278,10 @@ def folded_spring(
         anchor_length: length (vertical) of the anchor pads.
         layer: layer spec.
         port_type: port type for electrical ports.
+
+    Notes:
+        A serpentine of `n_folds` beams from an anchor below the origin (`e1`)
+        to an anchor on top (`e2`).
     """
     return _components.folded_spring(
         beam_width=beam_width,
@@ -269,14 +295,14 @@ def folded_spring(
     )
 
 
-@gf.cell(tags=["mems"])
+@gf.cell
 def gear(
     n_teeth: int = 20,
     module_size: float = 2.0,
     pressure_angle: float = 20.0,
-    hub_radius: float | None = None,
+    hub_radius: float | None = 0.0,
     hub_hole_radius: float = 0.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a gear with simplified trapezoidal teeth.
 
@@ -287,6 +313,10 @@ def gear(
         hub_radius: radius of the central hub disc. Defaults to root_radius * 0.6.
         hub_hole_radius: radius of a center hole (0 to disable).
         layer: layer spec.
+
+    Notes:
+        A spur gear of `n_teeth` trapezoidal teeth over a hub disk (`hub_radius`
+        0 means 0.6 of the root radius).
     """
     return _components.gear(
         n_teeth=n_teeth,

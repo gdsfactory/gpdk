@@ -1,9 +1,11 @@
 info:
   length: 65.429
-name: bend_s_offset_O40_R10_CSstrip_WNone_WENone_P1_WAFFalse__bd42f145
+name: bend_s_offset_O40_R0_CS_4d8b35dd
 settings:
   cross_section: strip
-  offset: 40
+  npoints: 0
+  offset: 40.0
   p: 1
-  radius: 10
+  radius: 0.0
+  width: 0.0
   with_arc_floorplan: false

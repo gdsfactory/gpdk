@@ -6,8 +6,8 @@ info:
   ysize: 0.7
 name: via3_S0p7_0p7_E1_P2
 settings:
-  enclosure: 1
-  pitch: 2
+  enclosure: 1.0
+  pitch: 2.0
   size:
   - 0.7
   - 0.7

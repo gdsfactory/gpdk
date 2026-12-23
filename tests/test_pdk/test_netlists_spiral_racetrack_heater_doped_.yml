@@ -1,13 +1,84 @@
 instances:
-  spiral_racetrack:
-    component: spiral_racetrack
-    info:
-      length: 1723.876
+  _electrical_straight_L30_CSnpp_0_12000:
+    component: gdsfactory.components.spirals.spiral_heater._electrical_straight
+    settings:
+      cross_section:
+        definition: gdsfactory.cross_section.presets.npp
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: NPP
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: null
+          radius_min: null
+          sections: null
+          width: 0.5
+      length: 30
+  _electrical_straight_L30_CSnpp_30000_-30000_A180:
+    component: gdsfactory.components.spirals.spiral_heater._electrical_straight
+    settings:
+      cross_section:
+        definition: gdsfactory.cross_section.presets.npp
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: NPP
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: null
+          radius_min: null
+          sections: null
+          width: 0.5
+      length: 30
+  spiral_racetrack_SL30_M_be8118cc_0_0:
+    component: gpdk.cells.spirals.spiral_racetrack
     settings:
       allow_min_radius_violation: false
       bend: bend_euler
       bend_s: bend_s
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       cross_section_s: null
       extra_90_deg_bend: false
       min_radius: 10
@@ -22,55 +93,22 @@ instances:
       - 2
       straight: straight
       straight_length: 30
-  straight:
-    component: straight
-    info:
-      length: 30
-      route_info_length: 30
-      route_info_npp_length: 30
-      route_info_type: npp
-      route_info_weight: 30
-      width: 0.5
-    settings:
-      cross_section: npp
-      length: 30
-      npoints: 2
-      width: null
-  straight2:
-    component: straight
-    info:
-      length: 30
-      route_info_length: 30
-      route_info_npp_length: 30
-      route_info_type: npp
-      route_info_weight: 30
-      width: 0.5
-    settings:
-      cross_section: npp
-      length: 30
-      npoints: 2
-      width: null
 nets: []
 placements:
-  spiral_racetrack:
-    mirror: false
-    rotation: 0
+  _electrical_straight_L30_CSnpp_0_12000:
+    x: 0
+    y: 0.16
+  _electrical_straight_L30_CSnpp_30000_-30000_A180:
+    rotation: 180
+    x: 0.2
+    y: 0
+  spiral_racetrack_SL30_M_be8118cc_0_0:
     x: 0
     y: 0
-  straight:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 12
-  straight2:
-    mirror: false
-    rotation: 180
-    x: 30
-    y: -30
 ports:
-  bot_e1: straight,e1
-  bot_e2: straight,e2
-  o1: spiral_racetrack,o1
-  o2: spiral_racetrack,o2
-  top_e1: straight2,e1
-  top_e2: straight2,e2
+  bot_e1: _electrical_straight_L30_CSnpp_0_12000,e1
+  bot_e2: _electrical_straight_L30_CSnpp_0_12000,e2
+  o1: spiral_racetrack_SL30_M_be8118cc_0_0,o1
+  o2: spiral_racetrack_SL30_M_be8118cc_0_0,o2
+  top_e1: _electrical_straight_L30_CSnpp_30000_-30000_A180,e1
+  top_e2: _electrical_straight_L30_CSnpp_30000_-30000_A180,e2

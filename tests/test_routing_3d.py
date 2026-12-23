@@ -4,18 +4,25 @@ from __future__ import annotations
 
 import gdsfactory as gf
 import pytest
-from doroutes.multilayer.port_keepouts import PortStackKeepouts
-from kfactory import kdb
 
-import gpdk
-import gpdk.routing_3d as routing_3d
-from gpdk.routing_3d import route_bundle_3d
+pytest.importorskip(
+    "doroutes", reason="doroutes is not installed (optional `routing` extra)"
+)
+pytest.importorskip(
+    "kfactory", reason="kfactory is not installed (gdsfactory 10 does not use it)"
+)
+
+from doroutes.multilayer.port_keepouts import PortStackKeepouts  # noqa: E402
+from kfactory import kdb  # noqa: E402
+
+import gpdk  # noqa: E402
+import gpdk.routing_3d as routing_3d  # noqa: E402
+from gpdk.routing_3d import route_bundle_3d  # noqa: E402
 
 
 def _pads(
     positions: list[tuple[float, float]],
-) -> tuple[gf.Component, list[gf.ComponentReference]]:
-    gpdk.PDK.activate()
+) -> tuple[gf.Component, list[gf.Instance]]:
     c = gf.Component()
     refs = []
     for x, y in positions:
@@ -25,7 +32,7 @@ def _pads(
     return c, refs
 
 
-def _route_cells(c: gf.Component) -> list[gf.ComponentReference]:
+def _route_cells(c: gf.Component) -> list[gf.Instance]:
     return [inst for inst in c.insts if "electrical_route" in inst.cell.name]
 
 
@@ -92,7 +99,6 @@ def test_route_bundle_3d_empty_bundle_is_noop():
 @pytest.mark.parametrize("width,length", [(11.0, 11.0), (15.0, 19.0)])
 def test_routing_via_enclosure_matches_the_factory_metal(width, length):
     """The via metal matches the factory width/length plus enclosure."""
-    gpdk.PDK.activate()
     via = routing_3d.via_m2_m3(width=width, length=length)
     extra = 2 * routing_3d.GPDK_CONFIG.via_metal_enclosure_add
     for spec in routing_3d.GPDK_CONFIG.metal_layers:
@@ -106,7 +112,6 @@ def test_full_pdk_switch_export_keeps_routes_out_from_under_pads(monkeypatch, tm
     """Exercise the actual sample and PDK config, including exported-metal LVS."""
     from gpdk.samples.test_1x16_switch import switch_nxn_with_fiber_array
 
-    gpdk.PDK.activate()
     endpoints = {}
     widths = []
     original = routing_3d.route_batch_multilayer

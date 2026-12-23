@@ -1,43 +1,40 @@
 instances:
-  mzi_coupler:
-    component: mzi_coupler
-    info: {}
+  mzi_coupler_DL10_LY2_CS_7e2dd136_0_0:
+    component: gpdk.cells.mzis.mzi_coupler
     settings:
-      add_optical_ports_arms: false
-      auto_detect_port_names: false
-      auto_rename_ports: true
-      bend: bend_euler
-      combiner: coupler_G0p3_L20_D4_D10_CSstrip_AMRVFalse_Bbend_s
+      combiner:
+        definition: gpdk.cells.couplers.coupler
+        kind: cell
+        params:
+          allow_min_radius_violation: false
+          bend: bend_s
+          cross_section: strip
+          dx: 10
+          dy: 4
+          gap: 0.3
+          length: 20
       cross_section: strip
-      cross_section_x_bot: null
-      cross_section_x_top: null
       delta_length: 10
-      length_x: null
       length_y: 2
-      min_length: 0.01
-      mirror_bot: false
-      nbends: 2
-      port1: o1
-      port2: o2
-      port_e0_combiner: o4
-      port_e0_splitter: o4
-      port_e1_combiner: o3
-      port_e1_splitter: o3
-      splitter: coupler_G0p2_L10_D4_D10_CSstrip_AMRVFalse_Bbend_s
-      straight: straight
-      straight_x_bot: null
-      straight_x_top: null
-      straight_y: null
+      splitter:
+        definition: gpdk.cells.couplers.coupler
+        kind: cell
+        params:
+          allow_min_radius_violation: false
+          bend: bend_s
+          cross_section: strip
+          dx: 10
+          dy: 4
+          gap: 0.2
+          length: 10
       with_splitter: true
 nets: []
 placements:
-  mzi_coupler:
-    mirror: false
-    rotation: 0
+  mzi_coupler_DL10_LY2_CS_7e2dd136_0_0:
     x: 0
     y: 0
 ports:
-  o1: mzi_coupler,o1
-  o2: mzi_coupler,o2
-  o3: mzi_coupler,o3
-  o4: mzi_coupler,o4
+  o1: mzi_coupler_DL10_LY2_CS_7e2dd136_0_0,o1
+  o2: mzi_coupler_DL10_LY2_CS_7e2dd136_0_0,o2
+  o3: mzi_coupler_DL10_LY2_CS_7e2dd136_0_0,o3
+  o4: mzi_coupler_DL10_LY2_CS_7e2dd136_0_0,o4

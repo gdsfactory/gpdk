@@ -7,10 +7,10 @@ info:
   time_length: 0.0
   width1: 37.237
   width2: 18.472
-name: taper_hecken_L200_B4p0091_DT0p25_ER2_LPS2p5em1_Z50_Z100_65e89535
+name: taper_hecken_L200_B4p00_f94a8dc7
 settings:
-  B: 4.009
-  Lk_per_sq: 0.0
+  B: 4.0091
+  Lk_per_sq: 2.5e-10
   Z1: 50
   Z2: 100
   dielectric_thickness: 0.25
@@ -18,3 +18,5 @@ settings:
   layer: WG
   length: 200
   num_pts: 100
+  width1: 0.0
+  width2: 0.0

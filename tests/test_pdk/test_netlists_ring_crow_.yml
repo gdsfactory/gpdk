@@ -1,91 +1,171 @@
 instances:
-  ring_asymmetric:
-    component: ring_asymmetric
-    info: {}
+  ring_asymmetric_R10_LX0_81a38c5c_0_21400:
+    component: gpdk.cells.rings.ring_asymmetric
     settings:
       bend: bend_circular
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length_x: 0
       length_y: 0
       radius: 10
       straight: straight
-  ring_asymmetric2:
-    component: ring_asymmetric
-    info: {}
+  ring_asymmetric_R10_LX0_81a38c5c_0_42100:
+    component: gpdk.cells.rings.ring_asymmetric
     settings:
       bend: bend_circular
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length_x: 0
       length_y: 0
       radius: 10
       straight: straight
-  ring_asymmetric3:
-    component: ring_asymmetric
-    info: {}
+  ring_asymmetric_R10_LX0_81a38c5c_0_700:
+    component: gpdk.cells.rings.ring_asymmetric
     settings:
       bend: bend_circular
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length_x: 0
       length_y: 0
       radius: 10
       straight: straight
-  straight:
-    component: straight
-    info:
-      length: 20
-      route_info_length: 20
-      route_info_strip_length: 20
-      route_info_type: strip
-      route_info_weight: 20
-      width: 0.5
+  straight_L20_N2_CSstrip_d612cb93_-10000_0:
+    component: gpdk.cells.waveguides.straight
     settings:
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length: 20
       npoints: 2
+      port_type: null
       width: null
-  straight2:
-    component: straight
-    info:
-      length: 20
-      route_info_length: 20
-      route_info_strip_length: 20
-      route_info_type: strip
-      route_info_weight: 20
-      width: 0.5
+  straight_L20_N2_CSstrip_d612cb93_-10000_62800:
+    component: gpdk.cells.waveguides.straight
     settings:
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length: 20
       npoints: 2
+      port_type: null
       width: null
 nets: []
 placements:
-  ring_asymmetric:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 21.4
-  ring_asymmetric2:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 42.1
-  ring_asymmetric3:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 0.7
-  straight:
-    mirror: false
-    rotation: 0
-    x: -10
+  ring_asymmetric_R10_LX0_81a38c5c_0_21400:
+    x: 0.2
+    y: 0.16
+  ring_asymmetric_R10_LX0_81a38c5c_0_42100:
+    x: 0.2
+    y: 0.32
+  ring_asymmetric_R10_LX0_81a38c5c_0_700:
+    x: 0.2
     y: 0
-  straight2:
-    mirror: false
-    rotation: 0
-    x: -10
-    y: 62.8
+  straight_L20_N2_CSstrip_d612cb93_-10000_0:
+    x: 0
+    y: 0
+  straight_L20_N2_CSstrip_d612cb93_-10000_62800:
+    x: 0
+    y: 0.48
 ports:
-  o1: straight,o1
-  o2: straight,o2
-  o3: straight2,o1
-  o4: straight2,o2
+  o1: straight_L20_N2_CSstrip_d612cb93_-10000_0,o1
+  o2: straight_L20_N2_CSstrip_d612cb93_-10000_0,o2
+  o3: straight_L20_N2_CSstrip_d612cb93_-10000_62800,o1
+  o4: straight_L20_N2_CSstrip_d612cb93_-10000_62800,o2

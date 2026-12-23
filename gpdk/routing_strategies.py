@@ -1,17 +1,20 @@
-"""You can define a path as list of points.
+"""Routing strategies of the generic PDK.
 
-To create a component you need to extrude the path with a cross-section.
+Every strategy is a module-level name equal to its key, already wrapped by
+``support_nets``, so that ``gpdk.tech.TECH.routing_strategies`` can name it
+(``gpdk.routing_strategies.<key>``) and gdsfactory can import it by that name.
+``routing_strategies`` is the same set as a dict, the value passed to
+``gf.read.from_yaml(routing_strategies=...)``.
 """
 
 from functools import partial
 from typing import Any, Protocol
 
 import gdsfactory as gf
-from gdsfactory.routing.factories import support_nets
 
 from gpdk._optional import require_module
 from gpdk.cells.bends import bend_s as _bend_s
-from gpdk.tech import routing_strategies as _base_strategies
+from gpdk.tech import ROUTING_STRATEGY_NAMES, support_nets
 
 
 def add_bundle_astar(*args: Any, **kwargs: Any) -> Any:
@@ -22,16 +25,8 @@ def add_bundle_astar(*args: Any, **kwargs: Any) -> Any:
     return route(*args, **kwargs)
 
 
-def route_bundle_3d(*args: Any, **kwargs: Any) -> Any:
-    """Load the optional multilayer routing integration when requested."""
-    require_module("doroutes", extra="routing")
-    from gpdk.routing_3d import route_bundle_3d as route
-
-    return route(*args, **kwargs)
-
-
 route_single = partial(gf.routing.route_single, cross_section="strip")
-route_bundle = partial(gf.routing.route_bundle, cross_section="strip")
+_route_bundle = partial(gf.routing.route_bundle, cross_section="strip")
 
 
 class _RoutingStrategy(Protocol):
@@ -42,66 +37,105 @@ class _RoutingStrategy(Protocol):
     ) -> Any: ...
 
 
-route_bundle_nitride = partial(route_bundle, cross_section="nitride")
-route_bundle_rib = partial(route_bundle, cross_section="rib")
-route_bundle_metal1 = partial(route_bundle, cross_section="metal1")
-route_bundle_metal2 = partial(route_bundle, cross_section="metal2")
-route_bundle_metal3 = partial(route_bundle, cross_section="metal3")
+route_bundle = support_nets(_route_bundle)
+route_bundle_nitride = support_nets(partial(_route_bundle, cross_section="nitride"))
+route_bundle_rib = support_nets(partial(_route_bundle, cross_section="rib"))
+route_bundle_metal1 = support_nets(partial(_route_bundle, cross_section="metal1"))
+route_bundle_metal2 = support_nets(partial(_route_bundle, cross_section="metal2"))
+route_bundle_metal3 = support_nets(partial(_route_bundle, cross_section="metal3"))
 
-route_bundle_electrical = partial(
-    gf.routing.route_bundle,
-    bend="wire_corner",
-    allow_width_mismatch=True,
-    cross_section="metal_routing",
+# gdsfactory 10's `route_bundle` pairs ports by geometry and no longer has
+# `allow_width_mismatch` (it raises GdsfDivergenceWarning when given): the mismatch
+# the old `True` allowed is simply not checked (docs/adr/0002-gdsfactory-10.md,
+# "Geometry differences").
+route_bundle_electrical = support_nets(
+    partial(
+        gf.routing.route_bundle,
+        bend="wire_corner",
+        cross_section="metal_routing",
+    )
 )
 
-route_bundle_all_angle = partial(
-    gf.routing.route_bundle_all_angle,
-    cross_section="strip",
-    separation=3,
-    bend="bend_euler_all_angle",
-    straight="straight_all_angle",
+# The all-angle strategy registered before this module owned the names was the plain
+# `cross_section="strip"` one (`gpdk/tech.py`); the richer partial that used to sit
+# here (separation=3, all-angle bend and straight) was never registered. The
+# registered behaviour is kept.
+route_bundle_all_angle = support_nets(
+    partial(gf.routing.route_bundle_all_angle, cross_section="strip")
 )
 
-route_bundle_sbend = partial(
-    gf.routing.route_bundle_sbend,
-    cross_section="strip",
-    bend_s=_bend_s,
+route_bundle_sbend = support_nets(
+    partial(
+        gf.routing.route_bundle_sbend,
+        cross_section="strip",
+        bend_s=_bend_s,
+    )
 )
 
-route_bundle_sbend_nitride = partial(
-    gf.routing.route_bundle_sbend,
-    cross_section="nitride",
-    bend_s=_bend_s,
+route_bundle_sbend_nitride = support_nets(
+    partial(
+        gf.routing.route_bundle_sbend,
+        cross_section="nitride",
+        bend_s=_bend_s,
+    )
 )
 
-route_bundle_sbend_metal3 = partial(
-    gf.routing.route_bundle_sbend,
-    cross_section="metal3",
-    bend_s=_bend_s,
-    port_name="e1",
-)
-
-route_astar = partial(
-    add_bundle_astar,
-    layers=["WG"],
-    bend="bend_euler",
-    straight="straight",
-    grid_unit=500,
-    spacing=3,
-)
-
-route_astar_metal3 = partial(
-    add_bundle_astar,
-    layers=["M3"],
-    bend="wire_corner",
-    straight="wire_straight",
-    grid_unit=500,
-    spacing=15,
+# gdsfactory 10's `bend_s` names its ports `o1`/`o2` whatever the cross-section, so
+# `port_name` keeps its default `"o1"` (this strategy passed `port_name="e1"` on 9.51,
+# which now raises KeyError).
+route_bundle_sbend_metal3 = support_nets(
+    partial(
+        gf.routing.route_bundle_sbend,
+        cross_section="metal3",
+        bend_s=_bend_s,
+    )
 )
 
 
-def route_bundle_playdough(
+# doroutes (and the kfactory-based 3D router built on it) are optional: they
+# are imported on first call, so ``import gpdk`` works without them.
+def _route_astar(*args: Any, **kwargs: Any) -> Any:
+    """Route a bundle with the doroutes A* router on the ``WG`` layer."""
+    defaults: dict[str, Any] = {
+        "layers": ["WG"],
+        "bend": "bend_euler",
+        "straight": "straight",
+        "grid_unit": 500,
+        "spacing": 3,
+    }
+    return add_bundle_astar(*args, **{**defaults, **kwargs})
+
+
+route_astar = support_nets(_route_astar)
+
+
+def _route_astar_metal3(*args: Any, **kwargs: Any) -> Any:
+    """Route a bundle with the doroutes A* router on the ``M3`` layer."""
+    defaults: dict[str, Any] = {
+        "layers": ["M3"],
+        "bend": "wire_corner",
+        "straight": "wire_straight",
+        "grid_unit": 500,
+        "spacing": 15,
+    }
+    return add_bundle_astar(*args, **{**defaults, **kwargs})
+
+
+route_astar_metal3 = support_nets(_route_astar_metal3)
+
+
+def _route_bundle_3d(*args: Any, **kwargs: Any) -> Any:
+    """Route a multi-layer electrical bundle (see ``gpdk.routing_3d``)."""
+    require_module("doroutes", extra="routing")
+    from gpdk.routing_3d import route_bundle_3d as _impl
+
+    return _impl(*args, **kwargs)
+
+
+route_bundle_3d = support_nets(_route_bundle_3d)
+
+
+def _route_bundle_playdough(
     component: gf.Component,
     ports1: list[gf.Port],
     ports2: list[gf.Port],
@@ -156,24 +190,11 @@ def route_bundle_playdough(
     return []
 
 
-_ported_strategies: dict[str, _RoutingStrategy] = {
-    "route_bundle": route_bundle,
-    "route_bundle_electrical": route_bundle_electrical,
-    "route_bundle_nitride": route_bundle_nitride,
-    "route_bundle_metal1": route_bundle_metal1,
-    "route_bundle_metal2": route_bundle_metal2,
-    "route_bundle_metal3": route_bundle_metal3,
-    "route_bundle_sbend": route_bundle_sbend,
-    "route_bundle_sbend_nitride": route_bundle_sbend_nitride,
-    "route_bundle_sbend_metal3": route_bundle_sbend_metal3,
-    "route_astar": route_astar,
-    "route_astar_metal3": route_astar_metal3,
-    "route_bundle_3d": route_bundle_3d,
-    "route_bundle_playdough": route_bundle_playdough,
-}
+route_bundle_playdough = support_nets(_route_bundle_playdough)
 
-# Retain the existing PDK surface and accept both YAML port lists and editor nets.
-routing_strategies = {
-    **_base_strategies,
-    **{name: support_nets(router) for name, router in _ported_strategies.items()},
+# The public set, in the order of ``ROUTING_STRATEGY_NAMES``: a key whose module-level
+# name is missing here fails at import, so the names `TECH` carries cannot drift from
+# the callables. Strategies accept both YAML port lists and editor nets.
+routing_strategies: dict[str, _RoutingStrategy] = {
+    key: globals()[key] for key in ROUTING_STRATEGY_NAMES
 }

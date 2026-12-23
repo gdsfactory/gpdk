@@ -1,9 +1,9 @@
-info:
-  components: 8
-name: staircase_Cbend_euler_Sstraight_LV5_LH5_R4
+info: {}
+name: staircase_Cbend_euler_S_c7b539fd
 settings:
   component: bend_euler
-  length_h: 5
-  length_v: 5
+  cross_section: strip
+  length_h: 5.0
+  length_v: 5.0
   rows: 4
   straight: straight

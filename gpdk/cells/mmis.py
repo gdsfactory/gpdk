@@ -6,40 +6,39 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
-from gdsfactory.components.mmis.mmi1x2 import (
-    straight_function as _default_straight_function,
-)
-from gdsfactory.components.mmis.mmi1x2 import (
-    taper_function as _default_taper_function,
-)
-from gdsfactory.components.mmis.mmi1x2_with_sbend import (
-    bend_s as _default_bend_s,
-)
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    ckt_schematic,
-    mmi_1x2_schematic,
-    mmi_2x2_schematic,
-)
 
-
-@gf.cell(tags=["mmis"], schematic_function=ckt_schematic)
+@gf.cell
 def mmi(
     inputs: int = 1,
     outputs: int = 4,
-    width: float | None = None,
+    width: float | None = 0.0,
     width_taper: float = 1.0,
     length_taper: float = 10.0,
     length_mmi: float = 5.5,
-    width_mmi: float = 5,
+    width_mmi: float = 5.0,
     gap_input_tapers: float = 0.25,
     gap_output_tapers: float = 0.25,
-    taper: ComponentSpec = "taper",
-    straight: ComponentSpec = "straight",
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
     input_positions: list[float] | None = None,
     output_positions: list[float] | None = None,
 ) -> gf.Component:
@@ -55,9 +54,9 @@ def mmi(
         width_mmi: in y direction.
         gap_input_tapers: gap between input tapers from edge to edge.
         gap_output_tapers: gap between output tapers from edge to edge.
+        cross_section: specification (CrossSection, string or dict).
         taper: taper function.
         straight: straight function.
-        cross_section: specification (CrossSection, string or dict).
         input_positions: optional positions of the inputs.
         output_positions: optional positions of the outputs.
 
@@ -78,6 +77,12 @@ def mmi(
                  <->
             length_taper
     ```
+
+    Notes:
+        An `inputs` x `outputs` MMI with evenly spaced ports (`input_positions`/
+        `output_positions` override the spacing), named clockwise: inputs bottom to
+        top, then outputs top to bottom; the section is the `straight` spec at
+        `width_mmi`.
     """
     return _components.mmi(
         inputs=inputs,
@@ -89,25 +94,36 @@ def mmi(
         width_mmi=width_mmi,
         gap_input_tapers=gap_input_tapers,
         gap_output_tapers=gap_output_tapers,
+        cross_section=cross_section,
         taper=taper,
         straight=straight,
-        cross_section=cross_section,
         input_positions=input_positions,
         output_positions=output_positions,
     )
 
 
-@gf.cell(tags=["mmis"], schematic_function=mmi_1x2_schematic)
+@gf.cell
 def mmi1x2(
-    width: float | None = None,
+    width: float | None = 0.0,
     width_taper: float = 1.0,
     length_taper: float = 10.0,
     length_mmi: float = 5.5,
     width_mmi: float = 2.5,
     gap_mmi: float = 0.25,
-    taper: ComponentSpec = _default_taper_function,
-    straight: ComponentSpec = _default_straight_function,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
 ) -> gf.Component:
     r"""1x2 MultiMode Interferometer (MMI).
 
@@ -117,10 +133,10 @@ def mmi1x2(
         length_taper: into the mmi region.
         length_mmi: in x direction.
         width_mmi: in y direction.
-        gap_mmi:  gap between tapered wg.
+        gap_mmi: gap between tapered wg.
+        cross_section: specification (CrossSection, string or dict).
         taper: taper function.
         straight: straight function.
-        cross_section: specification (CrossSection, string or dict).
 
     ```text
                length_mmi
@@ -139,6 +155,10 @@ def mmi1x2(
 
              <->
         length_taper
+
+    Notes:
+        A 1x2 MMI: `o1` west on y=0, `o2`/`o3` east at +/-(gap_mmi + width_taper)/2.
+        `width` 0 means the cross-section's width.
     """
     return _components.mmi1x2(
         width=width,
@@ -147,17 +167,20 @@ def mmi1x2(
         length_mmi=length_mmi,
         width_mmi=width_mmi,
         gap_mmi=gap_mmi,
+        cross_section=cross_section,
         taper=taper,
         straight=straight,
-        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["mmis"], schematic_function=mmi_1x2_schematic)
+@gf.cell
 def mmi1x2_with_sbend(
     with_sbend: bool = True,
-    s_bend: ComponentFactory = _default_bend_s,
-    cross_section: CrossSectionSpec = "strip",
+    s_bend: str = "bend_s",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns 1x2 splitter for Cband.
 
@@ -167,6 +190,10 @@ def mmi1x2_with_sbend(
         with_sbend: add sbend.
         s_bend: S-bend spec.
         cross_section: spec.
+
+    Notes:
+        A 1x2 splitter with a cubic width profile and optional S-bends, as
+        gdsfactory9's `mmi1x2_with_sbend`.
     """
     return _components.mmi1x2_with_sbend(
         with_sbend=with_sbend,
@@ -175,17 +202,28 @@ def mmi1x2_with_sbend(
     )
 
 
-@gf.cell(tags=["mmis"], schematic_function=mmi_2x2_schematic)
+@gf.cell
 def mmi2x2(
-    width: float | None = None,
+    width: float | None = 0.0,
     width_taper: float = 1.0,
     length_taper: float = 10.0,
     length_mmi: float = 5.5,
     width_mmi: float = 2.5,
     gap_mmi: float = 0.25,
-    taper: ComponentSpec = _default_taper_function,
-    straight: ComponentSpec = _default_straight_function,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
 ) -> gf.Component:
     r"""Mmi 2x2.
 
@@ -196,9 +234,9 @@ def mmi2x2(
         length_mmi: in x direction.
         width_mmi: in y direction.
         gap_mmi: (width_taper + gap between tapered wg)/2.
+        cross_section: spec.
         taper: taper function.
         straight: straight function.
-        cross_section: spec.
 
     ```text
                    length_mmi
@@ -217,6 +255,9 @@ def mmi2x2(
 
                  <->
             length_taper
+
+    Notes:
+        A 2x2 MMI: `o1`/`o2` west (lower, upper), `o3`/`o4` east (upper, lower).
     """
     return _components.mmi2x2(
         width=width,
@@ -225,17 +266,20 @@ def mmi2x2(
         length_mmi=length_mmi,
         width_mmi=width_mmi,
         gap_mmi=gap_mmi,
+        cross_section=cross_section,
         taper=taper,
         straight=straight,
-        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["mmis"], schematic_function=mmi_2x2_schematic)
+@gf.cell
 def mmi2x2_with_sbend(
     with_sbend: bool = True,
-    s_bend: ComponentFactory = _default_bend_s,
-    cross_section: CrossSectionSpec = "strip",
+    s_bend: str = "bend_s",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns mmi2x2 for Cband.
 
@@ -246,6 +290,11 @@ def mmi2x2_with_sbend(
         with_sbend: add sbend.
         s_bend: S-bend function.
         cross_section: spec.
+
+    Notes:
+        A compact 2x2 MMI: a section whose width steps through a five-point
+        profile, 0.5 -> 0.7 um tapers at its four corners, and (`with_sbend`)
+        an S-bend on each taper. `o1`/`o2` west, `o3`/`o4` east.
     """
     return _components.mmi2x2_with_sbend(
         with_sbend=with_sbend,
@@ -254,7 +303,7 @@ def mmi2x2_with_sbend(
     )
 
 
-@gf.cell(tags=["mmis"], schematic_function=ckt_schematic)
+@gf.cell
 def mmi_90degree_hybrid(
     width: float = 0.5,
     width_taper: float = 1.7,
@@ -262,8 +311,15 @@ def mmi_90degree_hybrid(
     length_mmi: float = 175.0,
     width_mmi: float = 10.0,
     gap_mmi: float = 0.8,
-    straight: ComponentSpec = "straight",
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
 ) -> gf.Component:
     r"""90 degree hybrid based on a 4x4 MMI.
 
@@ -282,8 +338,8 @@ def mmi_90degree_hybrid(
         length_mmi: in x direction.
         width_mmi: in y direction.
         gap_mmi: (width_taper + gap between tapered wg)/2.
-        straight: straight function.
         cross_section: spec.
+        straight: straight function.
 
     ```text
                    length_mmi
@@ -312,6 +368,11 @@ def mmi_90degree_hybrid(
 
                  <->
             length_taper
+
+    Notes:
+        A 90-degree optical hybrid: a 2x4 MMI with inputs `signal_in` and
+        `LO_in` and outputs `I_out1`, `Q_out1`, `Q_out2`, `I_out2`, each port
+        tapered from `width` to `width_taper`.
     """
     return _components.mmi_90degree_hybrid(
         width=width,
@@ -320,31 +381,38 @@ def mmi_90degree_hybrid(
         length_mmi=length_mmi,
         width_mmi=width_mmi,
         gap_mmi=gap_mmi,
-        straight=straight,
         cross_section=cross_section,
+        straight=straight,
     )
 
 
-@gf.cell(tags=["mmis"], schematic_function=mmi_1x2_schematic)
+@gf.cell
 def mmi_tapered(
     inputs: int = 1,
     outputs: int = 2,
-    width: float | None = None,
+    width: float | None = 0.0,
     width_taper_in: float = 2.0,
     length_taper_in: float = 1.0,
-    width_taper_out: float | None = None,
-    length_taper_out: float | None = None,
+    width_taper_out: float | None = 0.0,
+    length_taper_out: float | None = 0.0,
     width_taper: float = 1.0,
     length_taper: float = 10.0,
-    length_taper_start: float | None = None,
-    length_taper_end: float | None = None,
+    length_taper_start: float | None = 0.0,
+    length_taper_end: float | None = 0.0,
     length_mmi: float = 5.5,
-    width_mmi: float = 5,
-    width_mmi_inner: float | None = None,
+    width_mmi: float = 5.0,
+    width_mmi_inner: float | None = 0.0,
     gap_input_tapers: float = 0.25,
     gap_output_tapers: float = 0.25,
-    taper: ComponentFactory = _default_taper_function,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
     input_positions: list[float] | None = None,
     output_positions: list[float] | None = None,
 ) -> gf.Component:
@@ -370,8 +438,8 @@ def mmi_tapered(
         width_mmi_inner: allows adding a different width for the inner mmi region.
         gap_input_tapers: gap between input tapers from edge to edge.
         gap_output_tapers: gap between output tapers from edge to edge.
-        taper: taper function.
         cross_section: specification (CrossSection, string or dict).
+        taper: taper function.
         input_positions: optional positions of the inputs.
         output_positions: optional positions of the outputs.
 
@@ -394,6 +462,13 @@ def mmi_tapered(
                                        ◄───────────►
                                         length_mmi
     ```
+
+    Notes:
+        An MMI whose section narrows (or widens) to `width_mmi_inner` at its
+        middle, with two tapers on each port: the profile to `width_taper`, then
+        to `width_taper_in` (`_out`) at the section. Ports are spread evenly
+        (`input_positions`/`output_positions` override the spacing) and named
+        clockwise. A width or length of 0 means gdsfactory9's default for it.
     """
     return _components.mmi_tapered(
         inputs=inputs,
@@ -412,8 +487,8 @@ def mmi_tapered(
         width_mmi_inner=width_mmi_inner,
         gap_input_tapers=gap_input_tapers,
         gap_output_tapers=gap_output_tapers,
-        taper=taper,
         cross_section=cross_section,
+        taper=taper,
         input_positions=input_positions,
         output_positions=output_positions,
     )

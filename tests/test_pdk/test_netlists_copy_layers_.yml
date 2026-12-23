@@ -1,7 +1,6 @@
 instances:
-  cross:
-    component: cross
-    info: {}
+  cross_L10_W3_L1_0_PTNone_0_0:
+    component: gpdk.cells.shapes.cross
     settings:
       layer:
       - 1
@@ -9,9 +8,8 @@ instances:
       length: 10
       port_type: null
       width: 3
-  cross2:
-    component: cross
-    info: {}
+  cross_L10_W3_L2_0_PTNone_0_0:
+    component: gpdk.cells.shapes.cross
     settings:
       layer:
       - 2
@@ -21,14 +19,10 @@ instances:
       width: 3
 nets: []
 placements:
-  cross:
-    mirror: false
-    rotation: 0
+  cross_L10_W3_L1_0_PTNone_0_0:
     x: 0
     y: 0
-  cross2:
-    mirror: false
-    rotation: 0
+  cross_L10_W3_L2_0_PTNone_0_0:
     x: 0
-    y: 0
+    y: 0.16
 ports: {}

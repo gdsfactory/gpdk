@@ -1,0 +1,10 @@
+info: {}
+name: free_propagation_region_d147c716
+settings:
+  cross_section: strip
+  inputs: 1
+  length: 20.0
+  outputs: 10
+  wg_width: 0.5
+  width1: 2.0
+  width2: 20.0

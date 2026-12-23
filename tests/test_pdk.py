@@ -9,7 +9,7 @@ import sys
 import gdsfactory as gf
 import pytest
 import yaml
-from conftest import assert_yaml_equal, difftest
+from conftest import assert_yaml_equal, difftest, requires_klayout
 from pytest_regressions.data_regression import (
     DataRegressionFixture,
     RegressionYamlDumper,
@@ -40,7 +40,19 @@ skip_test: set[str] = {
     "trim",  # missing: component, domain
 }
 
-all_cells = {**PDK.cells, **PDK.containers}
+# gdsfactory 10 keys `PDK.cells` by qualified name (`gpdk.cells.waveguides.straight`);
+# the references and test ids are by leaf name, as they were on gdsfactory 9, so the
+# leaf name must identify a cell. In a project folder `PDK.cells` also lists the sample
+# cells (`gpdk.samples...`), which are not PDK cells: tests/test_samples.py covers them.
+all_cells = {}
+for _qualified, _factory in {**PDK.cells, **PDK.containers}.items():
+    if "." in _qualified and not _qualified.startswith("gpdk.cells."):
+        continue
+    _leaf = _qualified.rsplit(".", 1)[-1]
+    assert all_cells.get(_leaf, _factory) is _factory, (
+        f"leaf name {_leaf!r} is ambiguous"
+    )
+    all_cells[_leaf] = _factory
 cell_names = sorted(name for name in all_cells if not name.startswith("_"))
 cell_names = [name for name in cell_names if name not in skip_test]
 
@@ -102,21 +114,16 @@ skip_netlist: set[str] = {
 }
 
 
-@pytest.fixture(autouse=True)
-def activate_pdk() -> None:
-    """Activate the generic PDK for every test."""
-    PDK.activate()
-
-
 @pytest.mark.parametrize("name", cell_names)
 def test_cell_in_pdk(name: str) -> None:
     """Every listed cell resolves through the PDK registry."""
     assert gf.get_component(name) is not None
 
 
+@requires_klayout
 @pytest.mark.parametrize("name", [n for n in cell_names if n not in skip_gds])
 def test_gds(name: str) -> None:
-    """The generated GDS matches the committed reference."""
+    """The generated GDS matches the committed reference (compared with klayout)."""
     component = gf.get_component(name)
     reference_dir = dirpath
     if name == "ring_double_pn" and (sys.platform, platform.machine()) == (

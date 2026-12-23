@@ -1,8 +1,9 @@
 info: {}
-name: align_wafer_W10_S10_CL80_LWG_LCNone_SCbottom_left
+name: align_wafer_W10_S10_CL8_4fa63941
 settings:
-  cross_length: 80
+  cross_length: 80.0
   layer: WG
-  spacing: 10
+  layer_cladding: ''
+  spacing: 10.0
   square_corner: bottom_left
-  width: 10
+  width: 10.0

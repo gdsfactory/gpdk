@@ -1,9 +1,10 @@
 info: {}
-name: version_stamp_Ldemo_label_WQCFalse_LWG_PS1_VNone_TS10
+name: version_stamp_Ldemo_lab_1da74cd9
 settings:
   labels:
   - demo_label
   layer: WG
   pixel_size: 1
   text_size: 10
+  version: ''
   with_qr_code: false

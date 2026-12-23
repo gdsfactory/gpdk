@@ -1,15 +1,13 @@
 instances:
-  cross:
-    component: cross
-    info: {}
+  cross_L80_W10_LWG_PTNone_0_0:
+    component: gpdk.cells.shapes.cross
     settings:
       layer: WG
       length: 80
       port_type: null
       width: 10
-  rectangle:
-    component: rectangle
-    info: {}
+  rectangle_S10_110_LWG_C_92860c7d_-55000_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: true
       layer: WG
@@ -22,9 +20,8 @@ instances:
       size:
       - 10
       - 110
-  rectangle2:
-    component: rectangle
-    info: {}
+  rectangle_S10_110_LWG_C_92860c7d_55000_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: true
       layer: WG
@@ -37,9 +34,8 @@ instances:
       size:
       - 10
       - 110
-  rectangle3:
-    component: rectangle
-    info: {}
+  rectangle_S120_10_LWG_C_4e08bcb6_0_-55000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: true
       layer: WG
@@ -52,9 +48,8 @@ instances:
       size:
       - 120
       - 10
-  rectangle4:
-    component: rectangle
-    info: {}
+  rectangle_S120_10_LWG_C_4e08bcb6_0_55000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: true
       layer: WG
@@ -67,9 +62,8 @@ instances:
       size:
       - 120
       - 10
-  rectangle5:
-    component: rectangle
-    info: {}
+  rectangle_S25_25_LWG_CT_669c0252_-27500_-27500:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: true
       layer: WG
@@ -84,34 +78,22 @@ instances:
       - 25
 nets: []
 placements:
-  cross:
-    mirror: false
-    rotation: 0
+  cross_L80_W10_LWG_PTNone_0_0:
+    x: 0.2
+    y: 0.16
+  rectangle_S10_110_LWG_C_92860c7d_-55000_0:
+    x: 0
+    y: 0.16
+  rectangle_S10_110_LWG_C_92860c7d_55000_0:
+    x: 0.4
+    y: 0.16
+  rectangle_S120_10_LWG_C_4e08bcb6_0_-55000:
+    x: 0.2
+    y: 0
+  rectangle_S120_10_LWG_C_4e08bcb6_0_55000:
+    x: 0.2
+    y: 0.32
+  rectangle_S25_25_LWG_CT_669c0252_-27500_-27500:
     x: 0
     y: 0
-  rectangle:
-    mirror: false
-    rotation: 0
-    x: -55
-    y: 0
-  rectangle2:
-    mirror: false
-    rotation: 0
-    x: 55
-    y: 0
-  rectangle3:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: -55
-  rectangle4:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 55
-  rectangle5:
-    mirror: false
-    rotation: 0
-    x: -27.5
-    y: -27.5
 ports: {}

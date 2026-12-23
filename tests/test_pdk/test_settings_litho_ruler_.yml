@@ -1,7 +1,7 @@
 info: {}
-name: litho_ruler_H2_W0p5_S2_S3_1_1_1_1_2_1_1_1_1_NM21_LWG
+name: litho_ruler_H2_W0p5_S2__ac91da0a
 settings:
-  height: 2
+  height: 2.0
   layer: WG
   num_marks: 21
   scale:
@@ -15,5 +15,5 @@ settings:
   - 1
   - 1
   - 1
-  spacing: 2
+  spacing: 2.0
   width: 0.5

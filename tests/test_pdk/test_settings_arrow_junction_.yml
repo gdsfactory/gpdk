@@ -1,12 +1,12 @@
 info: {}
-name: arrow_junction_MW1_BW1_ML20_BL10_BA35_RR0_NRP64_LWG_PToptical
+name: arrow_junction_MW1_BW1__7c42266a
 settings:
-  branch_angle: 35
-  branch_length: 10
-  branch_width: 1
+  branch_angle: 35.0
+  branch_length: 10.0
+  branch_width: 1.0
   layer: WG
-  main_length: 20
-  main_width: 1
+  main_length: 20.0
+  main_width: 1.0
   n_reservoir_points: 64
   port_type: optical
-  reservoir_radius: 0
+  reservoir_radius: 0.0

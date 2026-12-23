@@ -6,8 +6,8 @@ requires = ["flit_core>=3.2,<5"]
 
 [dependency-groups]
 dev = [
-  "gdsfactoryplus",
-  "gpdk==0.0.4",
+  # Not the full gpdk: it brings doroutes and playdough, which do not run on gdsfactory 10 yet.
+  "gpdk-py-models[jax]==0.0.4",
   "ruff>=0.16.5"
 ]
 
@@ -18,7 +18,8 @@ classifiers = [
   "Operating System :: OS Independent"
 ]
 dependencies = [
-  "gdsfactory~=9.51.0",
+  # gdsfactory 10 is not on PyPI: [tool.uv.sources] pins the commit it is built from.
+  "gdsfactory>=10.0.0rc3,<11",
   "pdk-schema~=0.3.0",
   "pytz"
 ]
@@ -36,8 +37,11 @@ active = [
 ]
 dev = [
   "jsondiff",
+  "mapbox-earcut",
   "pre-commit",
   "pytest",
+  "shapely",
+  "trimesh",
   "pytest-cov",
   "pytest-github-actions-annotate-failures",
   "pytest-randomly",
@@ -68,8 +72,10 @@ femwell = [
   "pandas",
   "tqdm"
 ]
+klayout = ["klayout>=0.30"]
 models = ["gpdk-py-models[jax]==0.0.4"]
 plugins = ["gplugins~=2.1.0"]
+# kfactory-based routers; not yet checked against gdsfactory 10.
 routing = ["doroutes>=1.5,<1.7", "playdough>=0.5.2,<0.7.0"]
 verilog-a = ["gpdk-va-models==0.0.4"]
 
@@ -177,7 +183,6 @@ underlines = ""
 [tool.uv]  # nosemgrep: uv-missing-dependency-cooldown -- exclude-newer is set below; the rule stops scanning at the "[" in constraint-dependencies
 constraint-dependencies = [
   # Managed by GDSFactory+: runtime SDK compatibility
-  "gdsfactoryplus>=2.2,<2.4",
   "gsim>=0.10.0"
 ]
 exclude-newer = "7 days"
@@ -192,6 +197,8 @@ required-environments = [
 gsim = "2026-11-13T21:04:12Z"
 
 [tool.uv.sources]
+# gdsfactory 10, pinned to a commit (never a branch): see docs/adr/0002-gdsfactory-10.md.
+gdsfactory = { git = "https://github.com/gdsfactory/gdsfactory", rev = "436d4fa6588c0b70a4d0b71d13a71ed20c398cb6" }
 gpdk = { path = "packages/gpdk", editable = true }
 gpdk-core = { path = ".", editable = true }
 gpdk-py-models = { path = "packages/gpdk-py-models", editable = true }

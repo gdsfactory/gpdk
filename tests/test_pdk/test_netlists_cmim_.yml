@@ -1,15 +1,16 @@
 instances:
-  rectangle:
+  rectangle_S0p26_0p26_L4_d3569e87_-3275_-2030:
     array:
       column_pitch: 0.76
       columns: 6
       row_pitch: 0.76
       rows: 6
-    component: rectangle
-    info: {}
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
-      layer: VIA2
+      layer:
+      - 43
+      - 0
       port_orientations:
       - 180
       - 90
@@ -19,17 +20,18 @@ instances:
       size:
       - 0.26
       - 0.26
-  rectangle2:
+  rectangle_S0p26_0p26_L4_d3569e87_2485_-2470:
     array:
       column_pitch: 0.52
       columns: 3
       row_pitch: 0.52
       rows: 10
-    component: rectangle
-    info: {}
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
-      layer: VIA2
+      layer:
+      - 43
+      - 0
       port_orientations:
       - 180
       - 90
@@ -41,14 +43,10 @@ instances:
       - 0.26
 nets: []
 placements:
-  rectangle:
-    mirror: false
-    rotation: 0
-    x: -3.275
-    y: -2.03
-  rectangle2:
-    mirror: false
-    rotation: 0
-    x: 2.485
-    y: -2.47
+  rectangle_S0p26_0p26_L4_d3569e87_-3275_-2030:
+    x: 0
+    y: 0
+  rectangle_S0p26_0p26_L4_d3569e87_2485_-2470:
+    x: 0.2
+    y: 0
 ports: {}

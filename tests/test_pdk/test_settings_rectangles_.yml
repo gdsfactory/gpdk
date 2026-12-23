@@ -1,10 +1,13 @@
 info: {}
-name: rectangles_S4_2_ONone_LWG_SLAB150_CTrue
+name: rectangles_S4_2_O0_0_LW_eff03481
 settings:
   centered: true
   layers:
   - WG
   - SLAB150
+  offsets:
+  - 0.0
+  - 0.0
   size:
-  - 4
-  - 2
+  - 4.0
+  - 2.0

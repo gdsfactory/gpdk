@@ -1,18 +1,12 @@
 instances:
-  regular_polygon:
-    component: regular_polygon
-    info: {}
+  octagon_SL36p244_PW10_LMTOP_0_0:
+    component: gpdk.cells.shapes.octagon
     settings:
-      layer: M3
-      port_type: pad
+      layer: MTOP
       port_width: 10
       side_length: 36.244
-      sides: 8
-  via_stack:
-    component: via_stack
-    info:
-      xsize: 11
-      ysize: 11
+  via_stack_S11_11_LM1_M2_5369cef1_-38250_0:
+    component: gpdk.cells.vias.via_stack
     settings:
       correct_size: false
       layer_offsets: null
@@ -25,7 +19,7 @@ instances:
       - 180
       - 90
       - 0
-      - -90
+      - 270
       size:
       - 11
       - 11
@@ -35,11 +29,8 @@ instances:
       - via1
       - via2
       - null
-  via_stack2:
-    component: via_stack
-    info:
-      xsize: 11
-      ysize: 11
+  via_stack_S11_11_LM1_M2_5369cef1_0_-38250:
+    component: gpdk.cells.vias.via_stack
     settings:
       correct_size: false
       layer_offsets: null
@@ -52,7 +43,7 @@ instances:
       - 180
       - 90
       - 0
-      - -90
+      - 270
       size:
       - 11
       - 11
@@ -62,11 +53,8 @@ instances:
       - via1
       - via2
       - null
-  via_stack3:
-    component: via_stack
-    info:
-      xsize: 11
-      ysize: 11
+  via_stack_S11_11_LM1_M2_5369cef1_0_38250:
+    component: gpdk.cells.vias.via_stack
     settings:
       correct_size: false
       layer_offsets: null
@@ -79,7 +67,7 @@ instances:
       - 180
       - 90
       - 0
-      - -90
+      - 270
       size:
       - 11
       - 11
@@ -89,11 +77,8 @@ instances:
       - via1
       - via2
       - null
-  via_stack4:
-    component: via_stack
-    info:
-      xsize: 11
-      ysize: 11
+  via_stack_S11_11_LM1_M2_5369cef1_38250_0:
+    component: gpdk.cells.vias.via_stack
     settings:
       correct_size: false
       layer_offsets: null
@@ -106,7 +91,7 @@ instances:
       - 180
       - 90
       - 0
-      - -90
+      - 270
       size:
       - 11
       - 11
@@ -118,33 +103,23 @@ instances:
       - null
 nets: []
 placements:
-  regular_polygon:
-    mirror: false
-    rotation: 0
+  octagon_SL36p244_PW10_LMTOP_0_0:
+    x: 0.2
+    y: 0.16
+  via_stack_S11_11_LM1_M2_5369cef1_-38250_0:
     x: 0
+    y: 0.16
+  via_stack_S11_11_LM1_M2_5369cef1_0_-38250:
+    x: 0.2
     y: 0
-  via_stack:
-    mirror: false
-    rotation: 0
-    x: -38.25
-    y: 0
-  via_stack2:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: -38.25
-  via_stack3:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 38.25
-  via_stack4:
-    mirror: false
-    rotation: 0
-    x: 38.25
-    y: 0
+  via_stack_S11_11_LM1_M2_5369cef1_0_38250:
+    x: 0.2
+    y: 0.32
+  via_stack_S11_11_LM1_M2_5369cef1_38250_0:
+    x: 0.4
+    y: 0.16
 ports:
-  e1: via_stack,e1
-  e2: via_stack3,e2
-  e3: via_stack4,e3
-  e4: via_stack2,e4
+  e1: via_stack_S11_11_LM1_M2_5369cef1_-38250_0,e1
+  e2: via_stack_S11_11_LM1_M2_5369cef1_0_38250,e2
+  e3: via_stack_S11_11_LM1_M2_5369cef1_38250_0,e3
+  e4: via_stack_S11_11_LM1_M2_5369cef1_0_-38250,e4

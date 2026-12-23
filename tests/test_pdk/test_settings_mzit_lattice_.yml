@@ -1,12 +1,12 @@
 info: {}
-name: mzit_lattice_CL10_20_CG0p2_0p3_DL10_Mmzit
+name: mzit_lattice_CL10_20_CG_43b7a901
 settings:
   coupler_gaps:
   - 0.2
   - 0.3
   coupler_lengths:
-  - 10
-  - 20
+  - 10.0
+  - 20.0
   delta_lengths:
-  - 10
+  - 10.0
   mzi: mzit

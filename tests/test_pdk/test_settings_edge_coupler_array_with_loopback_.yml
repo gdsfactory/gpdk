@@ -1,13 +1,14 @@
 info: {}
-name: edge_coupler_array_with_loopback_ECedge_coupler_silicon_adee3ac1
+name: edge_coupler_array_with_972f1ed0
 settings:
   cross_section: strip
   edge_coupler: edge_coupler_silicon
   n: 8
-  pitch: 127
+  pitch: 127.0
+  radius: 10.0
   text: text_rectangular
   text_offset:
-  - 0
-  - 10
-  text_rotation: 0
+  - 0.0
+  - 10.0
+  text_rotation: 0.0
   x_reflection: false

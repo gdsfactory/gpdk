@@ -6,17 +6,24 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
 from gdsfactory.typings import *  # noqa: F403
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def add_frame(
-    component: ComponentSpec = "rectangle",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "rectangle",
     width: float = 10.0,
     spacing: float = 10.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns component with a frame around it.
 
@@ -25,6 +32,9 @@ def add_frame(
         width: of the frame.
         spacing: of component to frame.
         layer: frame layer.
+
+    Notes:
+        A frame `width` wide, `spacing` away, around `component` on `layer`.
     """
     return _components.add_frame(
         component=component,
@@ -34,13 +44,13 @@ def add_frame(
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def align_wafer(
     width: float = 10.0,
     spacing: float = 10.0,
     cross_length: float = 80.0,
-    layer: LayerSpec = "WG",
-    layer_cladding: tuple[int, int] | None = None,
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    layer_cladding: tuple[int, int] | str | LayerValue = "",
     square_corner: str = "bottom_left",
 ) -> gf.Component:
     r"""Returns cross inside a frame to align wafer.
@@ -52,6 +62,10 @@ def align_wafer(
         layer: for the cross.
         layer_cladding: optional.
         square_corner: bottom_left, bottom_right, top_right, top_left.
+
+    Notes:
+        A wafer alignment mark: a `cross` in a square frame, a square in one
+        corner (`square_corner`), and an optional cladding tile under it all.
     """
     return _components.align_wafer(
         width=width,
@@ -63,18 +77,22 @@ def align_wafer(
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def die(
-    size: Size = (10000.0, 10000.0),
+    size: tuple[float, float] = (10000.0, 10000.0),
     street_width: float = 100.0,
     street_length: float = 1000.0,
     die_name: str | None = "chip99",
     text_size: float = 100.0,
-    text_location: str | Float2 = "SW",
-    layer: LayerSpec | None = "FLOORPLAN",
-    bbox_layer: LayerSpec | None = "FLOORPLAN",
-    text_layer: LayerSpec = "WG",
-    text: ComponentSpec = "text",
+    text_location: str = "SW",
+    layer: tuple[int, int] | str | LayerValue = "FLOORPLAN",
+    bbox_layer: tuple[int, int] | str | LayerValue | None = "FLOORPLAN",
+    text_layer: tuple[int, int] | str | LayerValue = "WG",
+    text: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "text",
     draw_corners: bool = False,
 ) -> gf.Component:
     r"""Returns die with optional markers marking the boundary of the die.
@@ -91,6 +109,11 @@ def die(
         text_layer: Layer for the die name text.
         text: function use for generating text. Needs to accept text, size, layer.
         draw_corners: True draws only corners. False draws a square die.
+
+    Notes:
+        A die floorplan: four corner street marks and a bounding box on
+        `FLOORPLAN`, with `die_name` set by the `text` factory at `text_location`
+        (a compass point or an (x, y) pair).
     """
     return _components.die(
         size=size,
@@ -107,16 +130,19 @@ def die(
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def die_frame(
-    size: Size = (11200.0, 5000.0),
-    layer_floorplan: LayerSpec = "FLOORPLAN",
+    size: tuple[float, float] = (11200.0, 5000.0),
+    layer_floorplan: tuple[int, int] | str | LayerValue = "FLOORPLAN",
 ) -> gf.Component:
     r"""Returns a rectangular die floorplan.
 
     Args:
         size: die frame size (width, height), in um.
         layer_floorplan: layer for the floorplan rectangle.
+
+    Notes:
+        A die's floorplan: a rectangle centred on the origin, no ports.
     """
     return _components.die_frame(
         size=size,
@@ -126,44 +152,93 @@ def die_frame(
 
 @gf.cell
 def die_frame_phix(
-    die_frame: ComponentSpec = "die_frame",
+    die_frame: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "die_frame",
     nfibers: int = 32,
     npads: int = 60,
     npads_rf: int = 6,
     fiber_pitch: float = 127.0,
     pad_pitch: float = 150.0,
     pad_pitch_gsg: float = 720.0,
-    edge_coupler: ComponentSpec | None = "edge_coupler_silicon",
-    grating_coupler: ComponentSpec | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    pad: ComponentSpec = "pad",
-    pad_gsg: ComponentSpec = "pad_gsg",
+    edge_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "edge_coupler_silicon",
+    grating_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
+    pad_gsg: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad_gsg",
     edge_to_pad_distance: float = 200.0,
-    edge_to_pad_distance_left: float | None = None,
+    edge_to_pad_distance_left: float | None = 0.0,
     pad_port_name_top: str = "e4",
     pad_port_name_bot: str = "e2",
     pad_port_name_rf: str = "e2",
-    layer_fiducial: LayerSpec = "M3",
-    fiducial_top_left: ComponentSpec | None = None,
-    fiducial_top_right: ComponentSpec | None = None,
-    fiducial_bottom_left: ComponentSpec | None = None,
-    fiducial_bottom_right: ComponentSpec | None = None,
-    layer_ruler: LayerSpec = "WG",
-    ruler_bbox_layers: tuple[LayerSpec, ...] | None = None,
-    ruler_bbox_offset: float = 3.0,
-    ruler_yoffset: float = 0,
-    ruler_xoffset: float = 0,
-    fiber_coupler_xoffset: float = 0,
+    layer_fiducial: tuple[int, int] | str | LayerValue = "M3",
+    fiducial_top_left: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    fiducial_top_right: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    fiducial_bottom_left: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    fiducial_bottom_right: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    layer_ruler: tuple[int, int] | str | LayerValue = "WG",
+    ruler_yoffset: float = 0.0,
+    ruler_xoffset: float = 0.0,
+    fiber_coupler_xoffset: float = 0.0,
     with_right_fiber_coupler: bool = True,
     with_left_fiber_coupler: bool = True,
-    text_offset: Float2 = (20, 10),
-    text: ComponentSpec | None = "text_rectangular",
+    text_offset: tuple[float, float] = (20.0, 10.0),
+    text: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "text_rectangular",
     pad_side_distance: float = 1160.0,
-    xoffset_rf_pads: float = 50,
-    pad_rotation_dc_north: float = 0,
-    pad_rotation_dc_south: float = 0,
-    pad_rotation_rf: float = 0,
+    xoffset_rf_pads: float = 50.0,
+    pad_rotation_dc_north: float = 0.0,
+    pad_rotation_dc_south: float = 0.0,
+    pad_rotation_rf: float = 0.0,
     with_loopback: bool = True,
+    ruler_bbox_layers: tuple[tuple[int, int] | str | LayerValue, ...] | None = None,
+    ruler_bbox_offset: float = 3.0,
 ) -> gf.Component:
     r"""A die_frame with grating couplers and pads.
 
@@ -186,17 +261,11 @@ def die_frame_phix(
         pad_port_name_bot: name of the pad port name at the bottom facing north.
         pad_port_name_rf: name of the RF pad port name.
         layer_fiducial: layer for fiducials.
-        fiducial_top_left: optional top-left fiducial. Defaults to the legacy
-            cross on ``layer_fiducial``.
-        fiducial_top_right: optional top-right fiducial. Defaults to the legacy
-            circle on ``layer_fiducial``.
-        fiducial_bottom_left: optional bottom-left fiducial. Defaults to the
-            legacy circle on ``layer_fiducial``.
-        fiducial_bottom_right: optional bottom-right fiducial. Defaults to the
-            legacy circle on ``layer_fiducial``.
+        fiducial_top_left: optional top-left fiducial. Defaults to the legacy cross on ``layer_fiducial``.
+        fiducial_top_right: optional top-right fiducial. Defaults to the legacy circle on ``layer_fiducial``.
+        fiducial_bottom_left: optional bottom-left fiducial. Defaults to the legacy circle on ``layer_fiducial``.
+        fiducial_bottom_right: optional bottom-right fiducial. Defaults to the legacy circle on ``layer_fiducial``.
         layer_ruler: layer for ruler.
-        ruler_bbox_layers: layers for bbox.
-        ruler_bbox_offset: offset for bbox.
         ruler_yoffset: y-offset for ruler.
         ruler_xoffset: x-offset for ruler.
         fiber_coupler_xoffset: x-offset for fiber couplers.
@@ -210,6 +279,11 @@ def die_frame_phix(
         pad_rotation_dc_south: rotation for DC pads.
         pad_rotation_rf: rotation for RF pads.
         with_loopback: if True, adds loopback structures.
+        ruler_bbox_layers: layers for bbox.
+        ruler_bbox_offset: offset for bbox.
+
+    Notes:
+        A PHIX die frame, as gdsfactory9's `die_frame_phix`.
     """
     return _components.die_frame_phix(
         die_frame=die_frame,
@@ -235,8 +309,6 @@ def die_frame_phix(
         fiducial_bottom_left=fiducial_bottom_left,
         fiducial_bottom_right=fiducial_bottom_right,
         layer_ruler=layer_ruler,
-        ruler_bbox_layers=ruler_bbox_layers,
-        ruler_bbox_offset=ruler_bbox_offset,
         ruler_yoffset=ruler_yoffset,
         ruler_xoffset=ruler_xoffset,
         fiber_coupler_xoffset=fiber_coupler_xoffset,
@@ -250,44 +322,95 @@ def die_frame_phix(
         pad_rotation_dc_south=pad_rotation_dc_south,
         pad_rotation_rf=pad_rotation_rf,
         with_loopback=with_loopback,
+        ruler_bbox_layers=ruler_bbox_layers,
+        ruler_bbox_offset=ruler_bbox_offset,
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def die_frame_phix_dc(
-    die_frame: ComponentSpec = "die_frame",
+    die_frame: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "die_frame",
     nfibers: int = 32,
     npads: int = 59,
     npads_rf: int = 6,
     fiber_pitch: float = 127.0,
     pad_pitch: float = 150.0,
     pad_pitch_gsg: float = 720.0,
-    edge_coupler: ComponentSpec | None = "edge_coupler_silicon",
-    grating_coupler: ComponentSpec | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    pad: ComponentSpec = "pad",
-    pad_gsg: ComponentSpec = "pad_gsg",
+    edge_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "edge_coupler_silicon",
+    grating_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
+    pad_gsg: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad_gsg",
     edge_to_pad_distance: float = 200.0,
     pad_port_name_top: str = "e4",
     pad_port_name_bot: str = "e2",
-    layer_fiducial: LayerSpec = "M3",
-    fiducial_top_left: ComponentSpec | None = None,
-    fiducial_top_right: ComponentSpec | None = None,
-    fiducial_bottom_left: ComponentSpec | None = None,
-    fiducial_bottom_right: ComponentSpec | None = None,
-    layer_ruler: LayerSpec = "WG",
-    ruler_bbox_layers: tuple[LayerSpec, ...] | None = None,
-    ruler_bbox_offset: float = 3.0,
-    ruler_yoffset: float = 0,
-    ruler_xoffset: float = 0,
+    layer_fiducial: tuple[int, int] | str | LayerValue = "M3",
+    fiducial_top_left: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    fiducial_top_right: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    fiducial_bottom_left: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    fiducial_bottom_right: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    layer_ruler: tuple[int, int] | str | LayerValue = "WG",
+    ruler_yoffset: float = 0.0,
+    ruler_xoffset: float = 0.0,
     with_right_fiber_coupler: bool = True,
     with_left_fiber_coupler: bool = True,
-    fiber_coupler_xoffset: float = 0,
-    text_offset: Float2 = (20, 10),
-    text: ComponentSpec | None = None,
-    pad_rotation_dc_north: float = 0,
-    pad_rotation_dc_south: float = 0,
+    fiber_coupler_xoffset: float = 0.0,
+    text_offset: tuple[float, float] = (20.0, 10.0),
+    text: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    pad_rotation_dc_north: float = 0.0,
+    pad_rotation_dc_south: float = 0.0,
     pad_side_distance: float = 1160.0,
+    ruler_bbox_layers: tuple[tuple[int, int] | str | LayerValue, ...] | None = None,
+    ruler_bbox_offset: float = 3.0,
 ) -> gf.Component:
     r"""A PHIX die frame with DC pads only.
 
@@ -313,8 +436,6 @@ def die_frame_phix_dc(
         fiducial_bottom_left: optional bottom-left fiducial; defaults to a circle.
         fiducial_bottom_right: optional bottom-right fiducial; defaults to a circle.
         layer_ruler: layer for ruler.
-        ruler_bbox_layers: layers for bbox.
-        ruler_bbox_offset: offset for bbox.
         ruler_yoffset: y-offset for ruler.
         ruler_xoffset: x-offset for ruler.
         with_right_fiber_coupler: if True, adds edge couplers on the right side.
@@ -325,6 +446,11 @@ def die_frame_phix_dc(
         pad_rotation_dc_north: rotation for DC pads.
         pad_rotation_dc_south: rotation for DC pads.
         pad_side_distance: distance from the die frame side to the first pad, in um.
+        ruler_bbox_layers: layers for bbox.
+        ruler_bbox_offset: offset for bbox.
+
+    Notes:
+        A PHIX die frame with DC pads only, as gdsfactory9's `die_frame_phix_dc`.
     """
     return _components.die_frame_phix_dc(
         die_frame=die_frame,
@@ -348,8 +474,6 @@ def die_frame_phix_dc(
         fiducial_bottom_left=fiducial_bottom_left,
         fiducial_bottom_right=fiducial_bottom_right,
         layer_ruler=layer_ruler,
-        ruler_bbox_layers=ruler_bbox_layers,
-        ruler_bbox_offset=ruler_bbox_offset,
         ruler_yoffset=ruler_yoffset,
         ruler_xoffset=ruler_xoffset,
         with_right_fiber_coupler=with_right_fiber_coupler,
@@ -360,47 +484,98 @@ def die_frame_phix_dc(
         pad_rotation_dc_north=pad_rotation_dc_north,
         pad_rotation_dc_south=pad_rotation_dc_south,
         pad_side_distance=pad_side_distance,
+        ruler_bbox_layers=ruler_bbox_layers,
+        ruler_bbox_offset=ruler_bbox_offset,
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def die_frame_phix_rf(
-    die_frame: ComponentSpec = "die_frame_rf",
+    die_frame: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "die_frame_rf",
     nfibers: int = 32,
     npads: int = 59,
     npads_rf: int = 6,
     fiber_pitch: float = 127.0,
     pad_pitch: float = 150.0,
     pad_pitch_gsg: float = 720.0,
-    edge_coupler: ComponentSpec | None = "edge_coupler_silicon",
-    grating_coupler: ComponentSpec | None = None,
-    cross_section: CrossSectionSpec = "strip",
-    pad: ComponentSpec = "pad",
-    pad_gsg: ComponentSpec = "pad_gsg",
+    edge_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "edge_coupler_silicon",
+    grating_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
+    pad_gsg: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad_gsg",
     edge_to_pad_distance: float = 200.0,
     pad_port_name_top: str = "e4",
     pad_port_name_bot: str = "e2",
     pad_port_name_rf: str = "e2",
-    layer_fiducial: LayerSpec = "M3",
-    fiducial_top_left: ComponentSpec | None = None,
-    fiducial_top_right: ComponentSpec | None = None,
-    fiducial_bottom_left: ComponentSpec | None = None,
-    fiducial_bottom_right: ComponentSpec | None = None,
-    layer_ruler: LayerSpec = "WG",
-    ruler_bbox_layers: tuple[LayerSpec, ...] | None = None,
-    ruler_bbox_offset: float = 3.0,
-    ruler_yoffset: float = 0,
-    ruler_xoffset: float = 0,
+    layer_fiducial: tuple[int, int] | str | LayerValue = "M3",
+    fiducial_top_left: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    fiducial_top_right: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    fiducial_bottom_left: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    fiducial_bottom_right: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
+    layer_ruler: tuple[int, int] | str | LayerValue = "WG",
+    ruler_yoffset: float = 0.0,
+    ruler_xoffset: float = 0.0,
     with_right_fiber_coupler: bool = True,
     with_left_fiber_coupler: bool = False,
-    fiber_coupler_xoffset: float = 0,
-    text_offset: Float2 = (20, 10),
-    text: ComponentSpec | None = None,
+    fiber_coupler_xoffset: float = 0.0,
+    text_offset: tuple[float, float] = (20.0, 10.0),
+    text: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "",
     pad_side_distance: float = 350.0,
-    xoffset_rf_pads: float = 50,
-    pad_rotation_rf: float = 0,
-    pad_rotation_dc_north: float = 0,
-    pad_rotation_dc_south: float = 0,
+    xoffset_rf_pads: float = 50.0,
+    pad_rotation_rf: float = 0.0,
+    pad_rotation_dc_north: float = 0.0,
+    pad_rotation_dc_south: float = 0.0,
+    ruler_bbox_layers: tuple[tuple[int, int] | str | LayerValue, ...] | None = None,
+    ruler_bbox_offset: float = 3.0,
 ) -> gf.Component:
     r"""A PHIX die frame with DC and RF pads.
 
@@ -427,8 +602,6 @@ def die_frame_phix_rf(
         fiducial_bottom_left: optional bottom-left fiducial; defaults to a circle.
         fiducial_bottom_right: optional bottom-right fiducial; defaults to a circle.
         layer_ruler: layer for ruler.
-        ruler_bbox_layers: layers for bbox.
-        ruler_bbox_offset: offset for bbox.
         ruler_yoffset: y-offset for ruler.
         ruler_xoffset: x-offset for ruler.
         with_right_fiber_coupler: if True, adds edge couplers on the right side.
@@ -441,6 +614,11 @@ def die_frame_phix_rf(
         pad_rotation_rf: rotation for RF pads.
         pad_rotation_dc_north: rotation for DC pads.
         pad_rotation_dc_south: rotation for DC pads.
+        ruler_bbox_layers: layers for bbox.
+        ruler_bbox_offset: offset for bbox.
+
+    Notes:
+        A PHIX die frame with DC and RF pads, as gdsfactory9's `die_frame_phix_rf`.
     """
     return _components.die_frame_phix_rf(
         die_frame=die_frame,
@@ -465,8 +643,6 @@ def die_frame_phix_rf(
         fiducial_bottom_left=fiducial_bottom_left,
         fiducial_bottom_right=fiducial_bottom_right,
         layer_ruler=layer_ruler,
-        ruler_bbox_layers=ruler_bbox_layers,
-        ruler_bbox_offset=ruler_bbox_offset,
         ruler_yoffset=ruler_yoffset,
         ruler_xoffset=ruler_xoffset,
         with_right_fiber_coupler=with_right_fiber_coupler,
@@ -479,19 +655,24 @@ def die_frame_phix_rf(
         pad_rotation_rf=pad_rotation_rf,
         pad_rotation_dc_north=pad_rotation_dc_north,
         pad_rotation_dc_south=pad_rotation_dc_south,
+        ruler_bbox_layers=ruler_bbox_layers,
+        ruler_bbox_offset=ruler_bbox_offset,
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def die_frame_rf(
-    size: Size = (10400.0, 5000.0),
-    layer_floorplan: LayerSpec = "FLOORPLAN",
+    size: tuple[float, float] = (10400.0, 5000.0),
+    layer_floorplan: tuple[int, int] | str | LayerValue = "FLOORPLAN",
 ) -> gf.Component:
     r"""Returns a rectangular die floorplan sized for RF dies.
 
     Args:
         size: die frame size (width, height), in um.
         layer_floorplan: layer for the floorplan rectangle.
+
+    Notes:
+        An RF die's floorplan: a rectangle centred on the origin, no ports.
     """
     return _components.die_frame_rf(
         size=size,
@@ -499,20 +680,35 @@ def die_frame_rf(
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def die_frame_with_pads(
-    die_frame: ComponentSpec = "die_frame",
+    die_frame: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "die_frame",
     ngratings: int = 14,
     npads: int = 31,
     grating_pitch: float = 250.0,
     pad_pitch: float = 300.0,
-    grating_coupler: ComponentSpec | None = "grating_coupler_te",
-    cross_section: CrossSectionSpec = "strip",
-    pad: ComponentSpec = "pad",
+    grating_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "grating_coupler_te",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
     edge_to_pad_distance: float = 150.0,
     edge_to_grating_distance: float = 150.0,
     with_loopback: bool = True,
-    loopback_radius: float | None = None,
+    loopback_radius: float | None = 0.0,
     pad_port_name_top: str = "e4",
     pad_port_name_bot: str = "e2",
 ) -> gf.Component:
@@ -533,6 +729,10 @@ def die_frame_with_pads(
         loopback_radius: optional radius for loopback.
         pad_port_name_top: name of the pad port name at the btop facing south.
         pad_port_name_bot: name of the pad port name at the bottom facing north.
+
+    Notes:
+        A die frame with grating couplers and pads, as gdsfactory9's
+        `die_frame_with_pads`.
     """
     return _components.die_frame_with_pads(
         die_frame=die_frame,
@@ -552,21 +752,32 @@ def die_frame_with_pads(
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def die_with_pads(
-    size: Size = (11470.0, 4900.0),
+    size: tuple[float, float] = (11470.0, 4900.0),
     ngratings: int = 14,
     npads: int = 31,
     grating_pitch: float = 250.0,
     pad_pitch: float = 300.0,
-    grating_coupler: ComponentSpec | None = "grating_coupler_te",
-    cross_section: CrossSectionSpec = "strip",
-    pad: ComponentSpec = "pad",
-    layer_floorplan: LayerSpec = "FLOORPLAN",
+    grating_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "grating_coupler_te",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
+    layer_floorplan: tuple[int, int] | str | LayerValue = "FLOORPLAN",
     edge_to_pad_distance: float = 150.0,
     edge_to_grating_distance: float = 150.0,
     with_loopback: bool = True,
-    loopback_radius: float | None = None,
+    loopback_radius: float | None = 0.0,
     pad_port_name_top: str = "e4",
     pad_port_name_bot: str = "e2",
 ) -> gf.Component:
@@ -588,6 +799,9 @@ def die_with_pads(
         loopback_radius: optional radius for loopback.
         pad_port_name_top: name of the pad port name at the btop facing south.
         pad_port_name_bot: name of the pad port name at the bottom facing north.
+
+    Notes:
+        A die with grating couplers and pads, as gdsfactory9's `die_with_pads`.
     """
     return _components.die_with_pads(
         size=size,
@@ -608,11 +822,15 @@ def die_with_pads(
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def seal_ring(
-    size: Float2 = (500, 500),
-    seal: ComponentSpec = "via_stack",
-    width: float = 10,
+    size: tuple[float, float] = (500.0, 500.0),
+    seal: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack",
+    width: float = 10.0,
     padding: float = 10.0,
     with_north: bool = True,
     with_south: bool = True,
@@ -632,6 +850,10 @@ def seal_ring(
         with_south: includes seal.
         with_east: includes seal.
         with_west: includes seal.
+
+    Notes:
+        A seal ring round a `size` die at the origin: a `seal` bar `width` wide
+        on each side, `padding` out from it.
     """
     return _components.seal_ring(
         size=size,
@@ -645,14 +867,22 @@ def seal_ring(
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def seal_ring_segmented(
-    size: Float2 = (500, 500),
-    length_segment: float = 10,
-    width_segment: float = 3,
-    spacing_segment: float = 2,
-    corner: ComponentSpec = "via_stack_corner45_extended",
-    via_stack: ComponentSpec = "via_stack_m1_mtop",
+    size: tuple[float, float] = (500.0, 500.0),
+    length_segment: float = 10.0,
+    width_segment: float = 3.0,
+    spacing_segment: float = 2.0,
+    corner: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_corner45_extended",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_m1_mtop",
     with_north: bool = True,
     with_south: bool = True,
     with_east: bool = True,
@@ -671,6 +901,10 @@ def seal_ring_segmented(
         with_south: includes seal.
         with_east: includes seal.
         with_west: includes seal.
+
+    Notes:
+        A segmented seal ring: four `corner`s joined by rows of `via_stack`
+        segments, an inner row on each included side.
     """
     return _components.seal_ring_segmented(
         size=size,
@@ -686,12 +920,16 @@ def seal_ring_segmented(
     )
 
 
-@gf.cell(tags=["dies"])
+@gf.cell
 def wafer(
-    reticle: ComponentSpec = "die",
+    reticle: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "die",
     cols: tuple[int, ...] = (2, 6, 6, 8, 8, 6, 6, 2),
-    xspacing: float | None = None,
-    yspacing: float | None = None,
+    xspacing: float | None = 0.0,
+    yspacing: float | None = 0.0,
     die_name_col_row: bool = False,
 ) -> gf.Component:
     r"""Returns complete wafer. Useful for mask aligner steps.
@@ -702,6 +940,12 @@ def wafer(
         xspacing: optional spacing, defaults to reticle.xsize.
         yspacing: optional spacing, defaults to reticle.ysize.
         die_name_col_row: if True, die name is row_col, otherwise is a number
+
+    Notes:
+        A wafer of `reticle`s: `cols` dies per row, each row on a pitch of the
+        reticle's own size unless `xspacing`/`yspacing`. gdsfactory9 takes the
+        reticle as a spec and builds it once per die so each carries its number as
+        `die_name`; here it is resolved through the demo's `get_component`.
     """
     return _components.wafer(
         reticle=reticle,

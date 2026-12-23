@@ -17,7 +17,7 @@ def mzi_heater_python(dL: float = 10, length_heater: float = 100) -> gf.Componen
     cp = c << gf.c.mmi2x2()
 
     b1 = c << gf.c.bend_euler()
-    b1.connect("o1", sp.ports["o3"])
+    b1.connect("o1", cp.ports["o3"])
 
     sl = c << gf.c.straight(length=delta_length / 2)
     sl.name = "sl"

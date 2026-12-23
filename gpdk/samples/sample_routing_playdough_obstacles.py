@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import gdsfactory as gf
 
-import gpdk
 from gpdk._optional import require_module
 from gpdk.routing_strategies import route_bundle_playdough
 
@@ -33,7 +32,6 @@ def _ensure_configured() -> None:
     jax = require_module("jax", extra="routing")
     if _CONFIGURED:
         return
-    gpdk.PDK.activate()
     jax.config.update("jax_enable_x64", False)
     pld.config.BACKEND = "hlo"
     _CONFIGURED = True

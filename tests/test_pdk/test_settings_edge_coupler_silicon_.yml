@@ -1,11 +1,8 @@
-info:
-  length: 100
-  width1: 0.5
-  width2: 0.2
-name: edge_coupler_silicon_L100_W0p5_W0p2_WTPTrue_PNo1_o2_PTo_59d43175
+info: {}
+name: edge_coupler_silicon_L1_ed05971c
 settings:
   cross_section: strip
-  length: 100
+  length: 100.0
   port_names:
   - o1
   - o2

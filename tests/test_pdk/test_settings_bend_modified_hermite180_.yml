@@ -1,14 +1,9 @@
-info:
-  length: 36.078
-  min_bend_radius: 4.132
-name: bend_modified_hermite180_R15_A180_ITM26p5_OTM30_N100_CS_57f025f0
+info: {}
+name: bend_modified_hermite18_da51a60f
 settings:
-  allow_min_radius_violation: false
-  angle: 180
+  angle: 180.0
   cross_section: strip
   inner_tangent_magnitude: 26.5
   npoints: 100
-  outer_tangent_magnitude: 30
-  port1: o1
-  port2: o2
-  radius: 15
+  outer_tangent_magnitude: 30.0
+  radius: 15.0

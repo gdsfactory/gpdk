@@ -1,13 +1,13 @@
 info: {}
-name: mode_converter_G0p3_L10_CSAcoupler_straight_asymmetric__0aabb81a
+name: mode_converter_G0p3_L10_c763a72e
 settings:
-  bend: Fbend_s_Mgdsfactorypcomponentspbendspbend_s_SS25_3
+  bend: bend_s_mode_converter
   coupler_straight_asymmetric: coupler_straight_asymmetric
   cross_section: strip
   gap: 0.3
-  length: 10
-  mc_mm_width: 1
+  length: 10.0
+  mc_mm_width: 1.0
   mm_width: 1.2
   sm_width: 0.5
   taper: taper
-  taper_length: 25
+  taper_length: 25.0

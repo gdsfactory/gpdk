@@ -1,11 +1,12 @@
 info: {}
-name: coupler_pulley_R10_RWNone_G0p2_CA60_WL40_WH10_NS128_CSstrip_LWG
+name: coupler_pulley_R10_RW0__09b1669e
 settings:
-  coupling_angle: 60
+  coupling_angle: 60.0
   cross_section: strip
   gap: 0.2
   layer: WG
   n_segments: 128
-  radius: 10
-  wg_height: 10
-  wg_length: 40
+  radius: 10.0
+  ring_width: 0.0
+  wg_height: 10.0
+  wg_length: 40.0

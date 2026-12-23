@@ -1,22 +1,6 @@
 instances:
-  rectangle:
-    component: rectangle
-    info: {}
-    settings:
-      centered: true
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: electrical
-      size:
-      - 4
-      - 2
-  rectangle2:
-    component: rectangle
-    info: {}
+  rectangle_S4_2_LSLAB150_b1564bac_0_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: true
       layer: SLAB150
@@ -29,24 +13,26 @@ instances:
       size:
       - 4
       - 2
-nets:
-- p1: rectangle,e1
-  p2: rectangle2,e1
-- p1: rectangle,e2
-  p2: rectangle2,e2
-- p1: rectangle,e3
-  p2: rectangle2,e3
-- p1: rectangle,e4
-  p2: rectangle2,e4
+  rectangle_S4_2_LWG_CTru_d215b060_0_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: true
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 4
+      - 2
+nets: []
 placements:
-  rectangle:
-    mirror: false
-    rotation: 0
+  rectangle_S4_2_LSLAB150_b1564bac_0_0:
     x: 0
     y: 0
-  rectangle2:
-    mirror: false
-    rotation: 0
+  rectangle_S4_2_LWG_CTru_d215b060_0_0:
     x: 0
-    y: 0
+    y: 0.16
 ports: {}

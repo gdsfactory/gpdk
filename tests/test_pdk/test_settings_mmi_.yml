@@ -1,14 +1,15 @@
 info: {}
-name: mmi_I1_O4_WNone_WT1_LT10_LM5p5_WM5_GIT0p25_GOT0p25_Ttap_a39e18df
+name: mmi_I1_O4_W0_WT1_LT10_L_3ed8ead0
 settings:
   cross_section: strip
   gap_input_tapers: 0.25
   gap_output_tapers: 0.25
   inputs: 1
   length_mmi: 5.5
-  length_taper: 10
+  length_taper: 10.0
   outputs: 4
   straight: straight
   taper: taper
-  width_mmi: 5
-  width_taper: 1
+  width: 0.0
+  width_mmi: 5.0
+  width_taper: 1.0

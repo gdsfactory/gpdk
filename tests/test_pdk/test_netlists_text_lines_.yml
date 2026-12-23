@@ -1,9 +1,8 @@
 instances:
-  text_rectangular:
-    component: text_rectangular
-    info: {}
+  text_rectangular_T01_S0_2a34ed26_0_-4800:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -12,11 +11,10 @@ instances:
       - 0
       size: 0.4
       text: '01'
-  text_rectangular2:
-    component: text_rectangular
-    info: {}
+  text_rectangular_TChip__948dd4ff_0_-2400:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: WG
       layers: null
@@ -27,14 +25,10 @@ instances:
       text: Chip
 nets: []
 placements:
-  text_rectangular:
-    mirror: false
-    rotation: 0
+  text_rectangular_T01_S0_2a34ed26_0_-4800:
     x: 0
-    y: -4.8
-  text_rectangular2:
-    mirror: false
-    rotation: 0
+    y: 0
+  text_rectangular_TChip__948dd4ff_0_-2400:
     x: 0
-    y: -2.4
+    y: 0.16
 ports: {}

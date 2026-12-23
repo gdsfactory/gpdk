@@ -118,8 +118,24 @@ def straight_pn_ribbed(
             port_type="electrical",
         )
 
-    c.add_port("o1", center=(0.0, 0.0), width=width, orientation=180, layer=LAYER.WG)
-    c.add_port("o2", center=(span, 0.0), width=width, orientation=0, layer=LAYER.WG)
+    # gdsfactory 10 gives a port without a type the type "unspecified"; 9.51 gave it
+    # "optical", so the optical ports say so.
+    c.add_port(
+        "o1",
+        center=(0.0, 0.0),
+        width=width,
+        orientation=180,
+        layer=LAYER.WG,
+        port_type="optical",
+    )
+    c.add_port(
+        "o2",
+        center=(span, 0.0),
+        width=width,
+        orientation=0,
+        layer=LAYER.WG,
+        port_type="optical",
+    )
 
     c.info["length"] = span
     c.info["period"] = period

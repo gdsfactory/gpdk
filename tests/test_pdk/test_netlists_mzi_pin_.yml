@@ -1,432 +1,105 @@
 instances:
-  b1:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
+  mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0:
+    component: gpdk.cells.mzis.mzi
     settings:
-      allow_min_radius_violation: false
-      angle: 90
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
-      p: 0.5
-      radius: null
-      width: null
-      with_arc_floorplan: true
-  b2:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
-    settings:
-      allow_min_radius_violation: false
-      angle: 90
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
-      p: 0.5
-      radius: null
-      width: null
-      with_arc_floorplan: true
-  b3:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
-    settings:
-      allow_min_radius_violation: false
-      angle: 90
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
-      p: 0.5
-      radius: null
-      width: null
-      with_arc_floorplan: true
-  b4:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
-    settings:
-      allow_min_radius_violation: false
-      angle: 90
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
-      p: 0.5
-      radius: null
-      width: null
-      with_arc_floorplan: true
-  b5:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
-    settings:
-      allow_min_radius_violation: false
-      angle: 90
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
-      p: 0.5
-      radius: null
-      width: null
-      with_arc_floorplan: true
-  b6:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
-    settings:
-      allow_min_radius_violation: false
-      angle: 90
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
-      p: 0.5
-      radius: null
-      width: null
-      with_arc_floorplan: true
-  b7:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
-    settings:
-      allow_min_radius_violation: false
-      angle: 90
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
-      p: 0.5
-      radius: null
-      width: null
-      with_arc_floorplan: true
-  b8:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
-    settings:
-      allow_min_radius_violation: false
-      angle: 90
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
-      p: 0.5
-      radius: null
-      width: null
-      with_arc_floorplan: true
-  cp1:
-    component: mmi1x2
-    info: {}
-    settings:
-      cross_section: strip
-      gap_mmi: 0.25
-      length_mmi: 5.5
-      length_taper: 10
+      add_optical_ports_arms: false
+      auto_detect_port_names: false
+      auto_rename_ports: true
+      bend: bend_euler
+      combiner: ''
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      cross_section_x_bot: null
+      cross_section_x_top:
+        definition: gdsfactory.cross_section.pn_junction.pin
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          bbox_offsets_via_stack1:
+          - 0
+          - -0.2
+          bbox_offsets_via_stack2:
+          - 0
+          - -0.2
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          layer_slab: SLAB90
+          layer_via: null
+          layers_via_stack1:
+          - PPP
+          layers_via_stack2:
+          - NPP
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          slab_gap: -0.2
+          via_offsets: null
+          via_stack_gap: 0.55
+          via_stack_width: 9
+          via_width: 1
+          width: 0.5
+      delta_length: 0
+      length_x: 100
+      length_y: 2
+      min_length: 0.01
+      mirror_bot: false
+      nbends: 2
+      port1: o1
+      port2: o2
+      port_e0_combiner: o3
+      port_e0_splitter: o3
+      port_e1_combiner: o2
+      port_e1_splitter: o2
+      splitter: mmi1x2
       straight: straight
-      taper: taper
-      width: null
-      width_mmi: 2.5
-      width_taper: 1
-  cp2:
-    component: mmi1x2
-    info: {}
-    settings:
-      cross_section: strip
-      gap_mmi: 0.25
-      length_mmi: 5.5
-      length_taper: 10
-      straight: straight
-      taper: taper
-      width: null
-      width_mmi: 2.5
-      width_taper: 1
-  sxb:
-    component: straight
-    info:
-      length: 100
-      route_info_length: 100
-      route_info_strip_length: 100
-      route_info_type: strip
-      route_info_weight: 100
-      width: 0.5
-    settings:
-      cross_section: strip
-      length: 100
-      npoints: 2
-      width: null
-  sxt:
-    component: straight_pin
-    info: {}
-    settings:
-      cross_section: pin
-      length: 100
-      taper: taper_strip_to_ridge
-      via_stack: via_stack_slab_m3
-      via_stack_spacing: 2
-      via_stack_width: 10
-  sybr:
-    component: straight
-    info:
-      length: 2
-      route_info_length: 2
-      route_info_strip_length: 2
-      route_info_type: strip
-      route_info_weight: 2
-      width: 0.5
-    settings:
-      cross_section: strip
-      length: 2
-      npoints: 2
-      width: null
-  syl:
-    component: straight
-    info:
-      length: 2
-      route_info_length: 2
-      route_info_strip_length: 2
-      route_info_type: strip
-      route_info_weight: 2
-      width: 0.5
-    settings:
-      cross_section: strip
-      length: 2
-      npoints: 2
-      width: null
-  sytl:
-    component: straight
-    info:
-      length: 2
-      route_info_length: 2
-      route_info_strip_length: 2
-      route_info_type: strip
-      route_info_weight: 2
-      width: 0.5
-    settings:
-      cross_section: strip
-      length: 2
-      npoints: 2
-      width: null
-  sytr:
-    component: straight
-    info:
-      length: 2
-      route_info_length: 2
-      route_info_strip_length: 2
-      route_info_type: strip
-      route_info_weight: 2
-      width: 0.5
-    settings:
-      cross_section: strip
-      length: 2
-      npoints: 2
-      width: null
-nets:
-- p1: b1,o1
-  p2: cp1,o2
-- p1: b1,o2
-  p2: sytl,o1
-- p1: b2,o1
-  p2: sxt,o1
-- p1: b2,o2
-  p2: sytl,o2
-- p1: b3,o1
-  p2: sytr,o2
-- p1: b3,o2
-  p2: sxt,o2
-- p1: b4,o1
-  p2: sytr,o1
-- p1: b4,o2
-  p2: cp2,o2
-- p1: b5,o1
-  p2: cp1,o3
-- p1: b5,o2
-  p2: syl,o1
-- p1: b6,o1
-  p2: syl,o2
-- p1: b6,o2
-  p2: sxb,o1
-- p1: b7,o1
-  p2: sxb,o2
-- p1: b7,o2
-  p2: sybr,o1
-- p1: b8,o1
-  p2: cp2,o3
-- p1: b8,o2
-  p2: sybr,o2
+      straight_x_bot: null
+      straight_x_top: straight_pin
+      straight_y: null
+      with_splitter: true
+nets: []
 placements:
-  b1:
-    mirror: false
-    rotation: 0
-    x: 15.5
-    y: 0.625
-  b2:
-    mirror: false
-    rotation: 180
-    x: 35.5
-    y: 22.625
-  b3:
-    mirror: false
-    rotation: 90
-    x: 145.5
-    y: 12.625
-  b4:
-    mirror: false
-    rotation: 270
-    x: 145.5
-    y: 10.625
-  b5:
-    mirror: true
-    rotation: 0
-    x: 15.5
-    y: -0.625
-  b6:
-    mirror: false
-    rotation: 270
-    x: 25.5
-    y: -12.625
-  b7:
-    mirror: false
-    rotation: 0
-    x: 135.5
-    y: -22.625
-  b8:
-    mirror: false
-    rotation: 180
-    x: 155.5
-    y: -0.625
-  cp1:
-    mirror: false
-    rotation: 0
+  mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0:
     x: 0
     y: 0
-  cp2:
-    mirror: true
-    rotation: 180
-    x: 171
-    y: 0
-  sxb:
-    mirror: false
-    rotation: 0
-    x: 35.5
-    y: -22.625
-  sxt:
-    mirror: false
-    rotation: 0
-    x: 45.5
-    y: 22.625
-  sybr:
-    mirror: false
-    rotation: 90
-    x: 145.5
-    y: -12.625
-  syl:
-    mirror: false
-    rotation: 270
-    x: 25.5
-    y: -10.625
-  sytl:
-    mirror: false
-    rotation: 90
-    x: 25.5
-    y: 10.625
-  sytr:
-    mirror: false
-    rotation: 90
-    x: 145.5
-    y: 10.625
 ports:
-  e1: sxt,bot_e1
-  e2: sxt,top_e1
-  e3: sxt,top_e2
-  e4: sxt,bot_e2
-  e5: sxt,top_e3
-  e6: sxt,bot_e3
-  e7: sxt,bot_e4
-  e8: sxt,top_e4
-  o1: cp1,o1
-  o2: cp2,o1
+  e1: mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0,e1
+  e2: mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0,e2
+  e3: mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0,e3
+  e4: mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0,e4
+  e5: mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0,e5
+  e6: mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0,e6
+  e7: mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0,e7
+  e8: mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0,e8
+  o1: mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0,o1
+  o2: mzi_DL0_LY2_LX100_Smmi1_7ae7f4de_0_0,o2

@@ -1,39 +1,27 @@
 instances:
-  circle:
-    component: circle
-    info: {}
+  circle_R100_AR2p5_LWG_-103000_0:
+    component: gpdk.cells.shapes.circle
     settings:
       angle_resolution: 2.5
-      layer:
-      - 1
-      - 0
+      layer: WG
       radius: 100
-  circle2:
-    component: circle
-    info: {}
+  circle_R100_AR2p5_LWG_103000_0:
+    component: gpdk.cells.shapes.circle
     settings:
       angle_resolution: 2.5
-      layer:
-      - 1
-      - 0
+      layer: WG
       radius: 100
-  circle3:
-    component: circle
-    info: {}
+  circle_R5_AR2p5_LWG_0_0:
+    component: gpdk.cells.shapes.circle
     settings:
       angle_resolution: 2.5
-      layer:
-      - 1
-      - 0
+      layer: WG
       radius: 5
-  rectangle:
-    component: rectangle
-    info: {}
+  rectangle_S0p15_0p3_LSL_c9624fc6_-75_-150:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
-      layer:
-      - 2
-      - 0
+      layer: SLAB150
       port_orientations:
       - 180
       - 90
@@ -45,24 +33,16 @@ instances:
       - 0.3
 nets: []
 placements:
-  circle:
-    mirror: false
-    rotation: 0
-    x: -103
-    y: 0
-  circle2:
-    mirror: false
-    rotation: 0
-    x: 103
-    y: 0
-  circle3:
-    mirror: false
-    rotation: 0
+  circle_R100_AR2p5_LWG_-103000_0:
     x: 0
     y: 0
-  rectangle:
-    mirror: false
-    rotation: 0
-    x: -0.075
-    y: -0.15
+  circle_R100_AR2p5_LWG_103000_0:
+    x: 0.4
+    y: 0
+  circle_R5_AR2p5_LWG_0_0:
+    x: 0.2
+    y: 0
+  rectangle_S0p15_0p3_LSL_c9624fc6_-75_-150:
+    x: 0.2
+    y: 0.16
 ports: {}

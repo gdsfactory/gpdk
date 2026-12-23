@@ -12,17 +12,16 @@ from gpdk.cells.resistor import res_metal, res_poly
 from gpdk.layer_map import LAYER
 
 
-@pytest.fixture(autouse=True)
-def _activate_pdk() -> None:
-    """Other test modules may activate gdsfactory's own generic PDK."""
-    PDK.activate()
+def _layers(c) -> set[tuple[int, int]]:
+    """The (layer, datatype) pairs a component draws on, instances included.
 
-
-_BY_GDS = {(layer.layer, layer.datatype): layer for layer in LAYER}
-
-
-def _layers(c) -> set[LAYER]:
-    return {_BY_GDS[layer] for layer in c.layers}
+    On gdsfactory 10 a `LAYER` member is a `LayerValue` that equals and hashes like its
+    (layer, datatype) tuple, and iterating a `LayerMap` yields names, so the pairs are
+    compared directly (docs/adr/0002-gdsfactory-10.md, item 1). `Component.layers`
+    lists only the component's own shapes there, so the via arrays placed as instances
+    (cmim, cmom) are missing from it; `get_polygons()` is keyed by every layer below.
+    """
+    return {tuple(layer) for layer in c.get_polygons()}
 
 
 def _ports(c, prefix: str = "") -> list[str]:
@@ -136,4 +135,5 @@ def test_straight_pn_ribbed_ports_and_doping() -> None:
 def test_new_cells_registered() -> None:
     """Every hand-written cell is registered in the PDK."""
     new = {"nch", "pch", "cmim", "cmom", "res_poly", "res_metal", "straight_pn_ribbed"}
-    assert new <= set(PDK.cells)
+    # gdsfactory 10 keys PDK.cells by qualified name (`gpdk.cells.mos.nch`).
+    assert new <= {name.rsplit(".", 1)[-1] for name in PDK.cells}

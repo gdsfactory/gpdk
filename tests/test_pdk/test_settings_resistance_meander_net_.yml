@@ -1,0 +1,7 @@
+info: {}
+name: resistance_meander_net__15e4f29e
+settings:
+  length_row: 24.0
+  num_rows: 23
+  res_layer: MTOP
+  width: 1.0

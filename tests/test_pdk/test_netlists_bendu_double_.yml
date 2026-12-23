@@ -1,0 +1,70 @@
+instances:
+  bend_circular180_R10_A1_ebfa28f4_0_0:
+    component: gpdk.cells.bends.bend_circular180
+    settings:
+      angle: 180
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      npoints: 0
+      radius: 10
+  bend_circular180_R11p25_06fdfc52_0_-1250:
+    component: gpdk.cells.bends.bend_circular180
+    settings:
+      angle: 180
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      npoints: 0
+      radius: 11.25
+nets: []
+placements:
+  bend_circular180_R10_A1_ebfa28f4_0_0:
+    x: 0
+    y: 0.16
+  bend_circular180_R11p25_06fdfc52_0_-1250:
+    x: 0
+    y: 0
+ports:
+  o1: bend_circular180_R10_A1_ebfa28f4_0_0,o1
+  o2: bend_circular180_R11p25_06fdfc52_0_-1250,o1
+  o3: bend_circular180_R11p25_06fdfc52_0_-1250,o2
+  o4: bend_circular180_R10_A1_ebfa28f4_0_0,o2

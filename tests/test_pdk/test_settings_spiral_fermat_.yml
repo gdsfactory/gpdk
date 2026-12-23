@@ -1,8 +1,8 @@
 info: {}
 name: spiral_fermat_W1_NT5_A5_AR2_LWG
 settings:
-  a: 5
-  angle_resolution: 2
+  a: 5.0
+  angle_resolution: 2.0
   layer: WG
   n_turns: 5
-  width: 1
+  width: 1.0

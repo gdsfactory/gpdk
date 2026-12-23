@@ -1,207 +1,295 @@
+connections:
+  bend_euler_R10_A90_P0p5_35ebb760_15500_-625_M,o1: mmi1x2_W0_WT1_LT10_LM5p_deb92f98_0_0,o3
+  bend_euler_R10_A90_P0p5_35ebb760_15500_-625_M,o2: straight_L7_N2_CSstrip__da1c9dcc_25500_-10625_A270,o1
+  bend_euler_R10_A90_P0p5_35ebb760_15500_625,o1: mmi1x2_W0_WT1_LT10_LM5p_deb92f98_0_0,o2
+  bend_euler_R10_A90_P0p5_35ebb760_15500_625,o2: straight_L2_N2_CSstrip__b7165caf_25500_10625_A90,o1
+  bend_euler_R10_A90_P0p5_35ebb760_25500_-17625_A270,o1: straight_L7_N2_CSstrip__da1c9dcc_25500_-10625_A270,o2
+  bend_euler_R10_A90_P0p5_35ebb760_25500_-17625_A270,o2: straight_L0p1_N2_CSstri_12f2ed3e_35500_-27625,o1
+  bend_euler_R10_A90_P0p5_35ebb760_35500_22625_A180,o1: straight_L0p1_N2_CSstri_12f2ed3e_35500_22625,o1
+  bend_euler_R10_A90_P0p5_35ebb760_35500_22625_A180,o2: straight_L2_N2_CSstrip__b7165caf_25500_10625_A90,o2
+  bend_euler_R10_A90_P0p5_35ebb760_35600_-27625,o1: straight_L0p1_N2_CSstri_12f2ed3e_35500_-27625,o2
+  bend_euler_R10_A90_P0p5_35ebb760_35600_-27625,o2: straight_L7_N2_CSstrip__da1c9dcc_45600_-17625_A90,o1
+  bend_euler_R10_A90_P0p5_35ebb760_45600_10625_A270,o1: straight_L2_N2_CSstrip__b7165caf_45600_10625_A90,o1
+  bend_euler_R10_A90_P0p5_35ebb760_45600_10625_A270,o2: mmi1x2_W0_WT1_LT10_LM5p_deb92f98_71100_0_A180_M,o2
+  bend_euler_R10_A90_P0p5_35ebb760_45600_12625_A90,o1: straight_L2_N2_CSstrip__b7165caf_45600_10625_A90,o2
+  bend_euler_R10_A90_P0p5_35ebb760_45600_12625_A90,o2: straight_L0p1_N2_CSstri_12f2ed3e_35500_22625,o2
+  bend_euler_R10_A90_P0p5_35ebb760_55600_-625_A180,o1: mmi1x2_W0_WT1_LT10_LM5p_deb92f98_71100_0_A180_M,o3
+  bend_euler_R10_A90_P0p5_35ebb760_55600_-625_A180,o2: straight_L7_N2_CSstrip__da1c9dcc_45600_-17625_A90,o2
 instances:
-  b1:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
+  bend_euler_R10_A90_P0p5_35ebb760_15500_-625_M:
+    component: gpdk.cells.bends.bend_euler
     settings:
       allow_min_radius_violation: false
       angle: 90
       angular_step: null
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       layer: null
-      npoints: null
+      npoints: 0
       p: 0.5
-      radius: null
+      radius: 10
       width: null
       with_arc_floorplan: true
-  b2:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
+  bend_euler_R10_A90_P0p5_35ebb760_15500_625:
+    component: gpdk.cells.bends.bend_euler
     settings:
       allow_min_radius_violation: false
       angle: 90
       angular_step: null
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       layer: null
-      npoints: null
+      npoints: 0
       p: 0.5
-      radius: null
+      radius: 10
       width: null
       with_arc_floorplan: true
-  b3:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
+  bend_euler_R10_A90_P0p5_35ebb760_25500_-17625_A270:
+    component: gpdk.cells.bends.bend_euler
     settings:
       allow_min_radius_violation: false
       angle: 90
       angular_step: null
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       layer: null
-      npoints: null
+      npoints: 0
       p: 0.5
-      radius: null
+      radius: 10
       width: null
       with_arc_floorplan: true
-  b4:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
+  bend_euler_R10_A90_P0p5_35ebb760_35500_22625_A180:
+    component: gpdk.cells.bends.bend_euler
     settings:
       allow_min_radius_violation: false
       angle: 90
       angular_step: null
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       layer: null
-      npoints: null
+      npoints: 0
       p: 0.5
-      radius: null
+      radius: 10
       width: null
       with_arc_floorplan: true
-  b5:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
+  bend_euler_R10_A90_P0p5_35ebb760_35600_-27625:
+    component: gpdk.cells.bends.bend_euler
     settings:
       allow_min_radius_violation: false
       angle: 90
       angular_step: null
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       layer: null
-      npoints: null
+      npoints: 0
       p: 0.5
-      radius: null
+      radius: 10
       width: null
       with_arc_floorplan: true
-  b6:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
+  bend_euler_R10_A90_P0p5_35ebb760_45600_10625_A270:
+    component: gpdk.cells.bends.bend_euler
     settings:
       allow_min_radius_violation: false
       angle: 90
       angular_step: null
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       layer: null
-      npoints: null
+      npoints: 0
       p: 0.5
-      radius: null
+      radius: 10
       width: null
       with_arc_floorplan: true
-  b7:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
+  bend_euler_R10_A90_P0p5_35ebb760_45600_12625_A90:
+    component: gpdk.cells.bends.bend_euler
     settings:
       allow_min_radius_violation: false
       angle: 90
       angular_step: null
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       layer: null
-      npoints: null
+      npoints: 0
       p: 0.5
-      radius: null
+      radius: 10
       width: null
       with_arc_floorplan: true
-  b8:
-    component: bend_euler
-    info:
-      dy: 10
-      length: 16.637
-      min_bend_radius: 7.061
-      radius: 10
-      route_info_length: 16.637
-      route_info_min_bend_radius: 7.061
-      route_info_n_bend_90: 1
-      route_info_strip_length: 16.637
-      route_info_type: strip
-      route_info_weight: 16.637
-      width: 0.5
+  bend_euler_R10_A90_P0p5_35ebb760_55600_-625_A180:
+    component: gpdk.cells.bends.bend_euler
     settings:
       allow_min_radius_violation: false
       angle: 90
       angular_step: null
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       layer: null
-      npoints: null
+      npoints: 0
       p: 0.5
-      radius: null
+      radius: 10
       width: null
       with_arc_floorplan: true
-  cp1:
-    component: mmi1x2
-    info: {}
+  mmi1x2_W0_WT1_LT10_LM5p_deb92f98_0_0:
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -209,12 +297,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
-  cp2:
-    component: mmi1x2
-    info: {}
+  mmi1x2_W0_WT1_LT10_LM5p_deb92f98_71100_0_A180_M:
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -222,207 +309,277 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
-  sxb:
-    component: straight
-    info:
+  straight_L0p1_N2_CSstri_12f2ed3e_35500_-27625:
+    component: gpdk.cells.waveguides.straight
+    settings:
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length: 0.1
-      route_info_length: 0.1
-      route_info_strip_length: 0.1
-      route_info_type: strip
-      route_info_weight: 0.1
-      width: 0.5
+      npoints: 2
+      port_type: null
+      width: null
+  straight_L0p1_N2_CSstri_12f2ed3e_35500_22625:
+    component: gpdk.cells.waveguides.straight
     settings:
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length: 0.1
       npoints: 2
+      port_type: null
       width: null
-  sxt:
-    component: straight
-    info:
-      length: 0.1
-      route_info_length: 0.1
-      route_info_strip_length: 0.1
-      route_info_type: strip
-      route_info_weight: 0.1
-      width: 0.5
+  straight_L2_N2_CSstrip__b7165caf_25500_10625_A90:
+    component: gpdk.cells.waveguides.straight
     settings:
-      cross_section: strip
-      length: 0.1
-      npoints: 2
-      width: null
-  sybr:
-    component: straight
-    info:
-      length: 7
-      route_info_length: 7
-      route_info_strip_length: 7
-      route_info_type: strip
-      route_info_weight: 7
-      width: 0.5
-    settings:
-      cross_section: strip
-      length: 7
-      npoints: 2
-      width: null
-  syl:
-    component: straight
-    info:
-      length: 7
-      route_info_length: 7
-      route_info_strip_length: 7
-      route_info_type: strip
-      route_info_weight: 7
-      width: 0.5
-    settings:
-      cross_section: strip
-      length: 7
-      npoints: 2
-      width: null
-  sytl:
-    component: straight
-    info:
-      length: 2
-      route_info_length: 2
-      route_info_strip_length: 2
-      route_info_type: strip
-      route_info_weight: 2
-      width: 0.5
-    settings:
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length: 2
       npoints: 2
+      port_type: null
       width: null
-  sytr:
-    component: straight
-    info:
-      length: 2
-      route_info_length: 2
-      route_info_strip_length: 2
-      route_info_type: strip
-      route_info_weight: 2
-      width: 0.5
+  straight_L2_N2_CSstrip__b7165caf_45600_10625_A90:
+    component: gpdk.cells.waveguides.straight
     settings:
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length: 2
       npoints: 2
+      port_type: null
+      width: null
+  straight_L7_N2_CSstrip__da1c9dcc_25500_-10625_A270:
+    component: gpdk.cells.waveguides.straight
+    settings:
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      length: 7
+      npoints: 2
+      port_type: null
+      width: null
+  straight_L7_N2_CSstrip__da1c9dcc_45600_-17625_A90:
+    component: gpdk.cells.waveguides.straight
+    settings:
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      length: 7
+      npoints: 2
+      port_type: null
       width: null
 nets:
-- p1: b1,o1
-  p2: cp1,o2
-- p1: b1,o2
-  p2: sytl,o1
-- p1: b2,o1
-  p2: sxt,o1
-- p1: b2,o2
-  p2: sytl,o2
-- p1: b3,o1
-  p2: sytr,o2
-- p1: b3,o2
-  p2: sxt,o2
-- p1: b4,o1
-  p2: sytr,o1
-- p1: b4,o2
-  p2: cp2,o2
-- p1: b5,o1
-  p2: cp1,o3
-- p1: b5,o2
-  p2: syl,o1
-- p1: b6,o1
-  p2: syl,o2
-- p1: b6,o2
-  p2: sxb,o1
-- p1: b7,o1
-  p2: sxb,o2
-- p1: b7,o2
-  p2: sybr,o1
-- p1: b8,o1
-  p2: cp2,o3
-- p1: b8,o2
-  p2: sybr,o2
+- p1: bend_euler_R10_A90_P0p5_35ebb760_15500_-625_M,o1
+  p2: mmi1x2_W0_WT1_LT10_LM5p_deb92f98_0_0,o3
+- p1: bend_euler_R10_A90_P0p5_35ebb760_15500_-625_M,o2
+  p2: straight_L7_N2_CSstrip__da1c9dcc_25500_-10625_A270,o1
+- p1: bend_euler_R10_A90_P0p5_35ebb760_15500_625,o1
+  p2: mmi1x2_W0_WT1_LT10_LM5p_deb92f98_0_0,o2
+- p1: bend_euler_R10_A90_P0p5_35ebb760_15500_625,o2
+  p2: straight_L2_N2_CSstrip__b7165caf_25500_10625_A90,o1
+- p1: bend_euler_R10_A90_P0p5_35ebb760_25500_-17625_A270,o1
+  p2: straight_L7_N2_CSstrip__da1c9dcc_25500_-10625_A270,o2
+- p1: bend_euler_R10_A90_P0p5_35ebb760_25500_-17625_A270,o2
+  p2: straight_L0p1_N2_CSstri_12f2ed3e_35500_-27625,o1
+- p1: bend_euler_R10_A90_P0p5_35ebb760_35500_22625_A180,o1
+  p2: straight_L0p1_N2_CSstri_12f2ed3e_35500_22625,o1
+- p1: bend_euler_R10_A90_P0p5_35ebb760_35500_22625_A180,o2
+  p2: straight_L2_N2_CSstrip__b7165caf_25500_10625_A90,o2
+- p1: bend_euler_R10_A90_P0p5_35ebb760_35600_-27625,o1
+  p2: straight_L0p1_N2_CSstri_12f2ed3e_35500_-27625,o2
+- p1: bend_euler_R10_A90_P0p5_35ebb760_35600_-27625,o2
+  p2: straight_L7_N2_CSstrip__da1c9dcc_45600_-17625_A90,o1
+- p1: bend_euler_R10_A90_P0p5_35ebb760_45600_10625_A270,o1
+  p2: straight_L2_N2_CSstrip__b7165caf_45600_10625_A90,o1
+- p1: bend_euler_R10_A90_P0p5_35ebb760_45600_10625_A270,o2
+  p2: mmi1x2_W0_WT1_LT10_LM5p_deb92f98_71100_0_A180_M,o2
+- p1: bend_euler_R10_A90_P0p5_35ebb760_45600_12625_A90,o1
+  p2: straight_L2_N2_CSstrip__b7165caf_45600_10625_A90,o2
+- p1: bend_euler_R10_A90_P0p5_35ebb760_45600_12625_A90,o2
+  p2: straight_L0p1_N2_CSstri_12f2ed3e_35500_22625,o2
+- p1: bend_euler_R10_A90_P0p5_35ebb760_55600_-625_A180,o1
+  p2: mmi1x2_W0_WT1_LT10_LM5p_deb92f98_71100_0_A180_M,o3
+- p1: bend_euler_R10_A90_P0p5_35ebb760_55600_-625_A180,o2
+  p2: straight_L7_N2_CSstrip__da1c9dcc_45600_-17625_A90,o2
 placements:
-  b1:
-    mirror: false
-    rotation: 0
-    x: 15.5
-    y: 0.625
-  b2:
-    mirror: false
-    rotation: 180
-    x: 35.5
-    y: 22.625
-  b3:
-    mirror: false
-    rotation: 90
-    x: 45.6
-    y: 12.625
-  b4:
-    mirror: false
-    rotation: 270
-    x: 45.6
-    y: 10.625
-  b5:
+  bend_euler_R10_A90_P0p5_35ebb760_15500_-625_M:
     mirror: true
-    rotation: 0
-    x: 15.5
-    y: -0.625
-  b6:
-    mirror: false
+    x: 0.2
+    y: 0.32
+  bend_euler_R10_A90_P0p5_35ebb760_15500_625:
+    x: 0.2
+    y: 0.48
+  bend_euler_R10_A90_P0p5_35ebb760_25500_-17625_A270:
     rotation: 270
-    x: 25.5
-    y: -17.625
-  b7:
-    mirror: false
-    rotation: 0
-    x: 35.6
-    y: -27.625
-  b8:
-    mirror: false
+    x: 0.4
+    y: 0
+  bend_euler_R10_A90_P0p5_35ebb760_35500_22625_A180:
     rotation: 180
-    x: 55.6
-    y: -0.625
-  cp1:
-    mirror: false
-    rotation: 0
+    x: 0.6
+    y: 0.96
+  bend_euler_R10_A90_P0p5_35ebb760_35600_-27625:
+    x: 0.6
+    y: 0
+  bend_euler_R10_A90_P0p5_35ebb760_45600_10625_A270:
+    rotation: 270
+    x: 0.8
+    y: 0.64
+  bend_euler_R10_A90_P0p5_35ebb760_45600_12625_A90:
+    rotation: 90
+    x: 0.8
+    y: 0.96
+  bend_euler_R10_A90_P0p5_35ebb760_55600_-625_A180:
+    rotation: 180
+    x: 0.8
+    y: 0.32
+  mmi1x2_W0_WT1_LT10_LM5p_deb92f98_0_0:
     x: 0
-    y: 0
-  cp2:
+    y: 0.32
+  mmi1x2_W0_WT1_LT10_LM5p_deb92f98_71100_0_A180_M:
     mirror: true
     rotation: 180
-    x: 71.1
-    y: 0
-  sxb:
-    mirror: false
-    rotation: 0
-    x: 35.5
-    y: -27.625
-  sxt:
-    mirror: false
-    rotation: 0
-    x: 35.5
-    y: 22.625
-  sybr:
-    mirror: false
+    x: 1
+    y: 0.32
+  straight_L0p1_N2_CSstri_12f2ed3e_35500_-27625:
+    x: 0.6
+    y: 0.16
+  straight_L0p1_N2_CSstri_12f2ed3e_35500_22625:
+    x: 0.6
+    y: 1.12
+  straight_L2_N2_CSstrip__b7165caf_25500_10625_A90:
     rotation: 90
-    x: 45.6
-    y: -17.625
-  syl:
-    mirror: false
+    x: 0.4
+    y: 0.64
+  straight_L2_N2_CSstrip__b7165caf_45600_10625_A90:
+    rotation: 90
+    x: 0.8
+    y: 0.8
+  straight_L7_N2_CSstrip__da1c9dcc_25500_-10625_A270:
     rotation: 270
-    x: 25.5
-    y: -10.625
-  sytl:
-    mirror: false
+    x: 0.4
+    y: 0.32
+  straight_L7_N2_CSstrip__da1c9dcc_45600_-17625_A90:
     rotation: 90
-    x: 25.5
-    y: 10.625
-  sytr:
-    mirror: false
-    rotation: 90
-    x: 45.6
-    y: 10.625
+    x: 0.8
+    y: 0
 ports:
-  o1: cp1,o1
-  o2: cp2,o1
+  o1: mmi1x2_W0_WT1_LT10_LM5p_deb92f98_0_0,o1
+  o2: mmi1x2_W0_WT1_LT10_LM5p_deb92f98_71100_0_A180_M,o1

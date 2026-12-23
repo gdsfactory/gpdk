@@ -1,13 +1,15 @@
 info:
   length: 1000.0
-  straight_length: 48.892
-name: spiral_racetrack_fixed_length_L1000_IOPS150_NSS8_MRNone_0024322a
+  straight_length: 42.954
+name: spiral_racetrack_fixed__73e49419
 settings:
   bend: bend_circular
   bend_s: bend_s
   cross_section: strip
-  in_out_port_spacing: 150
-  length: 1000
-  min_spacing: 5
+  cross_section_s: ''
+  in_out_port_spacing: 150.0
+  length: 1000.0
+  min_radius: 10.0
+  min_spacing: 5.0
   n_straight_sections: 8
   straight: straight

@@ -111,19 +111,19 @@ def sample_mzi2x2_switch(
     return c
 
 
-def _west_ports(ref: gf.ComponentReference) -> list[gf.Port]:
+def _west_ports(ref: gf.Instance) -> list[gf.Port]:
     """Optical west ports, top to bottom (robust to mirroring)."""
     ps = [p for p in ref.ports if p.port_type == "optical" and p.orientation == 180]
     return sorted(ps, key=lambda p: -p.dy)
 
 
-def _east_ports(ref: gf.ComponentReference) -> list[gf.Port]:
+def _east_ports(ref: gf.Instance) -> list[gf.Port]:
     """Optical east ports, top to bottom (robust to mirroring)."""
     ps = [p for p in ref.ports if p.port_type == "optical" and p.orientation == 0]
     return sorted(ps, key=lambda p: -p.dy)
 
 
-def _traces(ref: gf.ComponentReference, sign: int) -> list[tuple[gf.Port, float]]:
+def _traces(ref: gf.Instance, sign: int) -> list[tuple[gf.Port, float]]:
     """Comb traces for one heater: l_e2 low shelf, r_e2 high shelf."""
     l_e2, r_e2 = ref.ports["l_e2"], ref.ports["r_e2"]
     return [
@@ -191,7 +191,7 @@ def sample_clements_mesh(
 
     for col in range(n):
         x = col * x_spacing
-        col_cells: list[tuple[gf.ComponentReference, float]] = []
+        col_cells: list[tuple[gf.Instance, float]] = []
         for i in range(col % 2, n - 1, 2):
             yc = (ch_y[i] + ch_y[i + 1]) / 2
             if yc == 0:

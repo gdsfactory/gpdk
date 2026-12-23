@@ -7,7 +7,8 @@ Every annotated gpdk cell must
 * declare only ports that exist on the built component,
 * declare each port on the ``side`` matching the component's GDS port
   orientation (left=180, right=0, top=90, bottom=270),
-* declare each port ``kind`` matching the component's GDS ``port_type``,
+* declare each port ``kind`` (``optical`` or ``electrical``) matching the component's
+  GDS port ``domain``,
 * list same-side ports clockwise-from-left (left bottom->top, right top->bottom,
   top left->right, bottom right->left),
 * link SAX models whose SDict port names map onto the cell's own port names.
@@ -15,11 +16,14 @@ Every annotated gpdk cell must
 
 from __future__ import annotations
 
-import gdsfactory as gf
+import inspect
+from types import SimpleNamespace
+
 import pytest
 
 from gpdk import PDK
-from gpdk._schematic import _SIDE_ORIENTATION, _SYMBOL_ONLY
+from gpdk._schematic import _SIDE_ORIENTATION, _SYMBOL_ONLY, CELL_METADATA
+from gpdk.models import declarations
 
 # Schematic symbol types supported by the gdsfactoryplus Mosaic editor
 # (frontend/mosaic/src/main/nyancad/mosaic/common.cljc :: device-types).
@@ -35,24 +39,25 @@ MOSAIC_DEVICE_TYPES = {
 }  # fmt: skip
 
 
-@pytest.fixture(autouse=True)
-def activate_pdk() -> None:
-    """Activate the gpdk PDK (building cells needs its cross-sections)."""
-    PDK.activate()
+def _annotated() -> dict[str, str]:
+    """Annotated cells: short factory name to fully-qualified name.
 
-
-def _annotated() -> list[str]:
-    """Names of all annotated factories in the registry.
-
-    gpdk's annotations target the short-named factories registered by
-    ``gpdk.components`` (the ``gdsfactory.components`` factories are
-    registered under module-mangled names), so the metadata registry can be
-    queried directly.
+    gdsfactory 10 has nothing that carries the metadata (``gf.kcl.metadata_for`` is a
+    shim that warns and cannot be read back; docs/adr/0002-gdsfactory-10.md, item 12),
+    so the providers are read from ``gpdk._schematic.CELL_METADATA``, which GPDK
+    fills itself. The targets are ``<module>.<function>``; the short name is the
+    function name and must be unique.
     """
-    return sorted(factory.name for factory in gf.kcl.factories.with_metadata())
+    by_short: dict[str, str] = {}
+    for target in CELL_METADATA:
+        short = target.rsplit(".", 1)[-1]
+        assert short not in by_short, f"{short!r} annotated twice"
+        by_short[short] = target
+    return by_short
 
 
-ANNOTATED_CELLS = _annotated()
+_TARGETS = _annotated()
+ANNOTATED_CELLS = sorted(_TARGETS)
 
 # Lower bound on annotated cells: catches the discovery silently returning an
 # empty set, which would make all per-cell parametrized tests collect nothing.
@@ -61,11 +66,16 @@ _MIN_ANNOTATED_CELLS = 47
 
 
 def _factory(name: str):
-    return gf.kcl.factories.get_by_name(name)
+    """Return the GPDK cell function of the annotated cell ``name``."""
+    # PDK.cells is keyed by leaf name; the annotation targets are qualified
+    factory = PDK.cells[name]
+    assert f"{factory.__module__}.{name}" == _TARGETS[name], name
+    return factory
 
 
-def _metadata(name: str):
-    return _factory(name).get_metadata()
+def _metadata(name: str) -> SimpleNamespace:
+    """Return the metadata of ``name`` as an object with one attribute per key."""
+    return SimpleNamespace(**CELL_METADATA[_TARGETS[name]]())
 
 
 def _orientation_close(a: float, b: float) -> bool:
@@ -142,17 +152,58 @@ def test_port_sides_match_gds(name: str) -> None:
         )
 
 
-@pytest.mark.parametrize("name", ANNOTATED_CELLS)
+# Annotated cells whose gdsfactory 10 core cell reports the port domain "unspecified"
+# on a port the annotation declares "optical" (docs/adr/0002-gdsfactory-10.md, item 11):
+# core builds those ports from a bare rectangle cross-section with no domain, and GPDK
+# reports what the core cells report. The check stays for them as a strict xfail, so
+# it fails loudly when the divergence goes away.
+_PORT_KIND_UNSPECIFIED_ON_GF10 = {
+    "crossing_etched",
+    "grating_coupler_elliptical",
+    "grating_coupler_elliptical_arbitrary",
+    "grating_coupler_elliptical_lumerical",
+    "grating_coupler_elliptical_trenches",
+    "taper_nc_sc",
+    "taper_parabolic",
+    "taper_sc_nc",
+}
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        pytest.param(
+            name,
+            marks=pytest.mark.xfail(
+                strict=True,
+                reason="gdsfactory 10 reports the port domain 'unspecified' (ADR item 11)",
+            ),
+        )
+        if name in _PORT_KIND_UNSPECIFIED_ON_GF10
+        else name
+        for name in ANNOTATED_CELLS
+    ],
+)
 def test_port_kinds_match_gds(name: str) -> None:
-    """Each declared kind matches the real GDS port_type."""
+    """Each declared kind matches the real GDS port domain."""
     ports = {p.name: p for p in _factory(name)().ports}
     for p in _metadata(name).ports:
         ap = ports.get(p["name"])
         assert ap is not None, f"{name}.{p['name']}: missing on the GDS component"
-        assert p["kind"] == ap.port_type, (
+        assert p["kind"] == ap.domain, (
             f"{name}.{p['name']}: declared kind {p['kind']!r} but GDS "
-            f"port_type is {ap.port_type!r}"
+            f"port domain is {ap.domain!r}"
         )
+
+
+def test_kinds_are_port_domains() -> None:
+    """Declared kinds are gdsfactory 10 domains; the fibre port carries no stub hint."""
+    kinds = {p["kind"] for name in ANNOTATED_CELLS for p in _metadata(name).ports}
+    assert kinds <= {"optical", "electrical"}, sorted(kinds)
+    fibre = {p["name"]: p for p in _metadata("grating_coupler_rectangular").ports}
+    assert fibre["o2"]["kind"] == "optical"
+    assert "cross_section" not in fibre["o2"]
+    assert fibre["o1"]["cross_section"] == "strip"
 
 
 @pytest.mark.parametrize("name", ANNOTATED_CELLS)
@@ -211,9 +262,9 @@ def test_sax_model_link(name: str, entry: dict) -> None:
 
     import jax.numpy as jnp
 
-    # 1) name resolves in PDK.models and the module/qualname imports
-    assert entry["name"] in PDK.models, (
-        f"{name}: model {entry['name']!r} not in PDK.models"
+    # 1) name resolves among the declared models and the module/qualname imports
+    assert entry["name"] in declarations.MODELS, (
+        f"{name}: model {entry['name']!r} is not declared with @gf.model"
     )
     module = importlib.import_module(entry["module"])
     assert hasattr(module, entry["qualname"]), (
@@ -229,16 +280,14 @@ def test_sax_model_link(name: str, entry: dict) -> None:
     )
 
     # 3) the declared model params map onto the cell's own parameters
-    import inspect
-
-    cell_params = set(inspect.signature(_factory(name)._f).parameters)
+    cell_params = set(inspect.signature(_factory(name)).parameters)
     extra_params = set(entry["params"]) - cell_params
     assert not extra_params, (
         f"{name}: model params {sorted(extra_params)} are not parameters of "
         f"the cell {sorted(cell_params)}"
     )
 
-    model = PDK.models[entry["name"]]
+    model = declarations.MODELS[entry["name"]]
     try:
         sdict = model(wl=jnp.asarray(1.55))
     except (TypeError, NotImplementedError):

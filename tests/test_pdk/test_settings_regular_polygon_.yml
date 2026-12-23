@@ -1,7 +1,8 @@
 info: {}
-name: regular_polygon_S6_SL10_LWG_PWNone_PTplacement
+name: regular_polygon_S6_SL10_1a5eb89c
 settings:
   layer: WG
   port_type: placement
-  side_length: 10
+  port_width: 0.0
+  side_length: 10.0
   sides: 6

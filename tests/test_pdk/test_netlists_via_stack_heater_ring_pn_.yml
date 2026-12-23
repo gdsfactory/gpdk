@@ -1,0 +1,106 @@
+instances:
+  compass_S0p5_0p5_LM1_PT_318b04c3_0_0:
+    component: gdsfactory.components.shapes.compass.compass
+    settings:
+      auto_rename_ports: true
+      layer: M1
+      port_inclusion: 0
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 0.5
+  compass_S0p5_0p5_LM2_PT_437f2a7e_0_0:
+    component: gdsfactory.components.shapes.compass.compass
+    settings:
+      auto_rename_ports: true
+      layer: M2
+      port_inclusion: 0
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 0.5
+  compass_S0p5_0p5_LM3_PT_87698cc1_0_0:
+    component: gdsfactory.components.shapes.compass.compass
+    settings:
+      auto_rename_ports: true
+      layer: M3
+      port_inclusion: 0
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 0.5
+  via_S0p1_0p1_LVIA1_E0p0_cfe7bb98_-100_-100:
+    array:
+      column_pitch: 0.2
+      columns: 2
+      row_pitch: 0.2
+      rows: 2
+    component: gpdk.cells.vias.via
+    settings:
+      bbox_layers: null
+      bbox_offset: 0
+      bbox_offsets: null
+      column_pitch: 0
+      enclosure: 0.01
+      layer: VIA1
+      pitch: 0.2
+      row_pitch: 0
+      size:
+      - 0.1
+      - 0.1
+  via_S0p1_0p1_LVIAC_E0p0_842bba9e_-100_-100:
+    array:
+      column_pitch: 0.2
+      columns: 2
+      row_pitch: 0.2
+      rows: 2
+    component: gpdk.cells.vias.via
+    settings:
+      bbox_layers: null
+      bbox_offset: 0
+      bbox_offsets: null
+      column_pitch: 0
+      enclosure: 0.01
+      layer: VIAC
+      pitch: 0.2
+      row_pitch: 0
+      size:
+      - 0.1
+      - 0.1
+nets: []
+placements:
+  compass_S0p5_0p5_LM1_PT_318b04c3_0_0:
+    x: 0
+    y: 0
+  compass_S0p5_0p5_LM2_PT_437f2a7e_0_0:
+    x: 0
+    y: 0.16
+  compass_S0p5_0p5_LM3_PT_87698cc1_0_0:
+    x: 0
+    y: 0.32
+  via_S0p1_0p1_LVIA1_E0p0_cfe7bb98_-100_-100:
+    x: 0
+    y: 0.48
+  via_S0p1_0p1_LVIAC_E0p0_842bba9e_-100_-100:
+    x: 0
+    y: 0.64
+ports:
+  e1: compass_S0p5_0p5_LM3_PT_87698cc1_0_0,e1
+  e2: compass_S0p5_0p5_LM3_PT_87698cc1_0_0,e2
+  e3: compass_S0p5_0p5_LM3_PT_87698cc1_0_0,e3
+  e4: compass_S0p5_0p5_LM3_PT_87698cc1_0_0,e4

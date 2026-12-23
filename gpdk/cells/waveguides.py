@@ -6,58 +6,54 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
-from gdsfactory.components.waveguides.crossing_waveguide import (
-    crossing as _default_crossing,
-)
-from gdsfactory.components.waveguides.crossing_waveguide import (
-    crossing_arm as _default_crossing_arm,
-)
-from gdsfactory.components.waveguides.straight_heater_meander_doped import (
-    _via_stack as _default__via_stack,
-)
-from gdsfactory.components.waveguides.straight_pin import (
-    pin as _default_pin,
-)
 from gdsfactory.typings import *  # noqa: F403
-from kfactory.conf import CheckInstances
-
-from gpdk.cells._schematic import (
-    crossing_schematic,
-    modulator_schematic,
-    straight_schematic,
-    wire_schematic,
-)
 
 
-@gf.cell(tags=["waveguides"], schematic_function=crossing_schematic)
+@gf.cell
 def crossing(
-    arm: ComponentSpec = _default_crossing_arm,
+    arm: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "crossing_arm",
 ) -> gf.Component:
     r"""Waveguide crossing.
 
     Args:
         arm: arm spec.
+
+    Notes:
+        A waveguide crossing: four `arm`s turned a quarter apart.
     """
     return _components.crossing(
         arm=arm,
     )
 
 
-@gf.cell(
-    tags=["waveguides"],
-    check_instances=CheckInstances.IGNORE,
-    schematic_function=crossing_schematic,
-)
+@gf.cell
 def crossing45(
-    crossing: ComponentSpec = _default_crossing,
+    crossing: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "crossing",
     port_spacing: float = 40.0,
-    dx: Delta | None = None,
+    dx: float = 0.0,
     alpha: float = 0.08,
     npoints: int = 101,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_bends: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_bends: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns 45deg crossing with bends.
 
@@ -66,6 +62,10 @@ def crossing45(
         port_spacing: target I/O port spacing.
         dx: target length.
         alpha: optimization parameter. diminish it for tight bends,
+        npoints:
+        cross_section:
+        cross_section_bends:
+
           increase it if raises assertion angle errors
         npoints: number of points.
         cross_section: cross_section spec.
@@ -82,6 +82,10 @@ def crossing45(
             / \
         ---    ----
     ```
+
+    Notes:
+        A 45-degree crossing with Bezier bends, as gdsfactory9's `crossing45`
+        (the crossing is placed off-grid at 45 degrees).
     """
     return _components.crossing45(
         crossing=crossing,
@@ -94,15 +98,51 @@ def crossing45(
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=crossing_schematic)
+@gf.cell
+def crossing_arm(
+    r1: float = 3.0,
+    r2: float = 1.1,
+    w: float = 1.2,
+    L: float = 3.4,
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB150",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+) -> gf.Component:
+    r"""Returns crossing arm.
+
+    Args:
+        r1: ellipse radius1.
+        r2: ellipse radius2.
+        w: width in um.
+        L: length in um.
+        layer_slab: for the shallow etch.
+        cross_section: spec.
+
+    Notes:
+        One arm of a crossing: an elliptical slab pad under a core that widens
+        to `w` at the centre.
+    """
+    return _components.crossing_arm(
+        r1=r1,
+        r2=r2,
+        w=w,
+        L=L,
+        layer_slab=layer_slab,
+        cross_section=cross_section,
+    )
+
+
+@gf.cell
 def crossing_etched(
     width: float = 0.5,
     r1: float = 3.0,
     r2: float = 1.1,
     w: float = 1.2,
     L: float = 3.4,
-    layer_wg: LayerSpec = "WG",
-    layer_slab: LayerSpec = "SLAB150",
+    layer_wg: tuple[int, int] | str | LayerValue = "WG",
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB150",
 ) -> gf.Component:
     r"""Waveguide crossing.
 
@@ -117,6 +157,10 @@ def crossing_etched(
         L: length.
         layer_wg: waveguide layer.
         layer_slab: shallow etch layer.
+
+    Notes:
+        A crossing drawn on one layer: two crossed ellipses and a cross-shaped
+        taper.
     """
     return _components.crossing_etched(
         width=width,
@@ -129,13 +173,20 @@ def crossing_etched(
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=crossing_schematic)
+@gf.cell
 def crossing_linear_taper(
     width1: float = 2.5,
     width2: float = 0.5,
-    length: float = 3,
-    cross_section: CrossSectionSpec = "strip",
-    taper: ComponentSpec = "taper",
+    length: float = 3.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
 ) -> gf.Component:
     r"""Returns Crossing based on a taper.
 
@@ -147,6 +198,10 @@ def crossing_linear_taper(
         length: taper length.
         cross_section: cross_section spec.
         taper: taper spec.
+
+    Notes:
+        A crossing of four `taper`s, `width1` at the centre and `width2` at the
+        ports.
     """
     return _components.crossing_linear_taper(
         width1=width1,
@@ -157,41 +212,45 @@ def crossing_linear_taper(
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=straight_schematic)
+@gf.cell
 def straight(
-    length: float = 10.0,
+    length: Annotated[float, "um"] = 10.0,
     npoints: int = 2,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     width: float | None = None,
+    port_type: str | None = None,
 ) -> gf.Component:
     r"""Returns a Straight waveguide.
 
     Args:
-        length: straight length (um).
-        npoints: number of points.
-        cross_section: specification (CrossSection, string or dict).
-        width: width of the waveguide. If None, it will use the width of the cross_section.
-
-    ```text
-        o1  ──────────────── o2
-                length
-    ```
+        length: see :func:`gdsfactory.components.waveguides.straight.straight` for details.
+        npoints: see :func:`gdsfactory.components.waveguides.straight.straight` for details.
+        cross_section: see :func:`gdsfactory.components.waveguides.straight.straight` for details.
+        width: see :func:`gdsfactory.components.waveguides.straight.straight` for details.
+        port_type: see :func:`gdsfactory.components.waveguides.straight.straight` for details.
     """
     return _components.straight(
         length=length,
         npoints=npoints,
         cross_section=cross_section,
         width=width,
+        port_type=port_type,
     )
 
 
-@gf.vcell
+@gf.cell
 def straight_all_angle(
     length: float = 10.0,
     npoints: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    width: float | None = None,
-) -> gf.ComponentAllAngle:
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    width: float | None = 0.0,
+) -> gf.Component:
     r"""Returns a Straight waveguide with offgrid ports.
 
     Args:
@@ -204,6 +263,13 @@ def straight_all_angle(
         o1  ──────────────── o2
                 length
     ```
+
+    Notes:
+        gdsfactory9's `straight_all_angle`: the same straight, swept point by
+        point (issue #29): its polygons and ports keep
+        their exact coordinates, so a parent that places it off grid rounds
+        them once. `npoints` is the path's point count and `width` overrides
+        the cross-section's.
     """
     return _components.straight_all_angle(
         length=length,
@@ -213,12 +279,15 @@ def straight_all_angle(
     )
 
 
-@gf.cell(tags=["waveguides"])
+@gf.cell
 def straight_array(
     n: int = 4,
     spacing: float = 4.0,
     length: float = 10.0,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Array of straights connected with grating couplers.
 
@@ -229,6 +298,9 @@ def straight_array(
         spacing: edge to edge straight spacing.
         length: straight length (um).
         cross_section: specification (CrossSection, string or dict).
+
+    Notes:
+        `n` parallel straights, `spacing` apart, ports named clockwise.
     """
     return _components.straight_array(
         n=n,
@@ -238,23 +310,44 @@ def straight_array(
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=straight_schematic)
+@gf.cell
 def straight_heater_doped_rib(
     length: float = 320.0,
     nsections: int = 3,
-    cross_section: CrossSectionSpec = "strip_rib_tip",
-    cross_section_heater: CrossSectionSpec = "rib_heater_doped",
-    via_stack: ComponentSpec | None = "via_stack_slab_npp_m3",
-    via_stack_metal: ComponentSpec | None = "via_stack_m1_mtop",
-    via_stack_metal_size: Size = (10.0, 10.0),
-    via_stack_size: Size = (10.0, 10.0),
-    taper: ComponentSpec | None = "taper_cross_section",
-    heater_width: float = 2.0,
-    heater_gap: float = 0.8,
-    via_stack_gap: float = 0.0,
     width: float = 0.5,
     xoffset_tip1: float = 0.2,
     xoffset_tip2: float = 0.4,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = None,
+    via_stack_metal: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_m1_mtop",
+    cross_section_heater: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    via_stack_metal_size: tuple[float, float] = (10.0, 10.0),
+    via_stack_size: tuple[float, float] = (10.0, 10.0),
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper_cross_section",
+    heater_width: float = 2.0,
+    heater_gap: float = 0.8,
+    via_stack_gap: float = 0.0,
 ) -> gf.Component:
     r"""Returns a doped thermal phase shifter.
 
@@ -263,20 +356,19 @@ def straight_heater_doped_rib(
     Args:
         length: of the waveguide in um.
         nsections: between via_stacks.
+        width: waveguide width on the ridge.
+        xoffset_tip1: distance in um from input taper to via_stack.
+        xoffset_tip2: distance in um from output taper to via_stack.
         cross_section: for the input/output ports.
-        cross_section_heater: for the heater.
         via_stack: optional function to connect the heater strip.
         via_stack_metal: function to connect the metal area.
+        cross_section_heater: for the heater.
         via_stack_metal_size: x, y size in um.
         via_stack_size: x, y size in um.
         taper: optional taper spec.
         heater_width: in um.
         heater_gap: in um.
         via_stack_gap: from edge of via_stack to waveguide.
-        width: waveguide width on the ridge.
-        xoffset_tip1: distance in um from input taper to via_stack.
-        xoffset_tip2: distance in um from output taper to via_stack.
-
 
     ```text
                               length
@@ -318,62 +410,89 @@ def straight_heater_doped_rib(
         <------------------------------------------------------------------------------>
                                        slab_width
     ```
+
+    Notes:
+        A doped thermal phase shifter: a `rib_heater_doped` straight between two
+        `taper_cross_section`s, with a via stack top and bottom and a via-stack rail
+        above and below. gdsfactory9 takes the cross-sections, via stacks and taper as
+        parameters; here they default to `strip_rib_tip` and `via_stack_slab_npp_m3`,
+        and the flatten only changes the hierarchy.
     """
     return _components.straight_heater_doped_rib(
         length=length,
         nsections=nsections,
+        width=width,
+        xoffset_tip1=xoffset_tip1,
+        xoffset_tip2=xoffset_tip2,
         cross_section=cross_section,
-        cross_section_heater=cross_section_heater,
         via_stack=via_stack,
         via_stack_metal=via_stack_metal,
+        cross_section_heater=cross_section_heater,
         via_stack_metal_size=via_stack_metal_size,
         via_stack_size=via_stack_size,
         taper=taper,
         heater_width=heater_width,
         heater_gap=heater_gap,
         via_stack_gap=via_stack_gap,
-        width=width,
-        xoffset_tip1=xoffset_tip1,
-        xoffset_tip2=xoffset_tip2,
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=straight_schematic)
+@gf.cell
 def straight_heater_doped_strip(
     length: float = 320.0,
     nsections: int = 3,
-    cross_section: CrossSectionSpec = "strip_heater_doped",
-    cross_section_heater: CrossSectionSpec = "rib_heater_doped",
-    via_stack: ComponentSpec | None = "via_stack_npp_m1",
-    via_stack_metal: ComponentSpec | None = "via_stack_m1_mtop",
-    via_stack_metal_size: Size = (10.0, 10.0),
-    via_stack_size: Size = (10.0, 10.0),
-    taper: ComponentSpec | None = "taper_cross_section",
-    heater_width: float = 2.0,
-    heater_gap: float = 0.8,
-    via_stack_gap: float = 0.0,
     width: float = 0.5,
     xoffset_tip1: float = 0.2,
     xoffset_tip2: float = 0.4,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_npp_m1",
+    via_stack_metal: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_m1_mtop",
+    cross_section_heater: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    via_stack_metal_size: tuple[float, float] = (10.0, 10.0),
+    via_stack_size: tuple[float, float] = (10.0, 10.0),
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper_cross_section",
+    heater_width: float = 2.0,
+    heater_gap: float = 0.8,
+    via_stack_gap: float = 0.0,
 ) -> gf.Component:
     r"""Top view.
 
     Args:
         length: of the waveguide in um.
         nsections: between via_stacks.
+        width: waveguide width on the ridge.
+        xoffset_tip1: distance in um from input taper to via_stack.
+        xoffset_tip2: distance in um from output taper to via_stack.
         cross_section: for the input/output ports.
-        cross_section_heater: for the heater.
         via_stack: optional function to connect the heater strip.
         via_stack_metal: function to connect the metal area.
+        cross_section_heater: for the heater.
         via_stack_metal_size: x, y size in um.
         via_stack_size: x, y size in um.
         taper: optional taper spec.
         heater_width: in um.
         heater_gap: in um.
         via_stack_gap: from edge of via_stack to waveguide.
-        width: waveguide width on the ridge.
-        xoffset_tip1: distance in um from input taper to via_stack.
-        xoffset_tip2: distance in um from output taper to via_stack.
 
     ```text
                               length
@@ -405,40 +524,51 @@ def straight_heater_doped_strip(
                                                                      <------------>
                                                         heater_gap     heater_width
     ```
+
+    Notes:
+        `straight_heater_doped_rib` on a `strip_heater_doped` profile with
+        `via_stack_npp_m1` stacks.
     """
     return _components.straight_heater_doped_strip(
         length=length,
         nsections=nsections,
+        width=width,
+        xoffset_tip1=xoffset_tip1,
+        xoffset_tip2=xoffset_tip2,
         cross_section=cross_section,
-        cross_section_heater=cross_section_heater,
         via_stack=via_stack,
         via_stack_metal=via_stack_metal,
+        cross_section_heater=cross_section_heater,
         via_stack_metal_size=via_stack_metal_size,
         via_stack_size=via_stack_size,
         taper=taper,
         heater_width=heater_width,
         heater_gap=heater_gap,
         via_stack_gap=via_stack_gap,
-        width=width,
-        xoffset_tip1=xoffset_tip1,
-        xoffset_tip2=xoffset_tip2,
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=straight_schematic)
+@gf.cell
 def straight_heater_meander(
     length: float = 300.0,
     spacing: float = 2.0,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     heater_width: float = 2.5,
     extension_length: float = 15.0,
-    layer_heater: LayerSpec = "HEATER",
-    radius: float | None = None,
-    via_stack: ComponentSpec | None = "via_stack_heater_mtop",
-    port_orientation1: float | None = None,
-    port_orientation2: float | None = None,
+    layer_heater: tuple[int, int] | str | LayerValue = "HEATER",
+    radius: float | None = 0.0,
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_mtop",
+    port_orientation1: float | None = -1.0,
+    port_orientation2: float | None = -1.0,
     heater_taper_length: float = 10.0,
-    straight_widths: Floats | None = None,
+    straight_widths: collections.abc.Sequence[float] = (),
     taper_length: float = 10.0,
     n: int | None = 3,
 ) -> gf.Component:
@@ -464,6 +594,10 @@ def straight_heater_meander(
         straight_widths: widths of the straight sections.
         taper_length: from the cross_section.
         n: number of straight sections.
+
+    Notes:
+        A meander heater: `n` parallel straights looped back with `route_single`,
+        a heater straight above them and a via stack at each of its ends.
     """
     return _components.straight_heater_meander(
         length=length,
@@ -483,20 +617,27 @@ def straight_heater_meander(
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=straight_schematic)
+@gf.cell
 def straight_heater_meander_doped(
     length: float = 300.0,
     spacing: float = 2.0,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     heater_width: float = 1.5,
     extension_length: float = 15.0,
-    layers_doping: LayerSpecs = ("P", "PP", "PPP"),
+    layers_doping: tuple[str, ...] = ("P", "PP", "PPP"),
     radius: float = 5.0,
-    via_stack: ComponentSpec | None = _default__via_stack,
-    port_orientation1: float | None = None,
-    port_orientation2: float | None = None,
-    straight_widths: Floats = (0.8, 0.9, 0.8),
-    taper_length: float = 10,
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_meander_doped",
+    port_orientation1: float | None = -1.0,
+    port_orientation2: float | None = -1.0,
+    straight_widths: collections.abc.Sequence[float] = (0.8, 0.9, 0.8),
+    taper_length: float = 10.0,
 ) -> gf.Component:
     r"""Returns a meander based heater.
 
@@ -518,6 +659,10 @@ def straight_heater_meander_doped(
         port_orientation2: in degrees. None adds all orientations.
         straight_widths: width of the straight sections.
         taper_length: from the cross_section.
+
+    Notes:
+        A doped meander heater: three straights of `straight_widths`, each tapered
+        to the profile and looped back, over a doped heater with a via stack at each end.
     """
     return _components.straight_heater_meander_doped(
         length=length,
@@ -535,128 +680,86 @@ def straight_heater_meander_doped(
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=straight_schematic)
+@gf.cell
 def straight_heater_metal(
     length: float = 320.0,
-    length_undercut_spacing: float = 0,
-    length_undercut: float = 5,
-    length_straight: float = 0.1,
-    length_straight_input: float = 0.1,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_heater: CrossSectionSpec = "heater_metal",
-    cross_section_waveguide_heater: CrossSectionSpec = "strip_heater_metal",
-    cross_section_heater_undercut: CrossSectionSpec = "strip_heater_metal_undercut",
-    with_undercut: bool = False,
-    via_stack: ComponentSpec | None = "via_stack_heater_mtop",
-    port_orientation1: int | None = None,
-    port_orientation2: int | None = None,
-    heater_taper_length: float = 5.0,
-    ohms_per_square: float | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_heater: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "heater_metal",
+    cross_section_waveguide_heater: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip_heater_metal",
+    cross_section_heater_undercut: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip_heater_metal_undercut",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_mtop",
 ) -> gf.Component:
-    r"""Returns a thermal phase shifter.
-
-    dimensions from <https://doi.org/10.1364/OE.27.010456>
+    r"""`straight_heater_metal_undercut` without undercut (gdsfactory9's alias).
 
     Args:
         length: of the waveguide.
-        length_undercut_spacing: from undercut regions.
-        length_undercut: length of each undercut section.
-        length_straight: length of the straight waveguide.
-        length_straight_input: from input port to where trenches start.
         cross_section: for waveguide ports.
         cross_section_heater: for heated sections. heater metal only.
         cross_section_waveguide_heater: for heated sections.
         cross_section_heater_undercut: for heated sections with undercut.
-        with_undercut: isolation trenches for higher efficiency.
         via_stack: via stack.
-        port_orientation1: left via stack port orientation. None adds all orientations.
-        port_orientation2: right via stack port orientation. None adds all orientations.
-        heater_taper_length: minimizes current concentrations from heater to via_stack.
-        ohms_per_square: to calculate resistance.
+
+    Notes:
+        The profiles and the via stack are its parameters and are handed to the cell
+        it places: a reference built inside must be drawn
+        in the caller's process.
     """
     return _components.straight_heater_metal(
         length=length,
-        length_undercut_spacing=length_undercut_spacing,
-        length_undercut=length_undercut,
-        length_straight=length_straight,
-        length_straight_input=length_straight_input,
         cross_section=cross_section,
         cross_section_heater=cross_section_heater,
         cross_section_waveguide_heater=cross_section_waveguide_heater,
         cross_section_heater_undercut=cross_section_heater_undercut,
-        with_undercut=with_undercut,
         via_stack=via_stack,
-        port_orientation1=port_orientation1,
-        port_orientation2=port_orientation2,
-        heater_taper_length=heater_taper_length,
-        ohms_per_square=ohms_per_square,
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=straight_schematic)
+@gf.cell
 def straight_heater_metal_90_90(
     length: float = 320.0,
-    length_undercut_spacing: float = 0,
-    length_undercut: float = 5,
-    length_straight: float = 0.1,
-    length_straight_input: float = 0.1,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_heater: CrossSectionSpec = "heater_metal",
-    cross_section_waveguide_heater: CrossSectionSpec = "strip_heater_metal",
-    cross_section_heater_undercut: CrossSectionSpec = "strip_heater_metal_undercut",
-    with_undercut: bool = False,
-    via_stack: ComponentSpec | None = "via_stack_heater_mtop",
-    port_orientation1: int | None = 90,
-    port_orientation2: int | None = 90,
-    heater_taper_length: float = 5.0,
-    ohms_per_square: float | None = None,
 ) -> gf.Component:
-    r"""Returns a thermal phase shifter.
-
-    dimensions from <https://doi.org/10.1364/OE.27.010456>
+    r"""`straight_heater_metal` with north-facing heater ports (gdsfactory9's alias).
 
     Args:
         length: of the waveguide.
-        length_undercut_spacing: from undercut regions.
-        length_undercut: length of each undercut section.
-        length_straight: length of the straight waveguide.
-        length_straight_input: from input port to where trenches start.
-        cross_section: for waveguide ports.
-        cross_section_heater: for heated sections. heater metal only.
-        cross_section_waveguide_heater: for heated sections.
-        cross_section_heater_undercut: for heated sections with undercut.
-        with_undercut: isolation trenches for higher efficiency.
-        via_stack: via stack.
-        port_orientation1: left via stack port orientation. None adds all orientations.
-        port_orientation2: right via stack port orientation. None adds all orientations.
-        heater_taper_length: minimizes current concentrations from heater to via_stack.
-        ohms_per_square: to calculate resistance.
     """
     return _components.straight_heater_metal_90_90(
         length=length,
-        length_undercut_spacing=length_undercut_spacing,
-        length_undercut=length_undercut,
-        length_straight=length_straight,
-        length_straight_input=length_straight_input,
-        cross_section=cross_section,
-        cross_section_heater=cross_section_heater,
-        cross_section_waveguide_heater=cross_section_waveguide_heater,
-        cross_section_heater_undercut=cross_section_heater_undercut,
-        with_undercut=with_undercut,
-        via_stack=via_stack,
-        port_orientation1=port_orientation1,
-        port_orientation2=port_orientation2,
-        heater_taper_length=heater_taper_length,
-        ohms_per_square=ohms_per_square,
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=straight_schematic)
+@gf.cell
 def straight_heater_metal_simple(
     length: float = 320.0,
-    cross_section_heater: CrossSectionSpec = "heater_metal",
-    cross_section_waveguide_heater: CrossSectionSpec = "strip_heater_metal",
-    via_stack: ComponentSpec | None = "via_stack_heater_mtop",
+    cross_section_heater: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "heater_metal",
+    cross_section_waveguide_heater: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip_heater_metal",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_mtop",
     port_orientation1: int | None = None,
     port_orientation2: int | None = None,
     heater_taper_length: float = 5.0,
@@ -675,6 +778,11 @@ def straight_heater_metal_simple(
         port_orientation2: right via stack port orientation. None adds all orientations.
         heater_taper_length: minimizes current concentrations from heater to via_stack.
         ohms_per_square: to calculate resistance.
+
+    Notes:
+        A `cross_section_waveguide_heater` straight with a heater via stack
+        `heater_taper_length` beyond each end and a `cross_section_heater` taper
+        reaching each stack; `ohms_per_square` records the heater resistance.
     """
     return _components.straight_heater_metal_simple(
         length=length,
@@ -688,23 +796,39 @@ def straight_heater_metal_simple(
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=straight_schematic)
+@gf.cell
 def straight_heater_metal_undercut(
     length: float = 320.0,
     length_undercut_spacing: float = 6.0,
     length_undercut: float = 30.0,
     length_straight: float = 0.1,
     length_straight_input: float = 15.0,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_heater: CrossSectionSpec = "heater_metal",
-    cross_section_waveguide_heater: CrossSectionSpec = "strip_heater_metal",
-    cross_section_heater_undercut: CrossSectionSpec = "strip_heater_metal_undercut",
     with_undercut: bool = True,
-    via_stack: ComponentSpec | None = "via_stack_heater_mtop",
-    port_orientation1: int | None = None,
-    port_orientation2: int | None = None,
+    port_orientation1: int | None = -1,
+    port_orientation2: int | None = -1,
     heater_taper_length: float = 5.0,
     ohms_per_square: float | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_heater: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "heater_metal",
+    cross_section_waveguide_heater: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip_heater_metal",
+    cross_section_heater_undercut: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip_heater_metal_undercut",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_mtop",
 ) -> gf.Component:
     r"""Returns a thermal phase shifter.
 
@@ -716,16 +840,27 @@ def straight_heater_metal_undercut(
         length_undercut: length of each undercut section.
         length_straight: length of the straight waveguide.
         length_straight_input: from input port to where trenches start.
-        cross_section: for waveguide ports.
-        cross_section_heater: for heated sections. heater metal only.
-        cross_section_waveguide_heater: for heated sections.
-        cross_section_heater_undercut: for heated sections with undercut.
         with_undercut: isolation trenches for higher efficiency.
-        via_stack: via stack.
         port_orientation1: left via stack port orientation. None adds all orientations.
         port_orientation2: right via stack port orientation. None adds all orientations.
         heater_taper_length: minimizes current concentrations from heater to via_stack.
         ohms_per_square: to calculate resistance.
+        cross_section: for waveguide ports.
+        cross_section_heater: for heated sections. heater metal only.
+        cross_section_waveguide_heater: for heated sections.
+        cross_section_heater_undercut: for heated sections with undercut.
+        via_stack: via stack.
+
+    Notes:
+        A thermal phase shifter: a `component_sequence` of straights, some with
+        undercut trenches, with a heater via stack and taper at each end.
+
+        The profiles and the via stack are gdsfactory9's **parameters**, resolved at
+        build time in the build's context: a body that
+        calls `strip()`/`heater_metal()` for itself pins the generic process, and a
+        foundry caller's profile and stack then cannot reach the references it
+        builds. A caller passes a factory, a profile, or - for the stack - a built
+        component.
     """
     return _components.straight_heater_metal_undercut(
         length=length,
@@ -733,87 +868,44 @@ def straight_heater_metal_undercut(
         length_undercut=length_undercut,
         length_straight=length_straight,
         length_straight_input=length_straight_input,
-        cross_section=cross_section,
-        cross_section_heater=cross_section_heater,
-        cross_section_waveguide_heater=cross_section_waveguide_heater,
-        cross_section_heater_undercut=cross_section_heater_undercut,
         with_undercut=with_undercut,
-        via_stack=via_stack,
         port_orientation1=port_orientation1,
         port_orientation2=port_orientation2,
         heater_taper_length=heater_taper_length,
         ohms_per_square=ohms_per_square,
+        cross_section=cross_section,
+        cross_section_heater=cross_section_heater,
+        cross_section_waveguide_heater=cross_section_waveguide_heater,
+        cross_section_heater_undercut=cross_section_heater_undercut,
+        via_stack=via_stack,
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=straight_schematic)
+@gf.cell
 def straight_heater_metal_undercut_90_90(
     length: float = 320.0,
-    length_undercut_spacing: float = 6.0,
-    length_undercut: float = 30.0,
-    length_straight: float = 0.1,
-    length_straight_input: float = 15.0,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_heater: CrossSectionSpec = "heater_metal",
-    cross_section_waveguide_heater: CrossSectionSpec = "strip_heater_metal",
-    cross_section_heater_undercut: CrossSectionSpec = "strip_heater_metal_undercut",
-    with_undercut: bool = True,
-    via_stack: ComponentSpec | None = "via_stack_heater_mtop",
-    port_orientation1: int | None = 90,
-    port_orientation2: int | None = 90,
-    heater_taper_length: float = 5.0,
-    ohms_per_square: float | None = None,
 ) -> gf.Component:
-    r"""Returns a thermal phase shifter.
-
-    dimensions from <https://doi.org/10.1364/OE.27.010456>
+    r"""`straight_heater_metal_undercut` with north-facing heater ports (gdsfactory9's alias).
 
     Args:
         length: of the waveguide.
-        length_undercut_spacing: from undercut regions.
-        length_undercut: length of each undercut section.
-        length_straight: length of the straight waveguide.
-        length_straight_input: from input port to where trenches start.
-        cross_section: for waveguide ports.
-        cross_section_heater: for heated sections. heater metal only.
-        cross_section_waveguide_heater: for heated sections.
-        cross_section_heater_undercut: for heated sections with undercut.
-        with_undercut: isolation trenches for higher efficiency.
-        via_stack: via stack.
-        port_orientation1: left via stack port orientation. None adds all orientations.
-        port_orientation2: right via stack port orientation. None adds all orientations.
-        heater_taper_length: minimizes current concentrations from heater to via_stack.
-        ohms_per_square: to calculate resistance.
     """
     return _components.straight_heater_metal_undercut_90_90(
         length=length,
-        length_undercut_spacing=length_undercut_spacing,
-        length_undercut=length_undercut,
-        length_straight=length_straight,
-        length_straight_input=length_straight_input,
-        cross_section=cross_section,
-        cross_section_heater=cross_section_heater,
-        cross_section_waveguide_heater=cross_section_waveguide_heater,
-        cross_section_heater_undercut=cross_section_heater_undercut,
-        with_undercut=with_undercut,
-        via_stack=via_stack,
-        port_orientation1=port_orientation1,
-        port_orientation2=port_orientation2,
-        heater_taper_length=heater_taper_length,
-        ohms_per_square=ohms_per_square,
     )
 
 
-@gf.cell(tags=["waveguides"])
+@gf.cell
 def straight_piecewise(
-    x: collections.abc.Sequence[float] | gdsfactory.path.Path,
-    widths: collections.abc.Sequence[float],
-    layer: LayerSpec,
-    sections: collections.abc.Sequence[gdsfactory.cross_section.base.Section]
+    x: tuple[float, ...] = (0.0, 1.0, 2.0),
+    widths: collections.abc.Sequence[float] = (0.5, 1.0, 0.5),
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    sections: collections.abc.Sequence[
+        tuple[tuple[int, int] | str | LayerValue, float, float]
+    ]
     | None = None,
     port_names: tuple[str | None, str | None] = ("o1", "o2"),
     name: str = "core",
-    **kwargs: Any,
 ) -> gf.Component:
     r"""Create a component with a piecewise-defined straight waveguide.
 
@@ -823,8 +915,12 @@ def straight_piecewise(
         layer: Layer to extrude.
         sections: Additional cross-section sections to extrude.
         port_names: Port names for the waveguide.
-        name: Name for the core (main) Section.
-        **kwargs: Additional keyword arguments for the Section.
+        name: Name for the core (main) SectionSpec.
+
+    Notes:
+        A straight whose width varies piecewise with `x`, as gdsfactory9's
+        `straight_piecewise`: the core varies, each `sections` band is a fixed
+        `(layer, low, high)` offset section.
     """
     return _components.straight_piecewise(
         x=x,
@@ -833,18 +929,28 @@ def straight_piecewise(
         sections=sections,
         port_names=port_names,
         name=name,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=modulator_schematic)
+@gf.cell
 def straight_pin(
     length: float = 500.0,
-    cross_section: CrossSectionSpec = _default_pin,
-    via_stack: ComponentSpec = "via_stack_slab_m3",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "pin",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_slab_m3",
     via_stack_width: float = 10.0,
-    via_stack_spacing: float = 2,
-    taper: ComponentSpec | None = "taper_strip_to_ridge",
+    via_stack_spacing: float = 2.0,
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper_strip_to_ridge",
 ) -> gf.Component:
     r"""Returns rib waveguide with doping and via_stacks used for PN and PIN modulators.
 
@@ -869,6 +975,12 @@ def straight_pin(
         via_stack_width: width of the via_stack.
         via_stack_spacing: spacing between via_stacks.
         taper: optional taper.
+
+    Notes:
+        A rib PIN phase shifter (gdsfactory9's `straight_pin`): a `straight` on
+        the `pin` profile between two tapers, with a `via_stack` on the M1-M3
+        stack above and below (`top_`/`bot_` ports). gdsfactory9 takes the
+        cross-section, via stack and taper as specs.
     """
     return _components.straight_pin(
         length=length,
@@ -880,19 +992,44 @@ def straight_pin(
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=modulator_schematic)
+@gf.cell
 def straight_pin_slot(
     length: float = 500.0,
-    cross_section: CrossSectionSpec = "pin",
-    via_stack: ComponentSpec | None = "via_stack_m1_mtop",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "pin",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_m1_mtop",
     via_stack_width: float = 10.0,
-    via_stack_slab: ComponentSpec | None = "via_stack_slab_m1_horizontal",
-    via_stack_slab_top: ComponentSpec | None = None,
-    via_stack_slab_bot: ComponentSpec | None = None,
+    via_stack_slab: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_slab_m1_horizontal",
+    via_stack_slab_top: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = None,
+    via_stack_slab_bot: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = None,
     via_stack_slab_width: float | None = None,
     via_stack_spacing: float = 3.0,
     via_stack_slab_spacing: float = 2.0,
-    taper: ComponentSpec | None = "taper_strip_to_ridge",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper_strip_to_ridge",
     width: float | None = None,
 ) -> gf.Component:
     r"""Returns a PIN straight waveguide with slotted via.
@@ -918,6 +1055,11 @@ def straight_pin_slot(
         via_stack_slab_spacing: spacing between via_stacks slabs.
         taper: optional taper.
         width: width of the waveguide. If None, it will use the width of the cross_section.
+
+    Notes:
+        A PIN straight with slotted via (gdsfactory9's `straight_pin_slot`): a
+        `straight` on the `pin` profile between two tapers, with an M1-MTOP
+        `via_stack` above and below and a horizontal-slot slab stack between.
     """
     return _components.straight_pin_slot(
         length=length,
@@ -935,34 +1077,26 @@ def straight_pin_slot(
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=modulator_schematic)
+@gf.cell
 def straight_pn(
-    length: float = 2000,
-    cross_section: CrossSectionSpec = "pn",
-    via_stack: ComponentSpec = "via_stack_slab_m3",
+    length: float = 2000.0,
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_slab_m3",
     via_stack_width: float = 10.0,
-    via_stack_spacing: float = 2,
-    taper: ComponentSpec | None = "taper_strip_to_ridge",
+    via_stack_spacing: float = 2.0,
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper_strip_to_ridge",
 ) -> gf.Component:
-    r"""Returns rib waveguide with doping and via_stacks used for PN and PIN modulators.
-
-    For PIN:
-    <https://doi.org/10.1364/OE.26.029983>
-
-    500um length for PI phase shift
-    <https://ieeexplore.ieee.org/document/8268112>
-
-    to go beyond 2PI, you will need at least 1mm
-    <https://ieeexplore.ieee.org/document/8853396/>
-
-    For PN:
-    Typical lengths in practice are 2-5mm depending on doping,engineering and application:
-    <https://opg.optica.org/oe/fulltext.cfm?uri=oe-21-25-30350&id=275107>
-    <https://opg.optica.org/oe/fulltext.cfm?uri=oe-20-11-12014&id=233271>
+    r"""`straight_pin` on the `pn` profile (gdsfactory9's alias).
 
     Args:
         length: of the waveguide.
-        cross_section: for the waveguide.
         via_stack: for the via_stacks.
         via_stack_width: width of the via_stack.
         via_stack_spacing: spacing between via_stacks.
@@ -970,7 +1104,6 @@ def straight_pn(
     """
     return _components.straight_pn(
         length=length,
-        cross_section=cross_section,
         via_stack=via_stack,
         via_stack_width=via_stack_width,
         via_stack_spacing=via_stack_spacing,
@@ -978,138 +1111,161 @@ def straight_pn(
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=modulator_schematic)
+@gf.cell
 def straight_pn_slot(
     length: float = 500.0,
-    cross_section: CrossSectionSpec = "pn",
-    via_stack: ComponentSpec | None = "via_stack_m1_mtop",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_m1_mtop",
     via_stack_width: float = 10.0,
-    via_stack_slab: ComponentSpec | None = "via_stack_slab_m1_horizontal",
-    via_stack_slab_top: ComponentSpec | None = None,
-    via_stack_slab_bot: ComponentSpec | None = None,
+    via_stack_slab: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_slab_m1_horizontal",
     via_stack_slab_width: float | None = None,
     via_stack_spacing: float = 3.0,
     via_stack_slab_spacing: float = 2.0,
-    taper: ComponentSpec | None = "taper_strip_to_ridge",
-    width: float | None = None,
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper_strip_to_ridge",
 ) -> gf.Component:
-    r"""Returns a PIN straight waveguide with slotted via.
-
-    <https://doi.org/10.1364/OE.26.029983>
-
-    500um length for PI phase shift
-    <https://ieeexplore.ieee.org/document/8268112>
-
-    to go beyond 2PI, you will need at least 1mm
-    <https://ieeexplore.ieee.org/document/8853396/>
+    r"""`straight_pin_slot` on the `pn` profile (gdsfactory9's alias).
 
     Args:
         length: of the waveguide.
-        cross_section: for the waveguide.
         via_stack: for via_stacking the metal.
         via_stack_width: in um.
         via_stack_slab: function for the component via_stacking the slab.
-        via_stack_slab_top: Optional, defaults to via_stack_slab.
-        via_stack_slab_bot: Optional, defaults to via_stack_slab.
         via_stack_slab_width: defaults to via_stack_width.
         via_stack_spacing: spacing between via_stacks.
         via_stack_slab_spacing: spacing between via_stacks slabs.
         taper: optional taper.
-        width: width of the waveguide. If None, it will use the width of the cross_section.
     """
     return _components.straight_pn_slot(
         length=length,
-        cross_section=cross_section,
         via_stack=via_stack,
         via_stack_width=via_stack_width,
         via_stack_slab=via_stack_slab,
-        via_stack_slab_top=via_stack_slab_top,
-        via_stack_slab_bot=via_stack_slab_bot,
         via_stack_slab_width=via_stack_slab_width,
         via_stack_spacing=via_stack_spacing,
         via_stack_slab_spacing=via_stack_slab_spacing,
         taper=taper,
-        width=width,
     )
 
 
-@gf.cell(tags=["waveguides"])
+@gf.cell
 def wire_corner(
-    cross_section: CrossSectionSpec = "metal_routing",
-    port_names: PortNames = ("e1", "e2"),
-    port_types: PortTypes = ("electrical", "electrical"),
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
     width: float | None = None,
+    port_names: collections.abc.Sequence[str] = ("e1", "e2"),
+    port_types: collections.abc.Sequence[str] = ("electrical", "electrical"),
     radius: float | None = None,
 ) -> gf.Component:
     r"""Returns 45 degrees electrical corner wire.
 
     Args:
         cross_section: spec.
+        width: optional width. Defaults to cross_section width.
         port_names: port names.
         port_types: port types.
-        width: optional width. Defaults to cross_section width.
         radius: ignored.
+
+    Notes:
+        A square metal corner: in from the west (`e1`), out to the north (`e2`).
+        `radius` is accepted and ignored, as gdsfactory9's.
     """
     return _components.wire_corner(
         cross_section=cross_section,
+        width=width,
         port_names=port_names,
         port_types=port_types,
-        width=width,
         radius=radius,
     )
 
 
-@gf.cell(tags=["waveguides"])
+@gf.cell
 def wire_corner45(
-    cross_section: CrossSectionSpec = "metal_routing",
-    radius: float = 10,
+    radius: float = 10.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    layer: tuple[int, int] | str | LayerValue | None = None,
     width: float | None = None,
-    layer: LayerSpec | None = None,
     with_corner90_ports: bool = True,
 ) -> gf.Component:
     r"""Returns 90 degrees electrical corner wire.
 
     Args:
-        cross_section: spec.
         radius: in um.
-        width: optional width.
+        cross_section: spec.
         layer: optional layer.
+        width: optional width.
         with_corner90_ports: if True adds ports at 90 degrees.
+
+    Notes:
+        A 45-degree chamfered metal corner of `radius` with squared ends: in
+        from the west at `(-d, 0)` (`e1`), out to the north at `(radius,
+        radius + d)` (`e2`), where `d` is `sqrt(2) * width` rounded to the 1 nm
+        grid. `with_corner90_ports=False` keeps the mitre, whose 45-degree tips
+        are the ports.
     """
     return _components.wire_corner45(
-        cross_section=cross_section,
         radius=radius,
-        width=width,
+        cross_section=cross_section,
         layer=layer,
+        width=width,
         with_corner90_ports=with_corner90_ports,
     )
 
 
-@gf.cell(tags=["waveguides"])
+@gf.cell
 def wire_corner45_straight(
+    radius: float | None = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
     width: float | None = None,
-    radius: float | None = None,
-    cross_section: CrossSectionSpec = "metal_routing",
 ) -> gf.Component:
     r"""Returns 45 degrees wire straight ends.
 
     Args:
-        width: of the wire.
         radius: of the corner. Defaults to width.
         cross_section: metal_routing.
+        width: of the wire.
+
+    Notes:
+        A wire that runs east half a radius, turns 45 degrees, then runs north:
+        in from the west at the origin (`e1`), out to the north at `(radius,
+        radius)` (`e2`). `radius` 0 uses the cross-section's (gdsfactory9's
+        `wire_corner45_straight`).
     """
     return _components.wire_corner45_straight(
-        width=width,
         radius=radius,
         cross_section=cross_section,
+        width=width,
     )
 
 
-@gf.cell(tags=["waveguides"])
+@gf.cell
 def wire_corner_sections(
-    cross_section: CrossSectionSpec = "metal_routing",
-    port_type: str = "electrical",
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "metal_routing",
+    port_type: str | None = None,
 ) -> gf.Component:
     r"""Returns 90 degrees electrical corner wire, where all cross_section sections properly represented.
 
@@ -1118,20 +1274,25 @@ def wire_corner_sections(
     Args:
         cross_section: spec.
         port_type: "electrical" or "optical".
-        kwargs: cross_section settings, ignored (such as radius, width, layer).
+
+    Notes:
+        A square corner of every band of `cross_section`, each band turning
+        at its own offset: in from the west (`e1`), out to the north (`e2`).
     """
     return _components.wire_corner_sections(
         cross_section=cross_section,
         port_type=port_type,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["waveguides"], schematic_function=wire_schematic)
+@gf.cell
 def wire_straight(
     length: float = 10.0,
     npoints: int = 2,
-    cross_section: CrossSectionSpec = "metal_routing",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "metal_routing",
     width: float | None = None,
 ) -> gf.Component:
     r"""Returns a Straight waveguide.
@@ -1146,6 +1307,10 @@ def wire_straight(
         o1  ──────────────── o2
                 length
     ```
+
+    Notes:
+        A straight metal wire of `length`, ports `e1` (west) and `e2`. `npoints`
+        is the path's point count. A `width` overrides the cross-section's.
     """
     return _components.wire_straight(
         length=length,
@@ -1158,6 +1323,7 @@ def wire_straight(
 __all__ = [
     "crossing",
     "crossing45",
+    "crossing_arm",
     "crossing_etched",
     "crossing_linear_taper",
     "straight",

@@ -1,10 +1,10 @@
 info:
   length: 35637.695
-name: spiral_inductor_W3_P3_T16_OD800_T50_LM1
+name: spiral_inductor_W3_P3_T_754572b3
 settings:
   layer: M1
   outer_diameter: 800
-  pitch: 3
-  tail: 50
+  pitch: 3.0
+  tail: 50.0
   turns: 16
-  width: 3
+  width: 3.0

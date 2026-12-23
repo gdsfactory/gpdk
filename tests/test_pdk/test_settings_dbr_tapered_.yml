@@ -1,5 +1,5 @@
 info: {}
-name: dbr_tapered_L10_P0p85_D0p5_W0p4_W1_TL20_FFalse_FS0p2_0p_9872475d
+name: dbr_tapered_L10_P0p85_D_6f4765d0
 settings:
   cross_section: strip
   dc: 0.5
@@ -7,8 +7,8 @@ settings:
   - 0.2
   - 0.05
   fins: false
-  length: 10
+  length: 10.0
   period: 0.85
-  taper_length: 20
+  taper_length: 20.0
   w1: 0.4
-  w2: 1
+  w2: 1.0

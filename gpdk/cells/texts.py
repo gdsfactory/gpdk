@@ -6,25 +6,20 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+import pathlib
+
 import gdsfactory as gf
 from gdsfactory import components as _components
-from gdsfactory.components.texts.text_freetype import (
-    PATH as _default_PATH,
-)
-from gdsfactory.components.texts.text_rectangular import (
-    rectangular_font as _default_rectangular_font,
-)
-from gdsfactory.components.texts.text_rectangular import (
-    text_rectangular as _default_text_rectangular,
-)
 from gdsfactory.typings import *  # noqa: F403
 
 
-@gf.cell(tags=["texts"])
+@gf.cell
 def pixel_array(
     pixels: str = "\n XXX\nX   X\nXXXXX\nX   X\nX   X\n\n",
     pixel_size: float = 10.0,
-    layer: LayerSpec = "M1",
+    layer: tuple[int, int] | str | LayerValue = "M1",
 ) -> gf.Component:
     r"""Returns a pixel component from a string representing the pixels.
 
@@ -32,6 +27,10 @@ def pixel_array(
         pixels: string representing the pixels
         pixel_size: width/height for each pixel
         layer: layer for each pixel
+
+    Notes:
+        Squares drawn from a picture: `X` or `1` is a pixel, rows top to bottom,
+        separated by newlines. The default is gdsfactory9's: an "A".
     """
     return _components.pixel_array(
         pixels=pixels,
@@ -40,13 +39,13 @@ def pixel_array(
     )
 
 
-@gf.cell(tags=["texts"])
+@gf.cell
 def text(
     text: str = "abcd",
     size: float = 10.0,
-    position: Coordinate = (0, 0),
+    position: tuple[float, float] = (0.0, 0.0),
     justify: str = "left",
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Text shapes.
 
@@ -56,6 +55,10 @@ def text(
         position: x, y position.
         justify: left, right, center.
         layer: for the text.
+
+    Notes:
+        `text` in gdsfactory9's stroke font (`GLYPH`), `size` per 1000-unit glyph,
+        lines split on newlines and justified about `position[0]`.
     """
     return _components.text(
         text=text,
@@ -66,14 +69,14 @@ def text(
     )
 
 
-@gf.cell(tags=["texts"])
+@gf.cell
 def text_freetype(
     text: str = "a",
-    size: int = 10,
+    size: float = 10.0,
     justify: str = "left",
-    font: PathType = _default_PATH.font_ocr,
-    layer: LayerSpec = "WG",
-    layers: LayerSpecs | None = None,
+    font: str | pathlib.Path | None = None,
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue] | None = None,
 ) -> gf.Component:
     r"""Returns text Component.
 
@@ -81,11 +84,16 @@ def text_freetype(
         text: string.
         size: in um.
         justify: left, right, center.
-        font: Font face to use. Default DEPLOF does not require additional libraries,
-            otherwise freetype load fonts. You can choose font by name
-            (e.g. "Times New Roman"), or by file OTF or TTF filepath.
+        font: Font face to use. Default DEPLOF does not require additional libraries, otherwise freetype load fonts. You can choose font by name (e.g. "Times New Roman"), or by file OTF or TTF filepath.
         layer: list of layers to use for the text.
         layers: list of layers to use for the text.
+
+    Notes:
+        `text_freetype`: real glyph outlines, rendered in Rust
+        (`gdsfactory.text_freetype`) and hole-cut the way gdsfactory9's `_get_glyph` does. `font` is a path to a TrueType font; `None` uses
+        the bundled public-domain OCR-A, standing in for gdsfactory9's
+        proprietary default (`PATH.font_ocr`). `layers` draws it
+        on each of those layers.
     """
     return _components.text_freetype(
         text=text,
@@ -97,34 +105,11 @@ def text_freetype(
     )
 
 
-@gf.cell(tags=["texts"])
-def text_klayout(
-    text: str = "a",
-    layer: LayerSpec = "WG",
-    layers: LayerSpecs | None = None,
-    bbox_layers: LayerSpecs | None = None,
-) -> gf.Component:
-    r"""Returns a text component.
-
-    Args:
-        text: string.
-        layer: text layer.
-        layers: layers for the text.
-        bbox_layers: layers for the text bounding box.
-    """
-    return _components.text_klayout(
-        text=text,
-        layer=layer,
-        layers=layers,
-        bbox_layers=bbox_layers,
-    )
-
-
-@gf.cell(tags=["texts"])
+@gf.cell
 def text_lines(
-    text: tuple[str, ...] = ("Chip", "01"),
+    text: str = "Chip\n01",
     size: float = 0.4,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a Component from a text lines.
 
@@ -132,6 +117,11 @@ def text_lines(
         text: list of strings.
         size: text size.
         layer: text layer.
+
+    Notes:
+        Lines of `text_rectangular`, one per line of `text`, each `6 * size`
+        below the last, the first `6 * size` below the origin. gdsfactory9 takes
+        the lines as a tuple; here they are one string split on newlines.
     """
     return _components.text_lines(
         text=text,
@@ -140,15 +130,15 @@ def text_lines(
     )
 
 
-@gf.cell(tags=["texts"])
+@gf.cell
 def text_rectangular(
     text: str = "abcd",
     size: float = 10.0,
     position: tuple[float, float] = (0.0, 0.0),
     justify: str = "left",
-    layer: LayerSpec | None = "WG",
-    layers: LayerSpecs | None = None,
-    font: Callable[..., dict[str, str]] = _default_rectangular_font,
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue] | None = None,
+    font: collections.abc.Callable[[], dict[str, list[str]]] | None = None,
 ) -> gf.Component:
     r"""Pixel based font, guaranteed to be manhattan, without acute angles.
 
@@ -160,6 +150,13 @@ def text_rectangular(
         layer: for text.
         layers: optional for duplicating the text.
         font: function that returns dictionary of characters.
+
+    Notes:
+        `text` in the 5x5 pixel font, `size` per pixel, the whole block offset
+        by `position`; lines split on newlines,
+        each `6 * size` below the last. `justify` (left, center, right) aligns the
+        text's left edge, middle or right edge with `position`'s x. `layers` draws
+        it on extra layers too.
     """
     return _components.text_rectangular(
         text=text,
@@ -172,32 +169,38 @@ def text_rectangular(
     )
 
 
-@gf.cell(tags=["texts"])
+@gf.cell
 def text_rectangular_multi_layer(
     text: str = "abcd",
-    layers: LayerSpecs = ("WG", "M1", "M2", "MTOP"),
-    text_factory: ComponentSpec = _default_text_rectangular,
-    **kwargs: Any,
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue] = (
+        "WG",
+        "M1",
+        "M2",
+        "MTOP",
+    ),
+    text_factory: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "text_rectangular",
+    size: float = 10.0,
+    justify: str = "left",
 ) -> gf.Component:
     r"""Returns rectangular text in different layers.
 
     Args:
-        text: string of text.
-        layers: list of layers to replicate the text.
-        text_factory: function to create the text Components.
-        kwargs: keyword arguments for text_factory.
-
-    Keyword Args:
-        size: pixel size.
-        position: coordinate.
-        justify: left, right or center.
-        font: function that returns dictionary of characters.
+        text: see :func:`gdsfactory.components.texts.text_rectangular.text_rectangular_multi_layer` for details.
+        layers: see :func:`gdsfactory.components.texts.text_rectangular.text_rectangular_multi_layer` for details.
+        text_factory: see :func:`gdsfactory.components.texts.text_rectangular.text_rectangular_multi_layer` for details.
+        size: see :func:`gdsfactory.components.texts.text_rectangular.text_rectangular_multi_layer` for details.
+        justify: see :func:`gdsfactory.components.texts.text_rectangular.text_rectangular_multi_layer` for details.
     """
     return _components.text_rectangular_multi_layer(
         text=text,
         layers=layers,
         text_factory=text_factory,
-        **kwargs,
+        size=size,
+        justify=justify,
     )
 
 
@@ -205,7 +208,6 @@ __all__ = [
     "pixel_array",
     "text",
     "text_freetype",
-    "text_klayout",
     "text_lines",
     "text_rectangular",
     "text_rectangular_multi_layer",

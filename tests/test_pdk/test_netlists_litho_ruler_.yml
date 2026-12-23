@@ -1,7 +1,6 @@
 instances:
-  rectangle:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-10250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -14,9 +13,8 @@ instances:
       size:
       - 0.5
       - 2
-  rectangle10:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-15250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -29,9 +27,8 @@ instances:
       size:
       - 0.5
       - 2
-  rectangle11:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-17750_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -44,9 +41,8 @@ instances:
       size:
       - 0.5
       - 2
-  rectangle12:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-20250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -59,9 +55,8 @@ instances:
       size:
       - 0.5
       - 2
-  rectangle13:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-22750_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -74,9 +69,8 @@ instances:
       size:
       - 0.5
       - 2
-  rectangle14:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-2750_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -89,9 +83,8 @@ instances:
       size:
       - 0.5
       - 2
-  rectangle15:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-5250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -104,9 +97,8 @@ instances:
       size:
       - 0.5
       - 2
-  rectangle16:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-7750_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -119,9 +111,120 @@ instances:
       size:
       - 0.5
       - 2
-  rectangle17:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_14750_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 2
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_17250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 2
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_19750_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 2
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_22250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 2
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_2250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 2
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_4750_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 2
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_7250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 2
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_9750_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
+    settings:
+      centered: false
+      layer: WG
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 0.5
+      - 2
+  rectangle_S0p5_4_LWG_CF_bf3ca120_-12750_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -134,9 +237,8 @@ instances:
       size:
       - 0.5
       - 4
-  rectangle18:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_4_LWG_CF_bf3ca120_12250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -149,9 +251,8 @@ instances:
       size:
       - 0.5
       - 4
-  rectangle19:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_6_LWG_CF_b355dd4a_-250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -164,24 +265,8 @@ instances:
       size:
       - 0.5
       - 6
-  rectangle2:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: electrical
-      size:
-      - 0.5
-      - 2
-  rectangle20:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_6_LWG_CF_b355dd4a_-25250_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -194,9 +279,8 @@ instances:
       size:
       - 0.5
       - 6
-  rectangle21:
-    component: rectangle
-    info: {}
+  rectangle_S0p5_6_LWG_CF_b355dd4a_24750_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
       layer: WG
@@ -209,216 +293,69 @@ instances:
       size:
       - 0.5
       - 6
-  rectangle3:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: electrical
-      size:
-      - 0.5
-      - 2
-  rectangle4:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: electrical
-      size:
-      - 0.5
-      - 2
-  rectangle5:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: electrical
-      size:
-      - 0.5
-      - 2
-  rectangle6:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: electrical
-      size:
-      - 0.5
-      - 2
-  rectangle7:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: electrical
-      size:
-      - 0.5
-      - 2
-  rectangle8:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: electrical
-      size:
-      - 0.5
-      - 2
-  rectangle9:
-    component: rectangle
-    info: {}
-    settings:
-      centered: false
-      layer: WG
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
-      port_type: electrical
-      size:
-      - 0.5
-      - 2
 nets: []
 placements:
-  rectangle:
-    mirror: false
-    rotation: 0
-    x: -10.25
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-10250_0:
+    x: 1.2
     y: 0
-  rectangle10:
-    mirror: false
-    rotation: 0
-    x: 17.25
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-15250_0:
+    x: 0.8
     y: 0
-  rectangle11:
-    mirror: false
-    rotation: 0
-    x: 19.75
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-17750_0:
+    x: 0.6
     y: 0
-  rectangle12:
-    mirror: false
-    rotation: 0
-    x: 22.25
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-20250_0:
+    x: 0.4
     y: 0
-  rectangle13:
-    mirror: false
-    rotation: 0
-    x: 2.25
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-22750_0:
+    x: 0.2
     y: 0
-  rectangle14:
-    mirror: false
-    rotation: 0
-    x: 4.75
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-2750_0:
+    x: 1.8
     y: 0
-  rectangle15:
-    mirror: false
-    rotation: 0
-    x: 7.25
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-5250_0:
+    x: 1.6
     y: 0
-  rectangle16:
-    mirror: false
-    rotation: 0
-    x: 9.75
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_-7750_0:
+    x: 1.4
     y: 0
-  rectangle17:
-    mirror: false
-    rotation: 0
-    x: -12.75
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_14750_0:
+    x: 3.2
     y: 0
-  rectangle18:
-    mirror: false
-    rotation: 0
-    x: 12.25
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_17250_0:
+    x: 3.4
     y: 0
-  rectangle19:
-    mirror: false
-    rotation: 0
-    x: -0.25
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_19750_0:
+    x: 3.6
     y: 0
-  rectangle2:
-    mirror: false
-    rotation: 0
-    x: -15.25
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_22250_0:
+    x: 3.8
     y: 0
-  rectangle20:
-    mirror: false
-    rotation: 0
-    x: -25.25
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_2250_0:
+    x: 2.2
     y: 0
-  rectangle21:
-    mirror: false
-    rotation: 0
-    x: 24.75
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_4750_0:
+    x: 2.4
     y: 0
-  rectangle3:
-    mirror: false
-    rotation: 0
-    x: -17.75
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_7250_0:
+    x: 2.6
     y: 0
-  rectangle4:
-    mirror: false
-    rotation: 0
-    x: -20.25
+  rectangle_S0p5_2_LWG_CF_4a3ed6ae_9750_0:
+    x: 2.8
     y: 0
-  rectangle5:
-    mirror: false
-    rotation: 0
-    x: -22.75
+  rectangle_S0p5_4_LWG_CF_bf3ca120_-12750_0:
+    x: 1
     y: 0
-  rectangle6:
-    mirror: false
-    rotation: 0
-    x: -2.75
+  rectangle_S0p5_4_LWG_CF_bf3ca120_12250_0:
+    x: 3
     y: 0
-  rectangle7:
-    mirror: false
-    rotation: 0
-    x: -5.25
+  rectangle_S0p5_6_LWG_CF_b355dd4a_-250_0:
+    x: 2
     y: 0
-  rectangle8:
-    mirror: false
-    rotation: 0
-    x: -7.75
+  rectangle_S0p5_6_LWG_CF_b355dd4a_-25250_0:
+    x: 0
     y: 0
-  rectangle9:
-    mirror: false
-    rotation: 0
-    x: 14.75
+  rectangle_S0p5_6_LWG_CF_b355dd4a_24750_0:
+    x: 4
     y: 0
 ports: {}

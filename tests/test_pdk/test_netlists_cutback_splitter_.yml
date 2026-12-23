@@ -1,7 +1,125 @@
+connections:
+  -1,o1: B20,o1
+  -1,o2: _1,o2
+  A1,o2: B1,o3
+  A10,o1: B9,o1
+  A10,o2: B10,o3
+  A11,o1: B10,o1
+  A11,o2: B11,o3
+  A12,o1: B11,o1
+  A12,o2: B12,o3
+  A13,o1: D2,o2
+  A13,o2: B13,o3
+  A14,o1: B13,o1
+  A14,o2: B14,o3
+  A15,o1: B14,o1
+  A15,o2: B15,o3
+  A16,o1: B15,o1
+  A16,o2: B16,o3
+  A17,o1: C2,o1
+  A17,o2: B17,o3
+  A18,o1: B17,o1
+  A18,o2: B18,o3
+  A19,o1: B18,o1
+  A19,o2: B19,o3
+  A2,o1: B1,o1
+  A2,o2: B2,o3
+  A20,o1: B19,o1
+  A20,o2: B20,o3
+  A21,o1: _1,o1
+  A21,o2: B21,o3
+  A22,o1: B21,o1
+  A22,o2: B22,o3
+  A23,o1: B22,o1
+  A23,o2: B23,o3
+  A24,o1: B23,o1
+  A24,o2: B24,o3
+  A25,o1: C3,o1
+  A25,o2: B25,o3
+  A26,o1: B25,o1
+  A26,o2: B26,o3
+  A27,o1: B26,o1
+  A27,o2: B27,o3
+  A28,o1: B27,o1
+  A28,o2: B28,o3
+  A29,o1: D3,o2
+  A29,o2: B29,o3
+  A3,o1: B2,o1
+  A3,o2: B3,o3
+  A30,o1: B29,o1
+  A30,o2: B30,o3
+  A31,o1: B30,o1
+  A31,o2: B31,o3
+  A32,o1: B31,o1
+  A32,o2: B32,o3
+  A33,o1: C4,o1
+  A33,o2: B33,o3
+  A34,o1: B33,o1
+  A34,o2: B34,o3
+  A35,o1: B34,o1
+  A35,o2: B35,o3
+  A36,o1: B35,o1
+  A36,o2: B36,o3
+  A37,o1: D4,o2
+  A37,o2: B37,o3
+  A38,o1: B37,o1
+  A38,o2: B38,o3
+  A39,o1: B38,o1
+  A39,o2: B39,o3
+  A4,o1: B3,o1
+  A4,o2: B4,o3
+  A40,o1: B39,o1
+  A40,o2: B40,o3
+  A5,o1: D1,o2
+  A5,o2: B5,o3
+  A6,o1: B5,o1
+  A6,o2: B6,o3
+  A7,o1: B6,o1
+  A7,o2: B7,o3
+  A8,o1: B7,o1
+  A8,o2: B8,o3
+  A9,o1: C1,o1
+  A9,o2: B9,o3
+  B12,o1: D2,o1
+  B16,o1: C2,o2
+  B24,o1: C3,o2
+  B28,o1: D3,o1
+  B32,o1: C4,o2
+  B36,o1: D4,o1
+  B4,o1: D1,o1
+  B8,o1: C1,o2
 instances:
+  '-1':
+    component: gpdk.cells.waveguides.straight
+    settings:
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      length: 20
+      npoints: 2
+      port_type: null
+      width: null
   A1:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -9,12 +127,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A10:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -22,12 +139,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A11:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -35,12 +151,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A12:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -48,12 +163,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A13:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -61,12 +175,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A14:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -74,12 +187,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A15:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -87,12 +199,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A16:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -100,12 +211,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A17:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -113,12 +223,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A18:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -126,12 +235,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A19:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -139,12 +247,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A2:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -152,12 +259,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A20:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -165,12 +271,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A21:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -178,12 +283,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A22:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -191,12 +295,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A23:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -204,12 +307,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A24:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -217,12 +319,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A25:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -230,12 +331,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A26:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -243,12 +343,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A27:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -256,12 +355,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A28:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -269,12 +367,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A29:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -282,12 +379,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A3:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -295,12 +391,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A30:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -308,12 +403,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A31:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -321,12 +415,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A32:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -334,12 +427,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A33:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -347,12 +439,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A34:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -360,12 +451,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A35:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -373,12 +463,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A36:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -386,12 +475,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A37:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -399,12 +487,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A38:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -412,12 +499,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A39:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -425,12 +511,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A4:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -438,12 +523,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A40:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -451,12 +535,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A5:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -464,12 +547,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A6:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -477,12 +559,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A7:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -490,12 +571,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A8:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -503,12 +583,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   A9:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -516,12 +595,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B1:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -529,12 +607,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B10:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -542,12 +619,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B11:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -555,12 +631,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B12:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -568,12 +643,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B13:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -581,12 +655,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B14:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -594,12 +667,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B15:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -607,12 +679,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B16:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -620,12 +691,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B17:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -633,12 +703,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B18:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -646,12 +715,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B19:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -659,12 +727,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B2:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -672,12 +739,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B20:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -685,12 +751,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B21:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -698,12 +763,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B22:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -711,12 +775,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B23:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -724,12 +787,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B24:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -737,12 +799,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B25:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -750,12 +811,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B26:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -763,12 +823,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B27:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -776,12 +835,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B28:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -789,12 +847,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B29:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -802,12 +859,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B3:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -815,12 +871,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B30:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -828,12 +883,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B31:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -841,12 +895,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B32:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -854,12 +907,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B33:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -867,12 +919,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B34:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -880,12 +931,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B35:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -893,12 +943,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B36:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -906,12 +955,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B37:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -919,12 +967,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B38:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -932,12 +979,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B39:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -945,12 +991,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B4:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -958,12 +1003,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B40:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -971,12 +1015,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B5:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -984,12 +1027,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B6:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -997,12 +1039,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B7:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -1010,12 +1051,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B8:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -1023,12 +1063,11 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   B9:
-    component: mmi1x2
-    info: {}
+    component: gpdk.cells.mmis.mmi1x2
     settings:
       cross_section: strip
       gap_mmi: 0.25
@@ -1036,486 +1075,445 @@ instances:
       length_taper: 10
       straight: straight
       taper: taper
-      width: null
+      width: 0
       width_mmi: 2.5
       width_taper: 1
   C1:
-    component: bend_euler180
-    info:
-      dy: 0
-      length: 42.817
-      min_bend_radius: 9.086
-      radius: 10
-      route_info_length: 42.817
-      route_info_min_bend_radius: 9.086
-      route_info_n_bend_90: 2
-      route_info_strip_length: 42.817
-      route_info_type: strip
-      route_info_weight: 42.817
-      width: 0.5
+    component: gpdk.cells.bends.bend_euler180
     settings:
-      allow_min_radius_violation: false
       angle: 180
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      npoints: 0
       p: 0.5
-      radius: null
-      width: null
+      radius: 10
       with_arc_floorplan: true
   C2:
-    component: bend_euler180
-    info:
-      dy: 0
-      length: 42.817
-      min_bend_radius: 9.086
-      radius: 10
-      route_info_length: 42.817
-      route_info_min_bend_radius: 9.086
-      route_info_n_bend_90: 2
-      route_info_strip_length: 42.817
-      route_info_type: strip
-      route_info_weight: 42.817
-      width: 0.5
+    component: gpdk.cells.bends.bend_euler180
     settings:
-      allow_min_radius_violation: false
       angle: 180
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      npoints: 0
       p: 0.5
-      radius: null
-      width: null
+      radius: 10
       with_arc_floorplan: true
   C3:
-    component: bend_euler180
-    info:
-      dy: 0
-      length: 42.817
-      min_bend_radius: 9.086
-      radius: 10
-      route_info_length: 42.817
-      route_info_min_bend_radius: 9.086
-      route_info_n_bend_90: 2
-      route_info_strip_length: 42.817
-      route_info_type: strip
-      route_info_weight: 42.817
-      width: 0.5
+    component: gpdk.cells.bends.bend_euler180
     settings:
-      allow_min_radius_violation: false
       angle: 180
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      npoints: 0
       p: 0.5
-      radius: null
-      width: null
+      radius: 10
       with_arc_floorplan: true
   C4:
-    component: bend_euler180
-    info:
-      dy: 0
-      length: 42.817
-      min_bend_radius: 9.086
-      radius: 10
-      route_info_length: 42.817
-      route_info_min_bend_radius: 9.086
-      route_info_n_bend_90: 2
-      route_info_strip_length: 42.817
-      route_info_type: strip
-      route_info_weight: 42.817
-      width: 0.5
+    component: gpdk.cells.bends.bend_euler180
     settings:
-      allow_min_radius_violation: false
       angle: 180
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      npoints: 0
       p: 0.5
-      radius: null
-      width: null
+      radius: 10
       with_arc_floorplan: true
   D1:
-    component: bend_euler180
-    info:
-      dy: 0
-      length: 42.817
-      min_bend_radius: 9.086
-      radius: 10
-      route_info_length: 42.817
-      route_info_min_bend_radius: 9.086
-      route_info_n_bend_90: 2
-      route_info_strip_length: 42.817
-      route_info_type: strip
-      route_info_weight: 42.817
-      width: 0.5
+    component: gpdk.cells.bends.bend_euler180
     settings:
-      allow_min_radius_violation: false
       angle: 180
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      npoints: 0
       p: 0.5
-      radius: null
-      width: null
+      radius: 10
       with_arc_floorplan: true
   D2:
-    component: bend_euler180
-    info:
-      dy: 0
-      length: 42.817
-      min_bend_radius: 9.086
-      radius: 10
-      route_info_length: 42.817
-      route_info_min_bend_radius: 9.086
-      route_info_n_bend_90: 2
-      route_info_strip_length: 42.817
-      route_info_type: strip
-      route_info_weight: 42.817
-      width: 0.5
+    component: gpdk.cells.bends.bend_euler180
     settings:
-      allow_min_radius_violation: false
       angle: 180
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      npoints: 0
       p: 0.5
-      radius: null
-      width: null
+      radius: 10
       with_arc_floorplan: true
   D3:
-    component: bend_euler180
-    info:
-      dy: 0
-      length: 42.817
-      min_bend_radius: 9.086
-      radius: 10
-      route_info_length: 42.817
-      route_info_min_bend_radius: 9.086
-      route_info_n_bend_90: 2
-      route_info_strip_length: 42.817
-      route_info_type: strip
-      route_info_weight: 42.817
-      width: 0.5
+    component: gpdk.cells.bends.bend_euler180
     settings:
-      allow_min_radius_violation: false
       angle: 180
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      npoints: 0
       p: 0.5
-      radius: null
-      width: null
+      radius: 10
       with_arc_floorplan: true
   D4:
-    component: bend_euler180
-    info:
-      dy: 0
-      length: 42.817
-      min_bend_radius: 9.086
-      radius: 10
-      route_info_length: 42.817
-      route_info_min_bend_radius: 9.086
-      route_info_n_bend_90: 2
-      route_info_strip_length: 42.817
-      route_info_type: strip
-      route_info_weight: 42.817
-      width: 0.5
+    component: gpdk.cells.bends.bend_euler180
     settings:
-      allow_min_radius_violation: false
       angle: 180
-      angular_step: null
-      cross_section: strip
-      layer: null
-      npoints: null
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
+      npoints: 0
       p: 0.5
-      radius: null
-      width: null
+      radius: 10
       with_arc_floorplan: true
   _1:
-    component: straight
-    info:
-      length: 20
-      route_info_length: 20
-      route_info_strip_length: 20
-      route_info_type: strip
-      route_info_weight: 20
-      width: 0.5
+    component: gpdk.cells.waveguides.straight
     settings:
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length: 20
       npoints: 2
-      width: null
-  m1:
-    component: straight
-    info:
-      length: 20
-      route_info_length: 20
-      route_info_strip_length: 20
-      route_info_type: strip
-      route_info_weight: 20
-      width: 0.5
-    settings:
-      cross_section: strip
-      length: 20
-      npoints: 2
+      port_type: null
       width: null
 nets:
+- p1: -1,o1
+  p2: B20,o1
+- p1: -1,o2
+  p2: _1,o2
 - p1: A1,o2
   p2: B1,o3
-- p1: A1,o3
-  p2: B1,o2
-- p1: A2,o1
-  p2: B1,o1
-- p1: A2,o2
-  p2: B2,o3
-- p1: A2,o3
-  p2: B2,o2
-- p1: A3,o1
-  p2: B2,o1
-- p1: A3,o2
-  p2: B3,o3
-- p1: A3,o3
-  p2: B3,o2
-- p1: A4,o1
-  p2: B3,o1
-- p1: A4,o2
-  p2: B4,o3
-- p1: A4,o3
-  p2: B4,o2
-- p1: A5,o1
-  p2: D1,o2
-- p1: A5,o2
-  p2: B5,o3
-- p1: A5,o3
-  p2: B5,o2
-- p1: A6,o1
-  p2: B5,o1
-- p1: A6,o2
-  p2: B6,o3
-- p1: A6,o3
-  p2: B6,o2
-- p1: A7,o1
-  p2: B6,o1
-- p1: A7,o2
-  p2: B7,o3
-- p1: A7,o3
-  p2: B7,o2
-- p1: A8,o1
-  p2: B7,o1
-- p1: A8,o2
-  p2: B8,o3
-- p1: A8,o3
-  p2: B8,o2
-- p1: A9,o1
-  p2: C1,o1
-- p1: A9,o2
-  p2: B9,o3
-- p1: A9,o3
-  p2: B9,o2
 - p1: A10,o1
   p2: B9,o1
 - p1: A10,o2
   p2: B10,o3
-- p1: A10,o3
-  p2: B10,o2
 - p1: A11,o1
   p2: B10,o1
 - p1: A11,o2
   p2: B11,o3
-- p1: A11,o3
-  p2: B11,o2
 - p1: A12,o1
   p2: B11,o1
 - p1: A12,o2
   p2: B12,o3
-- p1: A12,o3
-  p2: B12,o2
 - p1: A13,o1
   p2: D2,o2
 - p1: A13,o2
   p2: B13,o3
-- p1: A13,o3
-  p2: B13,o2
 - p1: A14,o1
   p2: B13,o1
 - p1: A14,o2
   p2: B14,o3
-- p1: A14,o3
-  p2: B14,o2
 - p1: A15,o1
   p2: B14,o1
 - p1: A15,o2
   p2: B15,o3
-- p1: A15,o3
-  p2: B15,o2
 - p1: A16,o1
   p2: B15,o1
 - p1: A16,o2
   p2: B16,o3
-- p1: A16,o3
-  p2: B16,o2
 - p1: A17,o1
   p2: C2,o1
 - p1: A17,o2
   p2: B17,o3
-- p1: A17,o3
-  p2: B17,o2
 - p1: A18,o1
   p2: B17,o1
 - p1: A18,o2
   p2: B18,o3
-- p1: A18,o3
-  p2: B18,o2
 - p1: A19,o1
   p2: B18,o1
 - p1: A19,o2
   p2: B19,o3
-- p1: A19,o3
-  p2: B19,o2
+- p1: A2,o1
+  p2: B1,o1
+- p1: A2,o2
+  p2: B2,o3
 - p1: A20,o1
   p2: B19,o1
 - p1: A20,o2
   p2: B20,o3
-- p1: A20,o3
-  p2: B20,o2
 - p1: A21,o1
   p2: _1,o1
 - p1: A21,o2
   p2: B21,o3
-- p1: A21,o3
-  p2: B21,o2
 - p1: A22,o1
   p2: B21,o1
 - p1: A22,o2
   p2: B22,o3
-- p1: A22,o3
-  p2: B22,o2
 - p1: A23,o1
   p2: B22,o1
 - p1: A23,o2
   p2: B23,o3
-- p1: A23,o3
-  p2: B23,o2
 - p1: A24,o1
   p2: B23,o1
 - p1: A24,o2
   p2: B24,o3
-- p1: A24,o3
-  p2: B24,o2
 - p1: A25,o1
   p2: C3,o1
 - p1: A25,o2
   p2: B25,o3
-- p1: A25,o3
-  p2: B25,o2
 - p1: A26,o1
   p2: B25,o1
 - p1: A26,o2
   p2: B26,o3
-- p1: A26,o3
-  p2: B26,o2
 - p1: A27,o1
   p2: B26,o1
 - p1: A27,o2
   p2: B27,o3
-- p1: A27,o3
-  p2: B27,o2
 - p1: A28,o1
   p2: B27,o1
 - p1: A28,o2
   p2: B28,o3
-- p1: A28,o3
-  p2: B28,o2
 - p1: A29,o1
   p2: D3,o2
 - p1: A29,o2
   p2: B29,o3
-- p1: A29,o3
-  p2: B29,o2
+- p1: A3,o1
+  p2: B2,o1
+- p1: A3,o2
+  p2: B3,o3
 - p1: A30,o1
   p2: B29,o1
 - p1: A30,o2
   p2: B30,o3
-- p1: A30,o3
-  p2: B30,o2
 - p1: A31,o1
   p2: B30,o1
 - p1: A31,o2
   p2: B31,o3
-- p1: A31,o3
-  p2: B31,o2
 - p1: A32,o1
   p2: B31,o1
 - p1: A32,o2
   p2: B32,o3
-- p1: A32,o3
-  p2: B32,o2
 - p1: A33,o1
   p2: C4,o1
 - p1: A33,o2
   p2: B33,o3
-- p1: A33,o3
-  p2: B33,o2
 - p1: A34,o1
   p2: B33,o1
 - p1: A34,o2
   p2: B34,o3
-- p1: A34,o3
-  p2: B34,o2
 - p1: A35,o1
   p2: B34,o1
 - p1: A35,o2
   p2: B35,o3
-- p1: A35,o3
-  p2: B35,o2
 - p1: A36,o1
   p2: B35,o1
 - p1: A36,o2
   p2: B36,o3
-- p1: A36,o3
-  p2: B36,o2
 - p1: A37,o1
   p2: D4,o2
 - p1: A37,o2
   p2: B37,o3
-- p1: A37,o3
-  p2: B37,o2
 - p1: A38,o1
   p2: B37,o1
 - p1: A38,o2
   p2: B38,o3
-- p1: A38,o3
-  p2: B38,o2
 - p1: A39,o1
   p2: B38,o1
 - p1: A39,o2
   p2: B39,o3
-- p1: A39,o3
-  p2: B39,o2
+- p1: A4,o1
+  p2: B3,o1
+- p1: A4,o2
+  p2: B4,o3
 - p1: A40,o1
   p2: B39,o1
 - p1: A40,o2
   p2: B40,o3
-- p1: A40,o3
-  p2: B40,o2
-- p1: B4,o1
-  p2: D1,o1
-- p1: B8,o1
-  p2: C1,o2
+- p1: A5,o1
+  p2: D1,o2
+- p1: A5,o2
+  p2: B5,o3
+- p1: A6,o1
+  p2: B5,o1
+- p1: A6,o2
+  p2: B6,o3
+- p1: A7,o1
+  p2: B6,o1
+- p1: A7,o2
+  p2: B7,o3
+- p1: A8,o1
+  p2: B7,o1
+- p1: A8,o2
+  p2: B8,o3
+- p1: A9,o1
+  p2: C1,o1
+- p1: A9,o2
+  p2: B9,o3
 - p1: B12,o1
   p2: D2,o1
 - p1: B16,o1
   p2: C2,o2
-- p1: B20,o1
-  p2: m1,o1
 - p1: B24,o1
   p2: C3,o2
 - p1: B28,o1
@@ -1524,459 +1522,326 @@ nets:
   p2: C4,o2
 - p1: B36,o1
   p2: D4,o1
-- p1: _1,o2
-  p2: m1,o2
+- p1: B4,o1
+  p2: D1,o1
+- p1: B8,o1
+  p2: C1,o2
 placements:
+  '-1':
+    x: 1.8
+    y: 0.64
   A1:
-    mirror: false
-    rotation: 0
-    x: 0
+    x: 0.2
     y: 0
   A10:
-    mirror: false
-    rotation: 0
-    x: 51
-    y: 40
+    x: 0.6
+    y: 0.32
   A11:
-    mirror: false
-    rotation: 0
-    x: 102
-    y: 40
+    x: 1
+    y: 0.32
   A12:
-    mirror: false
-    rotation: 0
-    x: 153
-    y: 40
+    x: 1.4
+    y: 0.32
   A13:
-    mirror: false
     rotation: 180
-    x: 184
-    y: 60
+    x: 1.6
+    y: 0.48
   A14:
-    mirror: false
     rotation: 180
-    x: 133
-    y: 60
+    x: 1.2
+    y: 0.48
   A15:
-    mirror: false
     rotation: 180
-    x: 82
-    y: 60
+    x: 0.8
+    y: 0.48
   A16:
-    mirror: false
     rotation: 180
-    x: 31
-    y: 60
+    x: 0.4
+    y: 0.48
   A17:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 80
+    x: 0.2
+    y: 0.64
   A18:
-    mirror: false
-    rotation: 0
-    x: 51
-    y: 80
+    x: 0.6
+    y: 0.64
   A19:
-    mirror: false
-    rotation: 0
-    x: 102
-    y: 80
+    x: 1
+    y: 0.64
   A2:
-    mirror: false
-    rotation: 0
-    x: 51
+    x: 0.6
     y: 0
   A20:
-    mirror: false
-    rotation: 0
-    x: 153
-    y: 80
+    x: 1.4
+    y: 0.64
   A21:
-    mirror: false
-    rotation: 0
-    x: 244
-    y: 80
+    x: 2.2
+    y: 0.64
   A22:
-    mirror: false
-    rotation: 0
-    x: 295
-    y: 80
+    x: 2.6
+    y: 0.64
   A23:
-    mirror: false
-    rotation: 0
-    x: 346
-    y: 80
+    x: 3
+    y: 0.64
   A24:
-    mirror: false
-    rotation: 0
-    x: 397
-    y: 80
+    x: 3.4
+    y: 0.64
   A25:
-    mirror: false
     rotation: 180
-    x: 428
-    y: 60
+    x: 3.6
+    y: 0.48
   A26:
-    mirror: false
     rotation: 180
-    x: 377
-    y: 60
+    x: 3.2
+    y: 0.48
   A27:
-    mirror: false
     rotation: 180
-    x: 326
-    y: 60
+    x: 2.8
+    y: 0.48
   A28:
-    mirror: false
     rotation: 180
-    x: 275
-    y: 60
+    x: 2.4
+    y: 0.48
   A29:
-    mirror: false
-    rotation: 0
-    x: 244
-    y: 40
+    x: 2.2
+    y: 0.32
   A3:
-    mirror: false
-    rotation: 0
-    x: 102
+    x: 1
     y: 0
   A30:
-    mirror: false
-    rotation: 0
-    x: 295
-    y: 40
+    x: 2.6
+    y: 0.32
   A31:
-    mirror: false
-    rotation: 0
-    x: 346
-    y: 40
+    x: 3
+    y: 0.32
   A32:
-    mirror: false
-    rotation: 0
-    x: 397
-    y: 40
+    x: 3.4
+    y: 0.32
   A33:
-    mirror: false
     rotation: 180
-    x: 428
-    y: 20
+    x: 3.6
+    y: 0.16
   A34:
-    mirror: false
     rotation: 180
-    x: 377
-    y: 20
+    x: 3.2
+    y: 0.16
   A35:
-    mirror: false
     rotation: 180
-    x: 326
-    y: 20
+    x: 2.8
+    y: 0.16
   A36:
-    mirror: false
     rotation: 180
-    x: 275
-    y: 20
+    x: 2.4
+    y: 0.16
   A37:
-    mirror: false
-    rotation: 0
-    x: 244
+    x: 2.2
     y: 0
   A38:
-    mirror: false
-    rotation: 0
-    x: 295
+    x: 2.6
     y: 0
   A39:
-    mirror: false
-    rotation: 0
-    x: 346
+    x: 3
     y: 0
   A4:
-    mirror: false
-    rotation: 0
-    x: 153
+    x: 1.4
     y: 0
   A40:
-    mirror: false
-    rotation: 0
-    x: 397
+    x: 3.4
     y: 0
   A5:
-    mirror: false
     rotation: 180
-    x: 184
-    y: 20
+    x: 1.6
+    y: 0.16
   A6:
-    mirror: false
     rotation: 180
-    x: 133
-    y: 20
+    x: 1.2
+    y: 0.16
   A7:
-    mirror: false
     rotation: 180
-    x: 82
-    y: 20
+    x: 0.8
+    y: 0.16
   A8:
-    mirror: false
     rotation: 180
-    x: 31
-    y: 20
+    x: 0.4
+    y: 0.16
   A9:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 40
+    x: 0.2
+    y: 0.32
   B1:
-    mirror: false
     rotation: 180
-    x: 31
+    x: 0.4
     y: 0
   B10:
-    mirror: false
     rotation: 180
-    x: 82
-    y: 40
+    x: 0.8
+    y: 0.32
   B11:
-    mirror: false
     rotation: 180
-    x: 133
-    y: 40
+    x: 1.2
+    y: 0.32
   B12:
-    mirror: false
     rotation: 180
-    x: 184
-    y: 40
+    x: 1.6
+    y: 0.32
   B13:
-    mirror: false
-    rotation: 0
-    x: 153
-    y: 60
+    x: 1.4
+    y: 0.48
   B14:
-    mirror: false
-    rotation: 0
-    x: 102
-    y: 60
+    x: 1
+    y: 0.48
   B15:
-    mirror: false
-    rotation: 0
-    x: 51
-    y: 60
+    x: 0.6
+    y: 0.48
   B16:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 60
+    x: 0.2
+    y: 0.48
   B17:
-    mirror: false
     rotation: 180
-    x: 31
-    y: 80
+    x: 0.4
+    y: 0.64
   B18:
-    mirror: false
     rotation: 180
-    x: 82
-    y: 80
+    x: 0.8
+    y: 0.64
   B19:
-    mirror: false
     rotation: 180
-    x: 133
-    y: 80
+    x: 1.2
+    y: 0.64
   B2:
-    mirror: false
     rotation: 180
-    x: 82
+    x: 0.8
     y: 0
   B20:
-    mirror: false
     rotation: 180
-    x: 184
-    y: 80
+    x: 1.6
+    y: 0.64
   B21:
-    mirror: false
     rotation: 180
-    x: 275
-    y: 80
+    x: 2.4
+    y: 0.64
   B22:
-    mirror: false
     rotation: 180
-    x: 326
-    y: 80
+    x: 2.8
+    y: 0.64
   B23:
-    mirror: false
     rotation: 180
-    x: 377
-    y: 80
+    x: 3.2
+    y: 0.64
   B24:
-    mirror: false
     rotation: 180
-    x: 428
-    y: 80
+    x: 3.6
+    y: 0.64
   B25:
-    mirror: false
-    rotation: 0
-    x: 397
-    y: 60
+    x: 3.4
+    y: 0.48
   B26:
-    mirror: false
-    rotation: 0
-    x: 346
-    y: 60
+    x: 3
+    y: 0.48
   B27:
-    mirror: false
-    rotation: 0
-    x: 295
-    y: 60
+    x: 2.6
+    y: 0.48
   B28:
-    mirror: false
-    rotation: 0
-    x: 244
-    y: 60
+    x: 2.2
+    y: 0.48
   B29:
-    mirror: false
     rotation: 180
-    x: 275
-    y: 40
+    x: 2.4
+    y: 0.32
   B3:
-    mirror: false
     rotation: 180
-    x: 133
+    x: 1.2
     y: 0
   B30:
-    mirror: false
     rotation: 180
-    x: 326
-    y: 40
+    x: 2.8
+    y: 0.32
   B31:
-    mirror: false
     rotation: 180
-    x: 377
-    y: 40
+    x: 3.2
+    y: 0.32
   B32:
-    mirror: false
     rotation: 180
-    x: 428
-    y: 40
+    x: 3.6
+    y: 0.32
   B33:
-    mirror: false
-    rotation: 0
-    x: 397
-    y: 20
+    x: 3.4
+    y: 0.16
   B34:
-    mirror: false
-    rotation: 0
-    x: 346
-    y: 20
+    x: 3
+    y: 0.16
   B35:
-    mirror: false
-    rotation: 0
-    x: 295
-    y: 20
+    x: 2.6
+    y: 0.16
   B36:
-    mirror: false
-    rotation: 0
-    x: 244
-    y: 20
+    x: 2.2
+    y: 0.16
   B37:
-    mirror: false
     rotation: 180
-    x: 275
+    x: 2.4
     y: 0
   B38:
-    mirror: false
     rotation: 180
-    x: 326
+    x: 2.8
     y: 0
   B39:
-    mirror: false
     rotation: 180
-    x: 377
+    x: 3.2
     y: 0
   B4:
-    mirror: false
     rotation: 180
-    x: 184
+    x: 1.6
     y: 0
   B40:
-    mirror: false
     rotation: 180
-    x: 428
+    x: 3.6
     y: 0
   B5:
-    mirror: false
-    rotation: 0
-    x: 153
-    y: 20
+    x: 1.4
+    y: 0.16
   B6:
-    mirror: false
-    rotation: 0
-    x: 102
-    y: 20
+    x: 1
+    y: 0.16
   B7:
-    mirror: false
-    rotation: 0
-    x: 51
-    y: 20
+    x: 0.6
+    y: 0.16
   B8:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 20
+    x: 0.2
+    y: 0.16
   B9:
-    mirror: false
     rotation: 180
-    x: 31
-    y: 40
+    x: 0.4
+    y: 0.32
   C1:
-    mirror: false
     rotation: 180
-    x: -10
-    y: 40
+    x: 0
+    y: 0.32
   C2:
-    mirror: false
     rotation: 180
-    x: -10
-    y: 80
+    x: 0
+    y: 0.64
   C3:
-    mirror: false
-    rotation: 0
-    x: 438
-    y: 60
+    x: 3.8
+    y: 0.48
   C4:
-    mirror: false
-    rotation: 0
-    x: 438
-    y: 20
+    x: 3.8
+    y: 0.16
   D1:
-    mirror: false
-    rotation: 0
-    x: 194
+    x: 1.8
     y: 0
   D2:
-    mirror: false
-    rotation: 0
-    x: 194
-    y: 40
+    x: 1.8
+    y: 0.32
   D3:
-    mirror: false
     rotation: 180
-    x: 234
-    y: 60
+    x: 2
+    y: 0.48
   D4:
-    mirror: false
     rotation: 180
-    x: 234
-    y: 20
+    x: 2
+    y: 0.16
   _1:
-    mirror: false
     rotation: 180
-    x: 234
-    y: 80
-  m1:
-    mirror: false
-    rotation: 0
-    x: 194
-    y: 80
+    x: 2
+    y: 0.64
 ports:
   o1: A1,o1
   o2: B40,o1

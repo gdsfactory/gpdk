@@ -1,9 +1,29 @@
 info:
   doe_names:
-  - straight_L5_N2_CSstrip_WNone
+  - straight_L5_N2_CSstrip__5e4b71a2
   doe_settings:
   - length: 5
-name: pack_doe_grid_DNone_SNone_DPFalse_FNone_WTFalse
+name: pack_doe_grid_Dstraight_8a8d51aa
 settings:
+  align_x: center
+  align_y: center
   do_permutations: false
+  doe: straight
+  function: ''
+  labels: []
+  mirror: false
+  rotation: 0
+  settings:
+    length:
+    - 5.0
+  shape: []
+  spacing:
+  - 5.0
+  - 5.0
+  text: text_rectangular
+  text_anchors: []
+  text_mirror: false
+  text_offsets: []
+  text_prefix: ''
+  text_rotation: 0
   with_text: false

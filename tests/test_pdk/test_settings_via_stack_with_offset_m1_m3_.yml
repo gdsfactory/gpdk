@@ -1,14 +1,8 @@
-info: {}
-name: via_stack_with_offset_m1_m3_LM1_M2_MTOP_S10_10_SNone_LO_b1d15fce
+info:
+  xsize: 10
+  ysize: 10
+name: via_stack_with_offset_m_fcfe1752
 settings:
-  layers:
-  - M1
-  - M2
-  - MTOP
   size:
-  - 10
-  - 10
-  vias:
-  - null
-  - via1
-  - via2
+  - 10.0
+  - 10.0
