@@ -26,11 +26,20 @@ waveguides = package.locate_file("gpdk_py_models/waveguides.py")
 source = waveguides.read_text()
 ```
 
-GPDK owns the analytical straight, 1×2/2×2 MMI, grating and crossing laws in
-`_sax_models.py`, ported from SAX 0.18.2 with its Apache-2.0 attribution in
+The existing GPDK layout-specific models use the analytical straight, 1×2/2×2
+MMI, grating and crossing laws in `_sax_models.py`, ported from SAX 0.18.2
+with its Apache-2.0 attribution in
 `LICENSE-SAX`. Numerical code imports no `sax.models`. `waveguides.py`,
 `passive.py` and `gc.py` call those local laws; the package root retains the
 same public model names and registry.
+
+`gpdk_py_models.sax_models` exposes all 19 fixed-port optical base laws from
+SAX 0.18.2 with fixed optical port names. The GPDK layout-specific wrappers
+and registry remain separate. RF component laws and callable model factories
+are outside this optical collection. The corresponding Verilog-A ports have
+`sax_` IDs in the model catalog and use GPDK's power-wave helpers. The two
+dispersive MMI laws follow [SAX main commit 4cd9c77](https://github.com/gdsfactory/sax/commit/4cd9c77),
+which evaluates each wavelength independently.
 
 For capture without installing JAX or SAX, install CircuitSim's authoring
 support separately, then load the installed source file through Frosdi:
@@ -49,11 +58,9 @@ the package initializer. Twelve analytical source entry points are tested with
 real JAX/JAXlib/SAX/Circulax imports blocked, native C evaluation at three
 wavelengths, and finite-difference checks of the local state Jacobians.
 
-The MMI port retains SAX 0.18.2's normalization over the supplied wavelength
-array, including normalization to itself for a scalar wavelength. Frosdi's
-scalar capture maps that scalar law independently across lanes; it does not
-turn a batch into a single vector-normalized spectrum. Full vector parity is
-checked separately using the ordinary JAX execution path.
+The MMI port uses the same Gaussian for scalar wavelengths, vector sweeps and
+Frosdi's lane-wise capture. Tests check the current spectral law explicitly;
+the installed SAX 0.18.2 dependency still has the older batch normalization.
 
 Table-based directional/ring couplers and Circulax active models have separate
 capture requirements; these analytical tests do not qualify them or browser

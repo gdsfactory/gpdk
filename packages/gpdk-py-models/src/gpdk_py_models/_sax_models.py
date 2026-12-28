@@ -1,9 +1,9 @@
-"""GPDK-owned analytical models ported from SAX 0.18.2.
+"""GPDK-owned analytical models ported from SAX fixed-port optical laws.
 
 Copyright 2025 Floris Laporte. Licensed under Apache-2.0; see LICENSE-SAX.
-Modified for GPDK: fixed optical port names, no SAX imports/decorators, and an
-explicit scalar normalization branch for source capture. Numerical laws and
-parameter defaults are retained from sax/models/{straight,mmis,crossings,couplers}.py.
+Modified for GPDK: fixed optical port names and no SAX imports/decorators.
+MMI spectral response follows SAX main commit 4cd9c77, which removed
+batch-dependent normalization. RF models and callable factories are excluded.
 """
 
 from __future__ import annotations
@@ -31,10 +31,8 @@ def _mmi_amp(wl=1.55, wl0=1.55, fwhm=0.2, loss_dB=0.3):
     width = 1 / (wl0 - fwhm / 2) - 1 / (wl0 + fwhm / 2)
     sigma = width / (2 * jnp.sqrt(2 * jnp.log(2)))
     response = jnp.exp(-((frequency - center) ** 2) / (2 * sigma**2))
-    # SAX normalizes over the supplied wavelength array. For a scalar, its
-    # maximum is itself; retain this behavior rather than change the spectrum.
-    peak = response if response.ndim == 0 else response.max()
-    return jnp.asarray(maximum * response / peak)
+    # SAX main evaluates each wavelength independently (gdsfactory/sax#143).
+    return jnp.asarray(maximum * response)
 
 
 def mmi1x2(wl=1.55, wl0=1.55, fwhm=0.2, loss_dB=0.3):
@@ -93,3 +91,144 @@ def grating_coupler(
             ("o2", "o2"): jnp.asarray(reflection_fiber) * one,
         }
     )
+
+
+def attenuator(*, wl=1.55, loss=0.0):
+    one = jnp.ones_like(jnp.asarray(wl))
+    transmission = jnp.asarray(10 ** (-loss / 20), dtype=complex) * one
+    return _reciprocal({("o1", "o2"): transmission})
+
+
+def phase_shifter(wl=1.55, neff=2.34, voltage=0, length=10, loss=0.0):
+    phase = 2 * jnp.pi * neff * length / wl + voltage * jnp.pi
+    amplitude = jnp.asarray(10 ** (-loss * length / 20), dtype=complex)
+    return _reciprocal({("o1", "o2"): amplitude * jnp.exp(1j * phase)})
+
+
+def bend(wl=1.55, wl0=1.55, neff=2.34, ng=3.4, length=10.0, loss_dB_cm=0.1):
+    return straight(
+        wl=wl, wl0=wl0, neff=neff, ng=ng, length=length, loss_dB_cm=loss_dB_cm
+    )
+
+
+def splitter_ideal(*, wl=1.55, coupling=0.5):
+    one = jnp.ones_like(jnp.asarray(wl))
+    kappa = jnp.asarray(coupling**0.5) * one
+    tau = jnp.asarray((1 - coupling) ** 0.5) * one
+    return _reciprocal({("o1", "o2"): kappa, ("o1", "o3"): tau})
+
+
+def coupler_ideal(*, wl=1.55, coupling=0.5):
+    one = jnp.ones_like(jnp.asarray(wl))
+    kappa = jnp.asarray(coupling**0.5) * one
+    tau = jnp.asarray((1 - coupling) ** 0.5) * one
+    return _reciprocal(
+        {
+            ("o1", "o3"): 1j * kappa,
+            ("o1", "o4"): tau,
+            ("o2", "o3"): tau,
+            ("o2", "o4"): 1j * kappa,
+        }
+    )
+
+
+def coupler(
+    *,
+    wl=1.55,
+    wl0=1.55,
+    length=0.0,
+    coupling0=0.2,
+    dk1=1.2435,
+    dk2=5.3022,
+    dn=0.02,
+    dn1=0.1169,
+    dn2=0.4821,
+):
+    dwl = wl - wl0
+    delta_n = dn + dn1 * dwl + 0.5 * dn2 * dwl**2
+    kappa0 = coupling0 + dk1 * dwl + 0.5 * dk2 * dwl**2
+    angle = kappa0 + jnp.pi * delta_n * length / wl
+    tau = jnp.cos(angle)
+    kappa = -jnp.sin(angle)
+    return _reciprocal(
+        {
+            ("o1", "o3"): 1j * kappa,
+            ("o1", "o4"): tau,
+            ("o2", "o3"): tau,
+            ("o2", "o4"): 1j * kappa,
+        }
+    )
+
+
+def mmi1x2_ideal(wl=1.55):
+    return splitter_ideal(wl=wl, coupling=0.5)
+
+
+def mmi2x2_ideal(*, wl=1.55):
+    return coupler_ideal(wl=wl, coupling=0.5)
+
+
+def isolator(*, wl=1.55, insertion_loss_dB=0.0, isolation_dB=40.0):
+    one = jnp.ones_like(jnp.asarray(wl))
+    forward = jnp.asarray(10 ** (-insertion_loss_dB / 20), dtype=complex) * one
+    backward = jnp.asarray(10 ** (-isolation_dB / 20), dtype=complex) * one
+    return {("o1", "o2"): forward, ("o2", "o1"): backward}
+
+
+def circulator(*, wl=1.55, insertion_loss_dB=0.0, isolation_dB=40.0):
+    one = jnp.ones_like(jnp.asarray(wl))
+    forward = jnp.asarray(10 ** (-insertion_loss_dB / 20), dtype=complex) * one
+    isolated = jnp.asarray(10 ** (-isolation_dB / 20), dtype=complex) * one
+    return {
+        ("o1", "o2"): forward,
+        ("o2", "o3"): forward,
+        ("o3", "o1"): forward,
+        ("o2", "o1"): isolated,
+        ("o3", "o2"): isolated,
+        ("o1", "o3"): isolated,
+    }
+
+
+def reflector(*, wl=1.55, reflection=0.5, loss_dB=0.0):
+    one = jnp.ones_like(jnp.asarray(wl))
+    loss_amp = jnp.asarray(10 ** (-loss_dB / 20), dtype=complex) * one
+    reflected = jnp.asarray(reflection**0.5, dtype=complex) * loss_amp
+    transmitted = jnp.asarray((1 - reflection) ** 0.5, dtype=complex) * loss_amp
+    return _reciprocal(
+        {
+            ("o1", "o1"): reflected,
+            ("o1", "o2"): transmitted,
+            ("o2", "o2"): reflected,
+        }
+    )
+
+
+def mirror(*, wl=1.55, reflection=1.0, loss_dB=0.0):
+    return reflector(wl=wl, reflection=reflection, loss_dB=loss_dB)
+
+
+def terminator(*, wl=1.55, reflection=0.0):
+    one = jnp.ones_like(jnp.asarray(wl))
+    reflected = jnp.asarray(reflection**0.5, dtype=complex) * one
+    return {("o1", "o1"): reflected}
+
+
+def ideal_probe(wl=1.55):
+    one = jnp.ones_like(jnp.asarray(wl))
+    zero = jnp.zeros_like(jnp.asarray(wl))
+    return {
+        ("in", "out"): one,
+        ("out", "in"): one,
+        ("in", "tap_fwd"): one,
+        ("tap_fwd", "in"): one,
+        ("out", "tap_bwd"): one,
+        ("tap_bwd", "out"): one,
+        ("tap_fwd", "tap_bwd"): zero,
+        ("tap_bwd", "tap_fwd"): zero,
+        ("tap_fwd", "out"): zero,
+        ("tap_bwd", "in"): zero,
+        ("in", "in"): zero,
+        ("out", "out"): zero,
+        ("tap_fwd", "tap_fwd"): zero,
+        ("tap_bwd", "tap_bwd"): zero,
+    }

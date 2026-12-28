@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Apache-2.0
+// SAX 0.18.2 terminator power-wave port; see NOTICE and LICENSE.
+// S[outgoing, incoming] uses SAX optical port order unless noted.
+`include "optical_waves.vams"
+module cl_sax_terminator(p0_re, p0_im);
+    inout p0_re, p0_im;
+    optical p0_re, p0_im;
+    optical_amplitude [1:0] a0;
+    (* type="instance" *) parameter real port_references[0:0] = '{`GPDK_OPTICAL_REFERENCE};
+    (* type="instance" *) parameter real wl=1.55;
+    (* type="instance" *) parameter real reflection=0.0;
+    real t, k, r, gain, phase, tr, ti, sigma, dwl, delta_n, angle, forward, backward, cross_loss, thru_loss;
+    real ar0, ai0, br0, bi0;
+    `include "optical_math.vams"
+    analog begin
+        `READ_WAVE(ar0,ai0,a0)
+        r=sqrt(reflection);
+        `SROWN(br0,bi0,
+            `SROW_TERM(br0,bi0,r,0.0,ar0,ai0)
+        )
+        `WAVE_QUAD(p0_re,a0[0],br0,port_references[0])
+        `WAVE_QUAD(p0_im,a0[1],bi0,port_references[0])
+    end
+endmodule

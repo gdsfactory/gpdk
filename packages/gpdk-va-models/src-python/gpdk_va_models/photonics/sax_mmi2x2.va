@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+// SAX main 4cd9c77 mmi2x2 power-wave port; see NOTICE and LICENSE.
+// S[outgoing, incoming] uses SAX optical port order unless noted.
+`include "optical_waves.vams"
+module cl_sax_mmi2x2(p0_re, p0_im, p1_re, p1_im, p2_re, p2_im, p3_re, p3_im);
+    inout p0_re, p0_im, p1_re, p1_im, p2_re, p2_im, p3_re, p3_im;
+    optical p0_re, p0_im, p1_re, p1_im, p2_re, p2_im, p3_re, p3_im;
+    optical_amplitude [1:0] a0, a1, a2, a3;
+    (* type="instance" *) parameter real port_references[0:3] = '{`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE};
+    (* type="instance" *) parameter real wl=1.55;
+    (* type="instance" *) parameter real wl0=1.55;
+    (* type="instance" *) parameter real fwhm=0.2;
+    (* type="instance" *) parameter real loss_dB=0.3;
+    (* type="instance" *) parameter real shift=0.0;
+    (* type="instance" *) parameter real loss_dB_cross=0.0;
+    (* type="instance" *) parameter real loss_dB_thru=0.0;
+    (* type="instance" *) parameter real splitting_ratio_cross=0.5;
+    (* type="instance" *) parameter real splitting_ratio_thru=0.5;
+    real t, k, r, gain, phase, tr, ti, sigma, dwl, delta_n, angle, forward, backward, cross_loss, thru_loss;
+    real ar0, ai0, br0, bi0;
+    real ar1, ai1, br1, bi1;
+    real ar2, ai2, br2, bi2;
+    real ar3, ai3, br3, bi3;
+    `include "optical_math.vams"
+    analog begin
+        `READ_WAVE(ar0,ai0,a0)
+        `READ_WAVE(ar1,ai1,a1)
+        `READ_WAVE(ar2,ai2,a2)
+        `READ_WAVE(ar3,ai3,a3)
+        cross_loss=(loss_dB_cross==0.0) ? loss_dB : loss_dB_cross;
+        thru_loss=(loss_dB_thru==0.0) ? loss_dB : loss_dB_thru;
+        sigma=(1.0/(wl0-fwhm/2.0)-1.0/(wl0+fwhm/2.0))/(2.0*sqrt(2.0*ln(2.0)));
+        gain=exp(-pow(1.0/wl-1.0/(wl0),2.0)/(2.0*sigma*sigma));
+        t=exp(-2.302585092994046*abs(thru_loss)/20.0)*gain*sqrt(splitting_ratio_thru);
+        sigma=(1.0/(wl0+shift-fwhm/2.0)-1.0/(wl0+shift+fwhm/2.0))/(2.0*sqrt(2.0*ln(2.0)));
+        gain=exp(-pow(1.0/wl-1.0/(wl0+shift),2.0)/(2.0*sigma*sigma));
+        k=exp(-2.302585092994046*abs(cross_loss)/20.0)*gain*sqrt(splitting_ratio_cross);
+        `SROWN(br0,bi0,
+            `SROW_TERM(br0,bi0,t,0.0,ar2,ai2)
+            `SROW_TERM(br0,bi0,0.0,k,ar3,ai3)
+        )
+        `WAVE_QUAD(p0_re,a0[0],br0,port_references[0])
+        `WAVE_QUAD(p0_im,a0[1],bi0,port_references[0])
+        `SROWN(br1,bi1,
+            `SROW_TERM(br1,bi1,0.0,k,ar2,ai2)
+            `SROW_TERM(br1,bi1,t,0.0,ar3,ai3)
+        )
+        `WAVE_QUAD(p1_re,a1[0],br1,port_references[1])
+        `WAVE_QUAD(p1_im,a1[1],bi1,port_references[1])
+        `SROWN(br2,bi2,
+            `SROW_TERM(br2,bi2,t,0.0,ar0,ai0)
+            `SROW_TERM(br2,bi2,0.0,k,ar1,ai1)
+        )
+        `WAVE_QUAD(p2_re,a2[0],br2,port_references[2])
+        `WAVE_QUAD(p2_im,a2[1],bi2,port_references[2])
+        `SROWN(br3,bi3,
+            `SROW_TERM(br3,bi3,0.0,k,ar0,ai0)
+            `SROW_TERM(br3,bi3,t,0.0,ar1,ai1)
+        )
+        `WAVE_QUAD(p3_re,a3[0],br3,port_references[3])
+        `WAVE_QUAD(p3_im,a3[1],bi3,port_references[3])
+    end
+endmodule

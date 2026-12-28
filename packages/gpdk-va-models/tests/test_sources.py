@@ -36,7 +36,7 @@ class BaseModelsVa(unittest.TestCase):
         """Preserve every source, parameter default and physical declaration."""
         catalog = json.loads((PACK / "catalog.json").read_text())
         models = catalog["models"]
-        self.assertEqual(len(models), 35)
+        self.assertEqual(len(models), 54)
         self.assertEqual(len(catalog["former_catalog_disposition"]), 26)
         self.assertEqual(
             {m["source"] for m in models},
@@ -82,7 +82,7 @@ class BaseModelsVa(unittest.TestCase):
     def test_optical_catalog_and_examples_use_one_reference_array(self):
         """Keep the shared default and one real array across all optical sources."""
         sources = list((SOURCES / "photonics").rglob("*.va"))
-        self.assertEqual(len(sources), 32)
+        self.assertEqual(len(sources), 51)
         for path in sources:
             with self.subTest(source=path.relative_to(SOURCES)):
                 source = path.read_text()
@@ -100,6 +100,25 @@ class BaseModelsVa(unittest.TestCase):
                     source, r"parameter real (?:r0|reference_(?:p\d+|[pqrs]))\b"
                 )
                 self.assertNotRegex(source, r"port_references\[\d+\].*from ")
+
+    def test_sax_ports_use_shared_power_wave_equations(self):
+        """Keep generated SAX terminals and sparse rows aligned with the catalog."""
+        catalog = json.loads((PACK / "catalog.json").read_text())
+        sax_models = [m for m in catalog["models"] if m["id"].startswith("sax_")]
+        self.assertEqual(len(sax_models), 19)
+        for model in sax_models:
+            with self.subTest(model=model["id"]):
+                source = (SOURCES / model["source"]).read_text()
+                self.assertIn('`include "optical_waves.vams"', source)
+                self.assertIn("`SROW_TERM(", source)
+                self.assertEqual(source.count("`WAVE_QUAD("), len(model["ports"]))
+                self.assertEqual(source.count("`READ_WAVE("), len(model["ports"]) // 2)
+                module = re.search(r"module \w+\(([^)]+)\);", source)
+                self.assertIsNotNone(module)
+                self.assertEqual(
+                    [port.strip() for port in module.group(1).split(",")],
+                    model["ports"],
+                )
 
     @unittest.skipIf(os.name == "nt", "fixture executable uses a POSIX shebang")
     def test_browser_linker_keeps_its_dispatch_name(self):
@@ -130,7 +149,7 @@ class BaseModelsVa(unittest.TestCase):
                 compiler_runtime_provenance='{"runtime":"sha256"}',
             )
             data = json.loads(manifest.read_text())
-            self.assertEqual(len(data["artifacts"]), 35)
+            self.assertEqual(len(data["artifacts"]), 54)
             self.assertEqual(
                 {artifact["abi"] for artifact in data["artifacts"]},
                 {"osdi-0.5"},
