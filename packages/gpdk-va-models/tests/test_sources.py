@@ -15,6 +15,11 @@ SOURCES = PACK / "src-python/gpdk_va_models"
 SPEC = importlib.util.spec_from_file_location("base_va_build", PACK / "build.py")
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
+GENERATOR_SPEC = importlib.util.spec_from_file_location(
+    "sax_va_generator", PACK / "generate_sax_models.py"
+)
+generator = importlib.util.module_from_spec(GENERATOR_SPEC)
+GENERATOR_SPEC.loader.exec_module(generator)
 
 
 class BaseModelsVa(unittest.TestCase):
@@ -119,6 +124,29 @@ class BaseModelsVa(unittest.TestCase):
                     [port.strip() for port in module.group(1).split(",")],
                     model["ports"],
                 )
+
+    def test_sax_generated_sources_and_catalog_are_current(self):
+        """Regeneration must reproduce every committed SAX source and catalog entry."""
+        with tempfile.TemporaryDirectory() as directory:
+            generated = Path(directory)
+            generated_catalog = generated / "catalog.json"
+            generated_catalog.write_bytes((PACK / "catalog.json").read_bytes())
+            generated_sources = generated / "photonics"
+            generated_sources.mkdir()
+            with (
+                mock.patch.object(generator, "CATALOG", generated_catalog),
+                mock.patch.object(generator, "SOURCES", generated_sources),
+            ):
+                generator.main()
+            self.assertEqual(
+                generated_catalog.read_bytes(), (PACK / "catalog.json").read_bytes()
+            )
+            for name in generator.MODELS:
+                with self.subTest(model=name):
+                    self.assertEqual(
+                        (generated_sources / f"sax_{name}.va").read_bytes(),
+                        (SOURCES / "photonics" / f"sax_{name}.va").read_bytes(),
+                    )
 
     @unittest.skipIf(os.name == "nt", "fixture executable uses a POSIX shebang")
     def test_browser_linker_keeps_its_dispatch_name(self):

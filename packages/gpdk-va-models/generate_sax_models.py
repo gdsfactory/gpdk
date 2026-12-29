@@ -157,14 +157,14 @@ MODELS = {
         {
             **mmi_params,
             "shift": 0.0,
-            "loss_dB_cross": 0.0,
-            "loss_dB_thru": 0.0,
+            "loss_dB_cross": -1.0,
+            "loss_dB_thru": -1.0,
             "splitting_ratio_cross": 0.5,
             "splitting_ratio_thru": 0.5,
         },
         [
-            "cross_loss=(loss_dB_cross==0.0) ? loss_dB : loss_dB_cross;",
-            "thru_loss=(loss_dB_thru==0.0) ? loss_dB : loss_dB_thru;",
+            "cross_loss=(loss_dB_cross>=0.0) ? loss_dB_cross : loss_dB;",
+            "thru_loss=(loss_dB_thru>=0.0) ? loss_dB_thru : loss_dB;",
             *mmi_response(),
             f"t=exp(-{LN10}*abs(thru_loss)/20.0)*gain*sqrt(splitting_ratio_thru);",
             "sigma=(1.0/(wl0+shift-fwhm/2.0)-1.0/(wl0+shift+fwhm/2.0))"
@@ -352,6 +352,11 @@ def catalog_entry(name, model, template):
     if name in {"mmi1x2", "mmi2x2"}:
         contract += (
             " MMI response follows SAX main 4cd9c77; wavelengths are independent."
+        )
+    if name == "mmi2x2":
+        contract += (
+            " loss_dB_cross and loss_dB_thru default to -1, which uses loss_dB;"
+            " nonnegative values, including zero, override it."
         )
     entry = {
         "id": f"sax_{name}",

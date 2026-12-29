@@ -53,11 +53,11 @@ def mmi2x2(
     splitting_ratio_thru=0.5,
 ):
     """Return the reciprocal 2x2 MMI with SAX's through/cross port ordering."""
-    thru = _mmi_amp(wl, wl0, fwhm, loss_dB_thru or loss_dB) * splitting_ratio_thru**0.5
+    thru_loss = loss_dB if loss_dB_thru is None else loss_dB_thru
+    cross_loss = loss_dB if loss_dB_cross is None else loss_dB_cross
+    thru = _mmi_amp(wl, wl0, fwhm, thru_loss) * splitting_ratio_thru**0.5
     cross = (
-        1j
-        * _mmi_amp(wl, wl0 + shift, fwhm, loss_dB_cross or loss_dB)
-        * splitting_ratio_cross**0.5
+        1j * _mmi_amp(wl, wl0 + shift, fwhm, cross_loss) * splitting_ratio_cross**0.5
     )
     return _reciprocal(
         {

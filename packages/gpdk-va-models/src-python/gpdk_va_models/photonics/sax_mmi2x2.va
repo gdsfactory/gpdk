@@ -12,8 +12,8 @@ module cl_sax_mmi2x2(p0_re, p0_im, p1_re, p1_im, p2_re, p2_im, p3_re, p3_im);
     (* type="instance" *) parameter real fwhm=0.2;
     (* type="instance" *) parameter real loss_dB=0.3;
     (* type="instance" *) parameter real shift=0.0;
-    (* type="instance" *) parameter real loss_dB_cross=0.0;
-    (* type="instance" *) parameter real loss_dB_thru=0.0;
+    (* type="instance" *) parameter real loss_dB_cross=-1.0;
+    (* type="instance" *) parameter real loss_dB_thru=-1.0;
     (* type="instance" *) parameter real splitting_ratio_cross=0.5;
     (* type="instance" *) parameter real splitting_ratio_thru=0.5;
     real t, k, r, gain, phase, tr, ti, sigma, dwl, delta_n, angle, forward, backward, cross_loss, thru_loss;
@@ -27,8 +27,8 @@ module cl_sax_mmi2x2(p0_re, p0_im, p1_re, p1_im, p2_re, p2_im, p3_re, p3_im);
         `READ_WAVE(ar1,ai1,a1)
         `READ_WAVE(ar2,ai2,a2)
         `READ_WAVE(ar3,ai3,a3)
-        cross_loss=(loss_dB_cross==0.0) ? loss_dB : loss_dB_cross;
-        thru_loss=(loss_dB_thru==0.0) ? loss_dB : loss_dB_thru;
+        cross_loss=(loss_dB_cross>=0.0) ? loss_dB_cross : loss_dB;
+        thru_loss=(loss_dB_thru>=0.0) ? loss_dB_thru : loss_dB;
         sigma=(1.0/(wl0-fwhm/2.0)-1.0/(wl0+fwhm/2.0))/(2.0*sqrt(2.0*ln(2.0)));
         gain=exp(-pow(1.0/wl-1.0/(wl0),2.0)/(2.0*sigma*sigma));
         t=exp(-2.302585092994046*abs(thru_loss)/20.0)*gain*sqrt(splitting_ratio_thru);

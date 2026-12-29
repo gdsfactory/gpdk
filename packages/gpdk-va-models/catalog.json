@@ -3731,8 +3731,8 @@
         "fwhm": 0.2,
         "loss_dB": 0.3,
         "shift": 0.0,
-        "loss_dB_cross": 0.0,
-        "loss_dB_thru": 0.0,
+        "loss_dB_cross": -1.0,
+        "loss_dB_thru": -1.0,
         "splitting_ratio_cross": 0.5,
         "splitting_ratio_thru": 0.5,
         "port_references": [
@@ -3742,7 +3742,7 @@
           1.0
         ]
       },
-      "parameter_contract": "SAX main 4cd9c77 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm. MMI response follows SAX main 4cd9c77; wavelengths are independent.",
+      "parameter_contract": "SAX main 4cd9c77 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm. MMI response follows SAX main 4cd9c77; wavelengths are independent. loss_dB_cross and loss_dB_thru default to -1, which uses loss_dB; nonnegative values, including zero, override it.",
       "parameter_units": {
         "wl": "um",
         "wl0": "um",

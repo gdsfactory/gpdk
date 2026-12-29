@@ -1,7 +1,9 @@
-"""Compare GPDK-owned laws against SAX and the corrected SAX main MMI law."""
+"""Compare GPDK-owned laws against SAX and the generated Verilog-A S rows."""
 
+import importlib.util
 import unittest
 from functools import partial
+from pathlib import Path
 
 import jax
 import jax.numpy as jnp
@@ -11,13 +13,104 @@ import sax.models
 from gpdk_py_models import _sax_models as models
 from gpdk_py_models import sax_models
 
+GENERATOR_PATH = (
+    Path(__file__).resolve().parents[2] / "gpdk-va-models/generate_sax_models.py"
+)
+GENERATOR_SPEC = importlib.util.spec_from_file_location(
+    "sax_va_generator", GENERATOR_PATH
+)
+generator = importlib.util.module_from_spec(GENERATOR_SPEC)
+GENERATOR_SPEC.loader.exec_module(generator)
+
 
 def _coefficient(model, parameter, ports, value):
     return jnp.real(model(wl=1.55, **{parameter: value})[ports])
 
 
+def _generated_matrix(name, **overrides):
+    """Evaluate trusted generated scalar calculations and their sparse S rows."""
+    count, defaults, calculations, rows = generator.MODELS[name]
+    values = {**defaults, **overrides}
+    functions = {
+        "abs": abs,
+        "cos": np.cos,
+        "exp": np.exp,
+        "ln": np.log,
+        "pow": pow,
+        "sin": np.sin,
+        "sqrt": np.sqrt,
+    }
+
+    def evaluate(expression):
+        return eval(expression, {"__builtins__": {}}, {**functions, **values})
+
+    for calculation in calculations:
+        variable, expression = calculation.removesuffix(";").split("=", 1)
+        if "?" in expression:
+            condition, alternatives = expression.split("?", 1)
+            when_true, when_false = alternatives.split(":", 1)
+            expression = when_true if evaluate(condition) else when_false
+        values[variable] = evaluate(expression)
+
+    matrix = np.zeros((count, count), dtype=complex)
+    for destination, terms in enumerate(rows):
+        for source, real, imaginary in terms:
+            matrix[destination, source] += evaluate(real) + 1j * evaluate(imaginary)
+    return matrix
+
+
 class PortedModels(unittest.TestCase):
     """Preserve complex coefficients, port pairs and differentiability."""
+
+    def test_generated_s_rows_match_python_models(self):
+        """Check every directed port and complex coefficient at default settings."""
+        with jax.enable_x64():
+            for name in generator.MODELS:
+                with self.subTest(model=name):
+                    matrix = _generated_matrix(name)
+                    scattering = getattr(models, name)()
+                    ports = (
+                        ("in", "out", "tap_fwd", "tap_bwd")
+                        if name == "ideal_probe"
+                        else tuple(f"o{i + 1}" for i in range(len(matrix)))
+                    )
+                    for destination, outgoing in enumerate(ports):
+                        for source, incoming in enumerate(ports):
+                            np.testing.assert_allclose(
+                                matrix[destination, source],
+                                scattering.get((incoming, outgoing), 0.0),
+                                rtol=2e-12,
+                                atol=2e-12,
+                            )
+
+    def test_mmi_zero_loss_overrides_and_jit(self):
+        """Zero is an explicit override and traced overrides remain JIT-safe."""
+        with jax.enable_x64():
+            for parameter, ports in (
+                ("loss_dB_thru", ("o1", "o3")),
+                ("loss_dB_cross", ("o1", "o4")),
+            ):
+                with self.subTest(parameter=parameter):
+                    settings = {"loss_dB": 3.0, parameter: 0.0}
+                    matrix = _generated_matrix("mmi2x2", **settings)
+                    actual = models.mmi2x2(**settings)[ports]
+                    source = int(ports[0][1:]) - 1
+                    destination = int(ports[1][1:]) - 1
+                    np.testing.assert_allclose(
+                        matrix[destination, source], actual, rtol=2e-12, atol=2e-12
+                    )
+                    inherited = models.mmi2x2(loss_dB=3.0)[ports]
+                    self.assertGreater(abs(actual - inherited), 0.01)
+
+                    def coefficient(value, parameter=parameter, ports=ports):
+                        return jnp.abs(
+                            models.mmi2x2(loss_dB=3.0, **{parameter: value})[ports]
+                        )
+
+                    np.testing.assert_allclose(
+                        jax.jit(coefficient)(0.0), coefficient(0.0)
+                    )
+                    self.assertTrue(np.isfinite(jax.grad(coefficient)(0.5)))
 
     def test_sax_parity(self):
         """Keep default/nondefault scalar and vector behavior for the first ports."""
