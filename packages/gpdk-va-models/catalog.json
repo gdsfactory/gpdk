@@ -1,6 +1,6 @@
 {
   "id": "gpdk-generic-models",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "models": [
     {
       "id": "capacitor",

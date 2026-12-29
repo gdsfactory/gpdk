@@ -4,8 +4,8 @@ requires = ["setuptools>=77"]
 
 [project]
 dependencies = [
-  "gpdk-core==0.0.4",
-  "gpdk-py-models[jax]==0.0.4",
+  "gpdk-core==0.0.5",
+  "gpdk-py-models[jax]==0.0.5",
   "gplugins~=2.1.0",
   "doroutes>=1.5,<1.7",
   "playdough>=0.5.2,<0.7.0"
@@ -15,11 +15,11 @@ license = { file = "LICENSE" }
 name = "gpdk"
 readme = "README.md"
 requires-python = "~=3.12.0"
-version = "0.0.4"
+version = "0.0.5"
 
 [project.optional-dependencies]
 active = [
-  "gpdk-py-models[active]==0.0.4"
+  "gpdk-py-models[active]==0.0.5"
 ]
 dev = [
   "jsondiff",
@@ -55,7 +55,7 @@ femwell = [
   "pandas",
   "tqdm"
 ]
-verilog-a = ["gpdk-va-models==0.0.4"]
+verilog-a = ["gpdk-va-models==0.0.5"]
 
 [tool.setuptools]
 packages = []

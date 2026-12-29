@@ -9,7 +9,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "src-python/gpdk_va_models/photonics/NOTICE"]
 name = "gpdk-va-models"
 requires-python = ">=3.12"
-version = "0.0.4"
+version = "0.0.5"
 
 [tool.setuptools]
 package-dir = { "" = "src-python" }

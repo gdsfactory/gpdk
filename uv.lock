@@ -871,7 +871,7 @@ wheels = [
 
 [[package]]
 name = "gpdk"
-version = "0.0.4"
+version = "0.0.5"
 source = { editable = "packages/gpdk" }
 dependencies = [
     { name = "doroutes" },
@@ -884,10 +884,10 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "doroutes", specifier = ">=1.5,<1.7" },
-    { name = "gpdk-core", specifier = "==0.0.4" },
-    { name = "gpdk-py-models", extras = ["active"], marker = "extra == 'active'", specifier = "==0.0.4" },
-    { name = "gpdk-py-models", extras = ["jax"], specifier = "==0.0.4" },
-    { name = "gpdk-va-models", marker = "extra == 'verilog-a'", specifier = "==0.0.4" },
+    { name = "gpdk-core", specifier = "==0.0.5" },
+    { name = "gpdk-py-models", extras = ["active"], marker = "extra == 'active'", specifier = "==0.0.5" },
+    { name = "gpdk-py-models", extras = ["jax"], specifier = "==0.0.5" },
+    { name = "gpdk-va-models", marker = "extra == 'verilog-a'", specifier = "==0.0.5" },
     { name = "gplugins", specifier = "~=2.1.0" },
     { name = "gplugins", extras = ["femwell"], marker = "extra == 'femwell'", specifier = "~=2.1.0" },
     { name = "ipykernel", marker = "extra == 'femwell'" },
@@ -920,7 +920,7 @@ provides-extras = ["active", "dev", "docs", "femwell", "verilog-a"]
 
 [[package]]
 name = "gpdk-core"
-version = "0.0.4"
+version = "0.0.5"
 source = { editable = "." }
 dependencies = [
     { name = "gdsfactory" },
@@ -1032,7 +1032,7 @@ dev = [
 
 [[package]]
 name = "gpdk-py-models"
-version = "0.0.4"
+version = "0.0.5"
 source = { editable = "packages/gpdk-py-models" }
 dependencies = [
     { name = "numpy" },
@@ -1056,7 +1056,7 @@ jax = [
 [package.metadata]
 requires-dist = [
     { name = "circulax", marker = "extra == 'active'", specifier = ">=0.2.3" },
-    { name = "gpdk-py-models", extras = ["jax"], marker = "extra == 'active'", specifier = "==0.0.4" },
+    { name = "gpdk-py-models", extras = ["jax"], marker = "extra == 'active'", specifier = "==0.0.5" },
     { name = "jax", marker = "extra == 'jax'", specifier = ">=0.7.2,<0.10" },
     { name = "jaxtyping", marker = "extra == 'jax'", specifier = ">=0.3,<0.4" },
     { name = "numpy", specifier = ">=2.2,<3" },
@@ -1068,7 +1068,7 @@ provides-extras = ["jax", "active"]
 
 [[package]]
 name = "gpdk-va-models"
-version = "0.0.4"
+version = "0.0.5"
 source = { editable = "packages/gpdk-va-models" }
 
 [[package]]

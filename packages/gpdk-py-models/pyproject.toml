@@ -13,10 +13,10 @@ license = { file = "LICENSE" }
 name = "gpdk-py-models"
 readme = "README.md"
 requires-python = ">=3.12"
-version = "0.0.4"
+version = "0.0.5"
 
 [project.optional-dependencies]
-active = ["gpdk-py-models[jax]==0.0.4", "circulax>=0.2.3"]
+active = ["gpdk-py-models[jax]==0.0.5", "circulax>=0.2.3"]
 jax = ["jax>=0.7.2,<0.10", "sax~=0.18.2", "jaxtyping>=0.3,<0.4"]
 
 [tool.flit.module]

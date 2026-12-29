@@ -37,7 +37,7 @@ still require fresh qualification against that closure.
 The manifest describes each OSDI 0.5 binary, its descriptor, terminals,
 parameters, target and checksum. A simulator can load these files directly.
 Descriptor names remain stable; the pack identity is
-`gpdk-generic-models@0.2.0`. The pack schema version is independent of the Python
+`gpdk-generic-models@0.3.0`. The pack schema version is independent of the Python
 package version. GPDK and both model packages use matching release versions.
 
 ## Waveguide carrier dispersion
