@@ -47,9 +47,6 @@ def main() -> None:
             or path.read_bytes() != (PACK / entry["path"]).read_bytes()
         ):
             raise ValueError("installed imported convention differs from source")
-    legacy = "legacy/0.0.3-x86_64-linux.json"
-    if (manifest_path.parent / legacy).read_bytes() != (PACK / legacy).read_bytes():
-        raise ValueError("installed legacy profile differs from source")
     for artifact in metadata["artifacts"]:
         if sha256(manifest_path.parent / artifact["path"]) != artifact["sha256"]:
             raise ValueError(f"installed artifact differs: {artifact['id']}")

@@ -95,7 +95,6 @@ def qualified_pack():
         "catalog.json",
         "quantity-convention.json",
         "quantity-imports/standard-electrical.json",
-        "legacy/0.0.3-x86_64-linux.json",
         "LICENSE",
         "NOTICE",
         "photonic-NOTICE",
