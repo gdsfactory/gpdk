@@ -4,7 +4,7 @@ These are source examples for reusable optical Verilog-A authoring without CMOD.
 The shared [wave helpers](../../optical_waves.vams) and
 [module-local math functions](../../optical_math.vams) live beside GPDK's
 [photonic disciplines](../../photonic_disciplines.vams). They are packaged with
-the sources. The examples are outside the 35-model production artifact catalog;
+the sources. The examples are outside the 54-model production artifact catalog;
 their bounded local checks do not promote them into published binary inventory.
 
 The helper names are PDK-neutral: `READ_WAVE`, `WAVE_PORT`, `SOURCE`,

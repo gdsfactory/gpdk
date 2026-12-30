@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+// SAX 0.18.2 isolator power-wave port; see NOTICE and LICENSE.
+// S[outgoing, incoming] uses SAX optical port order unless noted.
+`include "optical_waves.vams"
+module cl_sax_isolator(p0_re, p0_im, p1_re, p1_im);
+    inout p0_re, p0_im, p1_re, p1_im;
+    optical p0_re, p0_im, p1_re, p1_im;
+    optical_amplitude [1:0] a0, a1;
+    (* type="instance" *) parameter real port_references[0:1] = '{`GPDK_OPTICAL_REFERENCE,`GPDK_OPTICAL_REFERENCE};
+    (* type="instance" *) parameter real wl=1.55;
+    (* type="instance" *) parameter real insertion_loss_dB=0.0;
+    (* type="instance" *) parameter real isolation_dB=40.0;
+    real t, k, r, gain, phase, tr, ti, sigma, dwl, delta_n, angle, forward, backward, cross_loss, thru_loss;
+    real ar0, ai0, br0, bi0;
+    real ar1, ai1, br1, bi1;
+    `include "optical_math.vams"
+    analog begin
+        `READ_WAVE(ar0,ai0,a0)
+        `READ_WAVE(ar1,ai1,a1)
+        forward=exp(-2.302585092994046*insertion_loss_dB/20.0);
+        backward=exp(-2.302585092994046*isolation_dB/20.0);
+        `SROWN(br0,bi0,
+            `SROW_TERM(br0,bi0,backward,0.0,ar1,ai1)
+        )
+        `WAVE_QUAD(p0_re,a0[0],br0,port_references[0])
+        `WAVE_QUAD(p0_im,a0[1],bi0,port_references[0])
+        `SROWN(br1,bi1,
+            `SROW_TERM(br1,bi1,forward,0.0,ar0,ai0)
+        )
+        `WAVE_QUAD(p1_re,a1[0],br1,port_references[1])
+        `WAVE_QUAD(p1_im,a1[1],bi1,port_references[1])
+    end
+endmodule
