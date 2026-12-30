@@ -25,7 +25,7 @@ jobs:
         include:
           - os: ubuntu-24.04
             target: x86_64-linux
-          - os: macos-26
+          - os: macos-15
             target: aarch64-macos
           - os: macos-15-intel
             target: x86_64-macos

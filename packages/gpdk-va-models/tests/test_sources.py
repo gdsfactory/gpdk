@@ -20,6 +20,18 @@ SPEC.loader.exec_module(builder)
 class BaseModelsVa(unittest.TestCase):
     """Verify source inventory and transactional target-aware builds."""
 
+    def test_optical_discipline_keeps_circuitsim_base_natures(self):
+        """Pin the shared optical nature names used by CircuitSim."""
+        source = (SOURCES / "photonics/photonic_disciplines.vams").read_text()
+        for nature in ("optical_potential", "optical_flow"):
+            self.assertRegex(source, rf"(?m)^nature {nature};$")
+        discipline = re.search(r"(?ms)^discipline optical;(.*?)^enddiscipline$", source)
+        self.assertIsNotNone(discipline)
+        self.assertEqual(
+            re.findall(r"^\s*(potential|flow)\s+(\w+);$", discipline.group(1), re.M),
+            [("potential", "optical_potential"), ("flow", "optical_flow")],
+        )
+
     def test_complete_declared_inventory_and_unit_defaults(self):
         """Preserve every source, parameter default and physical declaration."""
         catalog = json.loads((PACK / "catalog.json").read_text())

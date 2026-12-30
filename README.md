@@ -1,4 +1,4 @@
-# gpdk 0.0.4
+# gpdk 0.0.5
 
 The generic PDK for [gdsfactory](https://github.com/gdsfactory/gdsfactory), packaged as a
 standalone PDK.
@@ -10,14 +10,14 @@ standalone PDK.
 
     pip install gpdk
 
-The full `gpdk==0.0.4` installation retains SAX/JAX models and the existing
+The full `gpdk==0.0.5` installation retains SAX/JAX models and the existing
 routing/plugin dependencies. Its `active`, `verilog-a`, `dev`, `docs` and
 `femwell` extras remain explicit. VA models remain opt-in.
 
 For layout and compiled-model consumers without JAX:
 
 ```sh
-pip install gpdk-core==0.0.4 gpdk-va-models==0.0.4
+pip install gpdk-core==0.0.5 gpdk-va-models==0.0.5
 pip check
 ```
 

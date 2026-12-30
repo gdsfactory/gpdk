@@ -31,7 +31,7 @@ from gpdk.tech import (
     layer_transitions,
 )
 
-__version__ = "0.0.4"
+__version__ = "0.0.5"
 
 _cells = get_cells([cells])
 _containers = get_cells([cells.containers])
