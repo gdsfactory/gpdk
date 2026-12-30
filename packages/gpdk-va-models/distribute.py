@@ -142,7 +142,6 @@ def package(
             "manifest.sha256",
             "catalog.json",
             "quantity-convention.json",
-            "legacy/0.0.3-x86_64-linux.json",
             "LICENSE",
             "NOTICE",
             "photonic-NOTICE",

@@ -89,16 +89,8 @@ against the exact descriptor. The manifest binds descriptor, import, model
 coordinates, compiler, sources and binary hashes; archive and wheel checks
 preserve those bytes.
 
-The source-owned `legacy/0.0.3-x86_64-linux.json` profile pins the published
-0.0.3 Linux archive, manifest and all 35 artifact hashes. Its 22 optical
-models used `cl_optical_potential` and `cl_optical_flow`. The profile permits
-only qualified standalone connections within that exact old pack; it publishes
-no identity equivalence or migration to the new convention. An old/new optical
-connection must reject until a separately qualified GPDK migration is published.
-Run `python packages/gpdk-va-models/verify_legacy_profile.py PATH_TO_ARCHIVE`
-to verify the original release bytes. Other old platforms need their own exact
-profile and qualification. These source changes have not released a new pack or
-changed an installed consumer pin.
+Packs published before this convention, including 0.0.3, are not supported by
+consumers that require declared quantities.
 
 ## Waveguide carrier dispersion
 

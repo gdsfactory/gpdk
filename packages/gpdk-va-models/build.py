@@ -273,9 +273,6 @@ def verify_pack_convention(manifest: Path, metadata: dict, catalog: dict) -> dic
         != (PACK / imported[0]["path"]).read_bytes()
     ):
         raise ValueError("pack quantity import differs from exact source identity")
-    legacy = "legacy/0.0.3-x86_64-linux.json"
-    if (manifest.parent / legacy).read_bytes() != (PACK / legacy).read_bytes():
-        raise ValueError("pack legacy profile differs from exact source identity")
     keys = {model["id"]: [] for model in catalog["models"]}
     for coordinate in convention["coordinates"]:
         keys[coordinate["model"]].append(coordinate["terminal"])
@@ -709,11 +706,6 @@ def build(
         imports_dir.mkdir()
         (imports_dir / "standard-electrical.json").write_bytes(
             (PACK / "quantity-imports/standard-electrical.json").read_bytes()
-        )
-        legacy_dir = stage / "legacy"
-        legacy_dir.mkdir()
-        (legacy_dir / "0.0.3-x86_64-linux.json").write_bytes(
-            (PACK / "legacy/0.0.3-x86_64-linux.json").read_bytes()
         )
         (stage / "photonic-NOTICE").write_bytes(
             (SOURCES / "photonics/NOTICE").read_bytes()

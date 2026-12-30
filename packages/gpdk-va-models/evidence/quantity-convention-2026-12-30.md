@@ -1,5 +1,9 @@
 # GPDK quantity-convention producer evidence (2026-12-30)
 
+> Superseded in part: the 0.0.3 legacy profile and its verifier described below
+> were later removed. The results are kept as recorded. Removing them changes the
+> builder source, so a rebuilt pack has a new manifest hash.
+
 This is source and local Linux producer evidence for GPDK #66. It does not
 publish a release or change a downstream pin. The source checkout starts from
 remote `main` commit `679fa805c7c5b8f877548ba9d1d2f7e62c09e82f` and has

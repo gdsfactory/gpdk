@@ -1,10 +1,9 @@
-"""Exact source convention and old-release boundary tests."""
+"""Exact source convention tests."""
 
 import copy
 import hashlib
 import importlib.util
 import json
-import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -23,11 +22,10 @@ def load(name, path):
 
 builder = load("quantity_builder", PACK / "build.py")
 generator = load("quantity_generator", PACK / "generate_quantity_convention.py")
-legacy = load("legacy_profile", PACK / "verify_legacy_profile.py")
 
 
 class QuantityConventionTests(unittest.TestCase):
-    """Exercise descriptor generation, pack binding, and legacy boundaries."""
+    """Exercise descriptor generation and pack binding."""
 
     def test_va_and_python_publish_exact_generated_descriptor(self):
         """Both packages carry the exact descriptor generated from VA sources."""
@@ -184,10 +182,6 @@ class QuantityConventionTests(unittest.TestCase):
             (pack / "quantity-imports/standard-electrical.json").write_bytes(
                 (PACK / "quantity-imports/standard-electrical.json").read_bytes()
             )
-            (pack / "legacy").mkdir()
-            (pack / "legacy/0.0.3-x86_64-linux.json").write_bytes(
-                (PACK / "legacy/0.0.3-x86_64-linux.json").read_bytes()
-            )
             metadata = {
                 "quantity_convention": {
                     "path": "quantity-convention.json",
@@ -228,63 +222,6 @@ class QuantityConventionTests(unittest.TestCase):
             imported.write_bytes(imported.read_bytes() + b" ")
             with self.assertRaisesRegex(ValueError, "exact source identity"):
                 builder.verify_pack_convention(path, metadata, catalog)
-
-    def test_legacy_profile_rejects_unknown_and_changed_artifacts(self):
-        """Keep the old profile pinned to its complete artifact inventory."""
-        profile = json.loads(legacy.PROFILE.read_text())
-        self.assertEqual(profile["package_version"], "0.0.3")
-        self.assertEqual(
-            profile["legacy_optical"]["cross_release"],
-            "reject; no old/new identity migration published",
-        )
-        artifacts = [
-            {
-                "id": key,
-                "path": value["path"],
-                "sha256": value["sha256"],
-                "target": profile["target"],
-                "abi": profile["abi"],
-            }
-            for key, value in profile["artifacts"].items()
-        ]
-        manifest = {
-            "id": profile["pack_id"],
-            "version": profile["pack_version"],
-            "artifacts": artifacts,
-            "models": [
-                {
-                    "id": key,
-                    **(
-                        {"optical_port_references": []}
-                        if key in profile["legacy_optical"]["models"]
-                        else {}
-                    ),
-                }
-                for key in profile["artifacts"]
-            ],
-        }
-        legacy.verify_inventory(profile, manifest)
-        changed = copy.deepcopy(manifest)
-        changed["artifacts"][0]["sha256"] = "0" * 64
-        with self.assertRaisesRegex(ValueError, "artifact inventory"):
-            legacy.verify_inventory(profile, changed)
-        changed = copy.deepcopy(manifest)
-        changed["artifacts"].append({**artifacts[0], "id": "unknown"})
-        with self.assertRaisesRegex(ValueError, "artifact inventory"):
-            legacy.verify_inventory(profile, changed)
-
-    @unittest.skipUnless(
-        os.environ.get("GPDK_LEGACY_ARCHIVE"), "release archive not supplied"
-    )
-    def test_exact_published_legacy_archive(self):
-        """Accept only the byte-identical published legacy archive."""
-        archive = Path(os.environ["GPDK_LEGACY_ARCHIVE"])
-        self.assertEqual(len(legacy.verify_archive(archive)["artifacts"]), 35)
-        with tempfile.TemporaryDirectory() as temporary:
-            changed = Path(temporary) / archive.name
-            changed.write_bytes(archive.read_bytes() + b"changed")
-            with self.assertRaisesRegex(ValueError, "archive differs"):
-                legacy.verify_archive(changed)
 
 
 if __name__ == "__main__":
