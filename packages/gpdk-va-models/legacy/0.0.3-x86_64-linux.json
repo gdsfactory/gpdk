@@ -1,0 +1,191 @@
+{
+  "abi": "osdi-0.5",
+  "archive": {
+    "name": "gpdk-va-models-0.2.0-x86_64-linux.tar.gz",
+    "sha256": "e3e781e53b354d8299684bc740dfdbab5b64b50202def12191d890d2eb36ecb9"
+  },
+  "artifacts": {
+    "attenuator": {
+      "path": "photonics/attenuator.osdi",
+      "sha256": "f31114ecda59cc033b40aabd7c07b07310b5dee958bb6ce97898872f829c685f"
+    },
+    "bessel1": {
+      "path": "electronics/bessel1.osdi",
+      "sha256": "ca8090d4486fd09cea21efaf001419c00b3668badae23f0529ca8f696da3ba5a"
+    },
+    "bessel2": {
+      "path": "electronics/bessel2.osdi",
+      "sha256": "d0c458fb69786aca20a2cd4b2d23699110ce514c16471e4aca5aa576044faf8d"
+    },
+    "bessel3": {
+      "path": "electronics/bessel3.osdi",
+      "sha256": "b76e14b3119f10ab734537f135e77109f09807305e7b22295416864080cbb793"
+    },
+    "capacitor": {
+      "path": "electronics/capacitor.osdi",
+      "sha256": "d5aab869b1878c6a233bf1af568e32963b6dc516d4489bdfa91c001013f210d6"
+    },
+    "combiner": {
+      "path": "photonics/combiner.osdi",
+      "sha256": "af1d6ae822d9df8f82666928447ed72b40f749deb7793de56cde7c93b94f676b"
+    },
+    "complex_linear_attenuator": {
+      "path": "photonics/complex_linear_attenuator.osdi",
+      "sha256": "d43d61ff0057cc5811a2ba5e956bee176b28b9b2b8d9eac21084bbf57bcf46fa"
+    },
+    "coupler": {
+      "path": "photonics/coupler.osdi",
+      "sha256": "78109524cca8f94d84af7ecf9144daef890d5e7f0e74c69e55e4132c6753a980"
+    },
+    "diode": {
+      "path": "electronics/diode.osdi",
+      "sha256": "a3296a5866e9a46ab836604076513572962f9c18511777773f9e6d7492ff2f34"
+    },
+    "edfa": {
+      "path": "photonics/edfa.osdi",
+      "sha256": "4cb668d8b22141816483892719b21f50f30b3194f18ef691e1e74c274b8c754f"
+    },
+    "inductor": {
+      "path": "electronics/inductor.osdi",
+      "sha256": "dc5ad99f74a2d5f0a6fdc69783678e968a2ee629e209857d28391817661de69a"
+    },
+    "isolator": {
+      "path": "photonics/isolator.osdi",
+      "sha256": "8a58f4b55f3d1446d5e723aba786adc4fae81eb3d0d11f400ae44aba534a73e0"
+    },
+    "laser": {
+      "path": "photonics/laser.osdi",
+      "sha256": "ac3be25fc1ac56784943bf759d69fb695a83dfbfa0ca2b29173c70f90f7c5c8c"
+    },
+    "legacy_reflective_splitter": {
+      "path": "photonics/legacy_reflective_splitter.osdi",
+      "sha256": "efcbe06ef531cfc5a7dad5a30588b0b4bcc276b724b381aec815c052fb517388"
+    },
+    "loopback": {
+      "path": "photonics/loopback.osdi",
+      "sha256": "c5ab3c347713b72795d519c8556bdc5b60906fc70d57e5ee80607ff180f9a49a"
+    },
+    "mirror": {
+      "path": "photonics/mirror.osdi",
+      "sha256": "3e3c79da5c7ed28ec70b792084570dbf4884091fce076b9a577486fe90c933ff"
+    },
+    "nmos": {
+      "path": "electronics/nmos.osdi",
+      "sha256": "1d62af55a86320ca0169afaaf815b10665658e52cd4f725db3c84d7c95330512"
+    },
+    "nonlinear_attenuator": {
+      "path": "photonics/nonlinear_attenuator.osdi",
+      "sha256": "c539a6ed0c8848d54146385cfa098c0d702d901e4dde22feeaf955842b9d86ef"
+    },
+    "nonlinear_capacitor": {
+      "path": "electronics/nonlinear_capacitor.osdi",
+      "sha256": "24fe4d1797a0e678c280084d1798b57a8015e869bec7e558e20d09f0d3d2eae6"
+    },
+    "opamp": {
+      "path": "electronics/opamp.osdi",
+      "sha256": "290ac788754c1b6cf16743feaf010604e1e29201f352ef0329c401b5ddfb825c"
+    },
+    "pcw": {
+      "path": "photonics/pcw.osdi",
+      "sha256": "d0ca55f90b32fe4eaa7ac66464023b025dd11716efa89ec72dc0e1d5d60ed741"
+    },
+    "pcw_phase_modulator": {
+      "path": "photonics/pcw_phase_modulator.osdi",
+      "sha256": "0ffeb343a3bc8438680f5c0cd546d4c8d58ff1228c6cc7924172d0d834a509fb"
+    },
+    "phase_modulator": {
+      "path": "photonics/phase_modulator.osdi",
+      "sha256": "d0a27462e7ad0d5b410b54694995fa385198511437f7233698bfa3f35d485317"
+    },
+    "phase_shifter": {
+      "path": "photonics/phase_shifter.osdi",
+      "sha256": "fa5255d580e395f6d16d2d50d9cdeccfded7f6143ba12b363a0544ff8cbb5601"
+    },
+    "photodetector": {
+      "path": "photonics/photodetector.osdi",
+      "sha256": "b2ff0dea042fe23f4fbd1bc577ed4cefc27a92ef4c616b433a95925bcc551709"
+    },
+    "pmos": {
+      "path": "electronics/pmos.osdi",
+      "sha256": "28c93d5853cb4e5522d0768fa1631b1d97626f1abf4534d16eeb938341c7d267"
+    },
+    "push_pull_mzm": {
+      "path": "photonics/push_pull_mzm.osdi",
+      "sha256": "e78be8e130cb94dbfdeaa80f9ac7cc7297a2c7ab7d15be15df95765a8604d704"
+    },
+    "resistor": {
+      "path": "electronics/resistor.osdi",
+      "sha256": "4028f6763f81a9bdf203f6f3d679d8d1ec92536e587e4bec0f9446870760a457"
+    },
+    "source": {
+      "path": "photonics/source.osdi",
+      "sha256": "7f8d6747824e2025c42981f67de8ea2f1706f925d480a01538da3e6a88b53f90"
+    },
+    "splitter": {
+      "path": "photonics/splitter.osdi",
+      "sha256": "87c52421f294441f3629e955efca85d6b7d8fd80dfe45d19bcf8781d2d2e21de"
+    },
+    "terminator": {
+      "path": "photonics/terminator.osdi",
+      "sha256": "4efc5b5d86d505f742b005377ff81825fd4fb8d342042ccdb90ad16455b5a1fe"
+    },
+    "transmission_line": {
+      "path": "electronics/transmission_line.osdi",
+      "sha256": "a92c943ec695c6861eb422d1d9cf45f8462851332d768784031c4244bb6c76f9"
+    },
+    "tunable_filter": {
+      "path": "photonics/tunable_filter.osdi",
+      "sha256": "f5dcacd60f9a043f50c598edc10f12d9708e17e9a02684b13a21125e62fd8041"
+    },
+    "waveguide": {
+      "path": "photonics/waveguide.osdi",
+      "sha256": "78a4e37463ecc315a1ed32a1257cce1ee00798fd2f900a66dc4349ddd745708e"
+    },
+    "zener_diode": {
+      "path": "electronics/zener_diode.osdi",
+      "sha256": "6f8d998f7d3b5957dfb8cdce0f5e8249a98c35e5237b0fa15df086c1559b564e"
+    }
+  },
+  "legacy_optical": {
+    "analysis_scope": "host qualification is separate; profile admits no new analysis",
+    "connection_scope": "same exact pinned pack only",
+    "cross_release": "reject; no old/new identity migration published",
+    "flow_base": "cl_optical_flow",
+    "models": [
+      "attenuator",
+      "combiner",
+      "complex_linear_attenuator",
+      "coupler",
+      "edfa",
+      "isolator",
+      "laser",
+      "legacy_reflective_splitter",
+      "loopback",
+      "mirror",
+      "nonlinear_attenuator",
+      "pcw",
+      "pcw_phase_modulator",
+      "phase_modulator",
+      "phase_shifter",
+      "photodetector",
+      "push_pull_mzm",
+      "source",
+      "splitter",
+      "terminator",
+      "tunable_filter",
+      "waveguide"
+    ],
+    "potential_base": "cl_optical_potential",
+    "reference_semantics": "per-port real port_references array; finite positive Ohm coordinate normalization; no S-data renormalization"
+  },
+  "manifest_sha256": "0d152fe08eeaf9764acb9ce37ecfdb2e83070d81e2533449dc2a444ab175e3b7",
+  "owner": "https://github.com/gdsfactory/gpdk",
+  "pack_id": "gpdk-generic-models",
+  "pack_version": "0.2.0",
+  "package": "gpdk-va-models",
+  "package_version": "0.0.3",
+  "profile": "https://github.com/gdsfactory/gpdk/quantity-conventions/legacy/0.0.3/linux-x86_64/1",
+  "schema": "gdsf-circuitsim.legacy-quantity-profile/1",
+  "target": "x86_64-linux",
+  "version": "1.0.0"
+}

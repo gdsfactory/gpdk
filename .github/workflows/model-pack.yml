@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'packages/gpdk-va-models/**'
+      - 'packages/gpdk-py-models/**'
       - 'tools/model-verification/**'
       - 'pyproject.toml'
       - '.github/workflows/model-pack.yml'
@@ -85,13 +86,16 @@ jobs:
         env:
           GPDK_VA_MODELS_PACK: ${{ github.workspace }}/build/qualified
         run: python -m build --wheel --outdir dist packages/gpdk-va-models
+      - name: Build companion Python model wheel
+        run: python -m build --wheel --outdir dist packages/gpdk-py-models
       - name: Verify installed wheel without source/build tools
         run: |
           python -m venv build/consumer
           python_path=build/consumer/bin/python
           if [[ "$RUNNER_OS" == Windows ]]; then python_path=build/consumer/Scripts/python.exe; fi
-          "$python_path" -m pip install dist/*.whl
+          "$python_path" -m pip install --no-deps dist/*.whl
           "$python_path" -I -c "import gpdk_va_models; path,pin=gpdk_va_models.manifest(); assert path.is_file(); assert len(pin)==64"
+          "$python_path" -I packages/gpdk-va-models/check_installed_convention.py
       - name: Verify the lightweight installed layout and model-pack contract
         run: |
           python -m pip install build

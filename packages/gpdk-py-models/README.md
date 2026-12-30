@@ -41,6 +41,16 @@ are outside this optical collection. The corresponding Verilog-A ports have
 dispersive MMI laws follow [SAX main commit 4cd9c77](https://github.com/gdsfactory/sax/commit/4cd9c77),
 which evaluates each wavelength independently.
 
+The installed `gpdk_py_models/quantity-convention.json` is byte-identical to
+the Verilog-A source descriptor. It declares GPDK's optical root identities,
+real I/Q coordinate roles, ordered `port_references` slots and the explicit
+mapping from each SAX port to its Verilog-A port. Frosdi or another authoring
+tool must carry this declaration into its emitted model metadata to claim
+cross-provider compatibility; matching Python port names or units alone do not
+establish it. See the [VA convention](../gpdk-va-models/README.md#published-quantity-convention).
+The shared descriptor also declares GPDK's electrical terminal role and exact
+standard voltage/current root import for mixed optical/electrical models.
+
 For capture without installing JAX or SAX, install CircuitSim's authoring
 support separately, then load the installed source file through Frosdi:
 

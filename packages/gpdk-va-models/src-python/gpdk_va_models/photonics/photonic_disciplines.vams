@@ -19,6 +19,7 @@ nature optical_flow;
     abstol = 1e-13;
 endnature
 discipline optical;
+    domain continuous;
     potential optical_potential;
     flow optical_flow;
 enddiscipline

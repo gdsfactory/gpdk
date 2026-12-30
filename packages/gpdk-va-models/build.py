@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import platform
+import runpy
 import struct
 import subprocess
 import sys
@@ -20,47 +21,44 @@ OSDI_ABI = "osdi-0.5"
 OSDI_DESCRIPTOR_SIZE_64 = 400
 
 
-def digest(path: Path) -> str:
-    """Hash exact artifact or source bytes."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+class Node(ctypes.Structure):
+    """OSDI node metadata for terminal units and residual rows."""
+
+    _fields_ = [(name, ctypes.c_char_p) for name in ("name", "units", "residual_units")]
+    _fields_ += [
+        (name, ctypes.c_uint32)
+        for name in (
+            "resist_residual_off",
+            "react_residual_off",
+            "resist_limit_rhs_off",
+            "react_limit_rhs_off",
+        )
+    ] + [("is_flow", ctypes.c_bool)]
 
 
-def validate_artifact(
-    path: Path,
-    descriptor: str,
-    terminals: int,
-    optical_references: list[str] | None = None,
-) -> None:
-    """Inspect trusted compiler output only, after checking the ABI version."""
-    library = ctypes.CDLL(str(path.resolve()))
-    version = tuple(
-        ctypes.c_uint32.in_dll(library, f"OSDI_VERSION_{v}").value
-        for v in ("MAJOR", "MINOR")
-    )
-    if version != (0, 5):
-        raise ValueError(f"{path}: OSDI 0.5 required, found {version}")
-    size = ctypes.c_uint32.in_dll(library, "OSDI_DESCRIPTOR_SIZE").value
-    if ctypes.sizeof(ctypes.c_void_p) != 8 or size != OSDI_DESCRIPTOR_SIZE_64:
-        raise ValueError(f"{path}: incompatible OSDI descriptor layout: {size}")
-    if ctypes.c_uint32.in_dll(library, "OSDI_NUM_DESCRIPTORS").value != 1:
-        raise ValueError(f"{path}: expected one independently compiled descriptor")
+class Parameter(ctypes.Structure):
+    """OSDI model parameter metadata."""
 
-    class Parameter(ctypes.Structure):
-        _fields_ = [
-            ("names", ctypes.POINTER(ctypes.c_char_p)),
-            ("aliases", ctypes.c_uint32),
-            ("description", ctypes.c_char_p),
-            ("units", ctypes.c_char_p),
-            ("flags", ctypes.c_uint32),
-            ("length", ctypes.c_uint32),
-        ]
+    _fields_ = [
+        ("names", ctypes.POINTER(ctypes.c_char_p)),
+        ("aliases", ctypes.c_uint32),
+        ("description", ctypes.c_char_p),
+        ("units", ctypes.c_char_p),
+        ("flags", ctypes.c_uint32),
+        ("length", ctypes.c_uint32),
+    ]
 
-    class Prefix(ctypes.Structure):
-        _fields_ = [
+
+# OSDI 0.5 layout of the checksum-pinned GPDK compiler on 64-bit hosts.
+class Descriptor(ctypes.Structure):
+    """Complete OSDI 0.5 descriptor used by the native pack inspector."""
+
+    _fields_ = (
+        [
             ("name", ctypes.c_char_p),
             ("nodes", ctypes.c_uint32),
             ("terminals", ctypes.c_uint32),
-            ("node_ptr", ctypes.c_void_p),
+            ("node_ptr", ctypes.POINTER(Node)),
             ("jacobian_entries", ctypes.c_uint32),
             ("jacobian_ptr", ctypes.c_void_p),
             ("collapsible", ctypes.c_uint32),
@@ -73,49 +71,390 @@ def validate_artifact(
             ("opvars", ctypes.c_uint32),
             ("parameter_ptr", ctypes.POINTER(Parameter)),
         ]
+        + [
+            (name, ctypes.c_uint32)
+            for name in (
+                "node_mapping_offset",
+                "jacobian_ptr_resist_offset",
+                "num_states",
+                "state_idx_off",
+                "bound_step_offset",
+                "instance_size",
+                "model_size",
+            )
+        ]
+        + [
+            (name, ctypes.c_void_p)
+            for name in (
+                "access",
+                "setup_model",
+                "setup_instance",
+                "eval",
+                "load_noise",
+                "load_residual_resist",
+                "load_residual_react",
+                "load_limit_rhs_resist",
+                "load_limit_rhs_react",
+                "load_spice_rhs_dc",
+                "load_spice_rhs_tran",
+                "load_jacobian_resist",
+                "load_jacobian_react",
+                "load_jacobian_tran",
+                "given_flag_model",
+                "given_flag_instance",
+            )
+        ]
+        + [
+            ("num_resistive_jacobian_entries", ctypes.c_uint32),
+            ("num_reactive_jacobian_entries", ctypes.c_uint32),
+        ]
+        + [
+            (name, ctypes.c_void_p)
+            for name in (
+                "write_jacobian_array_resist",
+                "write_jacobian_array_react",
+            )
+        ]
+        + [
+            ("num_inputs", ctypes.c_uint32),
+            ("inputs", ctypes.c_void_p),
+            ("load_jacobian_with_offset_resist", ctypes.c_void_p),
+            ("load_jacobian_with_offset_react", ctypes.c_void_p),
+            ("unknown_nature", ctypes.POINTER(ctypes.c_uint32)),
+            ("residual_nature", ctypes.POINTER(ctypes.c_uint32)),
+            ("noise_source_type", ctypes.c_void_p),
+            ("load_noise_params", ctypes.c_void_p),
+            ("module_flags", ctypes.c_uint32),
+            ("absdelay_count", ctypes.c_uint32),
+            ("absdelays", ctypes.c_void_p),
+            ("jacobian_values", ctypes.c_void_p),
+            ("accept", ctypes.c_void_p),
+            ("transition_count", ctypes.c_uint32),
+            ("transitions", ctypes.c_void_p),
+            ("discontinuity_offset", ctypes.c_uint32),
+        ]
+    )
 
-    model = Prefix.in_dll(library, "OSDI_DESCRIPTORS")
+
+class Nature(ctypes.Structure):
+    """OSDI nature identity and attribute indices."""
+
+    _fields_ = [("name", ctypes.c_char_p)] + [
+        (name, ctypes.c_uint32)
+        for name in ("parent", "ddt", "idt", "attr_start", "num_attr")
+    ]
+
+
+class Discipline(ctypes.Structure):
+    """OSDI discipline nature indices and domain."""
+
+    _fields_ = [("name", ctypes.c_char_p)] + [
+        (name, ctypes.c_uint32)
+        for name in (
+            "flow",
+            "potential",
+            "domain",
+            "attr_start",
+            "num_flow_attr",
+            "num_potential_attr",
+            "num_user_attr",
+        )
+    ]
+
+
+class Value(ctypes.Union):
+    """OSDI attribute value storage."""
+
+    _fields_ = [
+        ("string", ctypes.c_char_p),
+        ("integer", ctypes.c_int32),
+        ("real", ctypes.c_double),
+    ]
+
+
+class Attribute(ctypes.Structure):
+    """OSDI nature attribute metadata."""
+
+    _fields_ = [
+        ("name", ctypes.c_char_p),
+        ("value_type", ctypes.c_uint32),
+        ("value", Value),
+    ]
+
+
+def digest(path: Path) -> str:
+    """Hash exact artifact or source bytes."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def source_convention() -> tuple[dict, str]:
+    """Require the published descriptor to match both model source packages."""
+    path = PACK / "quantity-convention.json"
+    data = path.read_bytes()
+    python_copy = (
+        PACK.parents[1]
+        / "packages/gpdk-py-models/src/gpdk_py_models/quantity-convention.json"
+    )
+    if python_copy.read_bytes() != data:
+        raise ValueError("VA and Python quantity conventions differ")
+    convention = json.loads(data)
+    expected = runpy.run_path(str(PACK / "generate_quantity_convention.py"))["build"]()
+    if convention != expected:
+        raise ValueError("quantity convention differs from source declarations")
+    imported_path = PACK / "quantity-imports/standard-electrical.json"
+    imported = json.loads(imported_path.read_text())
+    assertion = convention["imports"][0]
+    if hashlib.sha256(imported_path.read_bytes()).hexdigest() != assertion[
+        "sha256"
+    ] or any(
+        imported[field] != assertion[field]
+        for field in ("owner", "convention", "version")
+    ):
+        raise ValueError("standard electrical import differs from its pinned source")
+    roots = {nature["key"]: nature for nature in imported["natures"]}
+    for nature in convention["natures"]:
+        if nature["key"] in {"voltage", "current"} and any(
+            nature[field] != roots[nature["key"]][field]
+            for field in ("name", "identity", "identity_revision", "unit")
+        ):
+            raise ValueError("GPDK electrical import differs from published roots")
+    electrical_role = convention["electrical_terminal_role"]
+    local_discipline = next(
+        d
+        for d in convention["disciplines"]
+        if d["key"] == electrical_role["discipline"]
+    )
+    imported_discipline = next(
+        d for d in imported["disciplines"] if d["key"] == electrical_role["discipline"]
+    )
+    if (
+        local_discipline != imported_discipline
+        or any(
+            electrical_role[field] != local_discipline[key]
+            for field, key in (
+                ("potential_nature", "potential"),
+                ("flow_nature", "flow"),
+                ("connection_rule", "connection_rule"),
+            )
+        )
+        or local_discipline["domain"] != "continuous"
+    ):
+        raise ValueError("GPDK electrical role differs from imported discipline")
+    return convention, hashlib.sha256(data).hexdigest()
+
+
+def verify_pack_convention(manifest: Path, metadata: dict, catalog: dict) -> dict:
+    """Check exact source/pack bytes and every model's coordinate keys."""
+    convention, sha256 = source_convention()
+    entry = metadata["quantity_convention"]
+    if (
+        entry
+        != {
+            "path": "quantity-convention.json",
+            "sha256": sha256,
+            "owner": convention["owner"],
+            "convention": convention["convention"],
+            "version": convention["version"],
+        }
+        or (manifest.parent / entry["path"]).read_bytes()
+        != (PACK / "quantity-convention.json").read_bytes()
+    ):
+        raise ValueError("pack quantity convention differs from exact source identity")
+    imported = metadata["quantity_imports"]
+    if (
+        imported
+        != [
+            {
+                "path": "quantity-imports/standard-electrical.json",
+                "sha256": convention["imports"][0]["sha256"],
+            }
+        ]
+        or (manifest.parent / imported[0]["path"]).read_bytes()
+        != (PACK / imported[0]["path"]).read_bytes()
+    ):
+        raise ValueError("pack quantity import differs from exact source identity")
+    legacy = "legacy/0.0.3-x86_64-linux.json"
+    if (manifest.parent / legacy).read_bytes() != (PACK / legacy).read_bytes():
+        raise ValueError("pack legacy profile differs from exact source identity")
+    keys = {model["id"]: [] for model in catalog["models"]}
+    for coordinate in convention["coordinates"]:
+        keys[coordinate["model"]].append(coordinate["terminal"])
+    bindings = {model["id"]: model for model in metadata["models"]}
+    if (
+        len(bindings) != len(metadata["models"])
+        or set(bindings) != set(keys)
+        or any(
+            keys[model["id"]] != model["ports"]
+            or bindings[model["id"]]["quantity_coordinates"] != model["ports"]
+            for model in catalog["models"]
+        )
+    ):
+        raise ValueError("pack quantity coordinate inventory differs from source")
+    return convention
+
+
+def validate_quantity_metadata(
+    library: ctypes.CDLL, model: Descriptor, model_id: str, convention: dict
+) -> None:
+    """Check compiled terminal natures and typed discipline declarations."""
+    nature_count = ctypes.c_uint32.in_dll(library, "OSDI_NATURES_LEN").value
+    discipline_count = ctypes.c_uint32.in_dll(library, "OSDI_DISCIPLINES_LEN").value
+    attribute_count = ctypes.c_uint32.in_dll(library, "OSDI_ATTRIBUTES_LEN").value
+    natures = (Nature * nature_count).in_dll(library, "OSDI_NATURES")
+    disciplines = (Discipline * discipline_count).in_dll(library, "OSDI_DISCIPLINES")
+    attributes = (Attribute * attribute_count).in_dll(library, "OSDI_ATTRIBUTES")
+    declared = [
+        coordinate
+        for coordinate in convention["coordinates"]
+        if coordinate["model"] == model_id
+    ]
+    if (
+        model.terminals != len(declared)
+        or not model.node_ptr
+        or not model.unknown_nature
+        or not model.residual_nature
+    ):
+        raise ValueError(
+            f"{model_id}: compiled terminal nature inventory is incomplete"
+        )
+
+    def base(index: int) -> Nature:
+        seen = set()
+        while index != 0xFFFFFFFF:
+            if index >= nature_count or index in seen:
+                raise ValueError(f"{model_id}: invalid compiled nature inheritance")
+            seen.add(index)
+            nature = natures[index]
+            if nature.parent == 0xFFFFFFFF:
+                return nature
+            index = nature.parent
+        raise ValueError(f"{model_id}: missing compiled base nature")
+
+    declared_natures = {nature["key"]: nature for nature in convention["natures"]}
+    for index, coordinate in enumerate(declared):
+        node = model.node_ptr[index]
+        expected_unknown = declared_natures[coordinate["unknown"]["nature"]]
+        expected_row = declared_natures[coordinate["row"]["nature"]]
+        actual = (
+            node.name.decode(),
+            base(model.unknown_nature[index]).name.decode(),
+            base(model.residual_nature[index]).name.decode(),
+            node.units.decode(),
+            node.residual_units.decode(),
+        )
+        wanted = (
+            coordinate["terminal"],
+            expected_unknown["name"],
+            expected_row["name"],
+            expected_unknown["unit"],
+            expected_row["unit"],
+        )
+        if actual != wanted:
+            raise ValueError(
+                f"{model_id}: compiled terminal {index} differs from convention: {actual} != {wanted}"
+            )
+
+    electrical_role = convention["electrical_terminal_role"]
+    if any(c["discipline"] == electrical_role["discipline"] for c in declared):
+        electrical = [
+            discipline
+            for discipline in disciplines
+            if discipline.name.decode() == electrical_role["discipline"]
+        ]
+        if len(electrical) != 1 or electrical[0].domain not in (0, 2):
+            raise ValueError(f"{model_id}: compiled electrical domain differs")
+        for key, index in (
+            (electrical_role["potential_nature"], electrical[0].potential),
+            (electrical_role["flow_nature"], electrical[0].flow),
+        ):
+            if base(index).name.decode() != declared_natures[key]["name"]:
+                raise ValueError(
+                    f"{model_id}: compiled electrical nature {key} differs"
+                )
+        # The pinned OpenVAF-r builtin electrical discipline exports domain 0
+        # (not given). The exact imported descriptor asserts continuous and is
+        # bound to this artifact by the manifest; domain 0 grants no identity
+        # without that companion declaration.
+
+    role = convention["optical_wave_convention"]
+    if any(c["discipline"] == role["discipline"] for c in declared):
+        optical = [
+            discipline
+            for discipline in disciplines
+            if discipline.name.decode() == role["discipline"]
+        ]
+        if len(optical) != 1 or optical[0].domain != 2:
+            raise ValueError(
+                f"{model_id}: compiled optical discipline must be continuous"
+            )
+        for key, index in (
+            (role["potential_nature"], optical[0].potential),
+            (role["flow_nature"], optical[0].flow),
+        ):
+            nature = base(index)
+            declared_nature = declared_natures[key]
+            observed = {}
+            for attribute in attributes[
+                nature.attr_start : nature.attr_start + nature.num_attr
+            ]:
+                observed[attribute.name.decode()] = (
+                    attribute.value.string.decode()
+                    if attribute.value_type == 0
+                    else attribute.value.real
+                    if attribute.value_type == 2
+                    else attribute.value.integer
+                )
+            if nature.name.decode() != declared_nature["name"] or (
+                observed.get("units") != declared_nature["unit"]
+                or observed.get("access") != declared_nature["access"]
+                or observed.get("abstol") != declared_nature["abstol"]
+            ):
+                raise ValueError(
+                    f"{model_id}: compiled optical nature {key} differs from convention"
+                )
+
+
+def validate_artifact(
+    path: Path,
+    descriptor: str,
+    terminals: int,
+    optical_references: list[str] | None = None,
+    model_id: str | None = None,
+    convention: dict | None = None,
+) -> None:
+    """Inspect trusted compiler output only, after checking the ABI version."""
+    library = ctypes.CDLL(str(path.resolve()))
+    version = tuple(
+        ctypes.c_uint32.in_dll(library, f"OSDI_VERSION_{v}").value
+        for v in ("MAJOR", "MINOR")
+    )
+    if version != (0, 5):
+        raise ValueError(f"{path}: OSDI 0.5 required, found {version}")
+    size = ctypes.c_uint32.in_dll(library, "OSDI_DESCRIPTOR_SIZE").value
+    if (
+        ctypes.sizeof(ctypes.c_void_p) != 8
+        or size != OSDI_DESCRIPTOR_SIZE_64
+        or ctypes.sizeof(Descriptor) != size
+    ):
+        raise ValueError(f"{path}: incompatible OSDI descriptor layout: {size}")
+    if ctypes.c_uint32.in_dll(library, "OSDI_NUM_DESCRIPTORS").value != 1:
+        raise ValueError(f"{path}: expected one independently compiled descriptor")
+
+    model = Descriptor.in_dll(library, "OSDI_DESCRIPTORS")
     if model.name.decode() != descriptor or model.terminals != terminals:
         raise ValueError(f"{path}: descriptor or port count mismatch")
+    if model_id is None or convention is None:
+        if (
+            optical_references is not None
+            or model_id is not None
+            or convention is not None
+        ):
+            raise ValueError("quantity convention and model ID are required together")
+    else:
+        validate_quantity_metadata(library, model, model_id, convention)
     if optical_references is None:
         return
 
-    class Nature(ctypes.Structure):
-        _fields_ = [("name", ctypes.c_char_p)] + [
-            (name, ctypes.c_uint32)
-            for name in ("parent", "ddt", "idt", "attr_start", "num_attr")
-        ]
-
-    class Discipline(ctypes.Structure):
-        _fields_ = [("name", ctypes.c_char_p)] + [
-            (name, ctypes.c_uint32)
-            for name in (
-                "flow",
-                "potential",
-                "domain",
-                "attr_start",
-                "num_flow_attr",
-                "num_potential_attr",
-                "num_user_attr",
-            )
-        ]
-
-    nature_count = ctypes.c_uint32.in_dll(library, "OSDI_NATURES_LEN").value
-    discipline_count = ctypes.c_uint32.in_dll(library, "OSDI_DISCIPLINES_LEN").value
-    natures = (Nature * nature_count).in_dll(library, "OSDI_NATURES")
-    disciplines = (Discipline * discipline_count).in_dll(library, "OSDI_DISCIPLINES")
-    optical = [d for d in disciplines if d.name == b"optical"]
-
-    def base_name(index: int) -> bytes:
-        while natures[index].parent != 0xFFFFFFFF:
-            index = natures[index].parent
-        return natures[index].name
-
-    if len(optical) != 1 or (
-        base_name(optical[0].potential) != b"optical_potential"
-        or base_name(optical[0].flow) != b"optical_flow"
-    ):
-        raise ValueError(f"{path}: compiled optical base natures differ from source")
     references = [
         model.parameter_ptr[i]
         for i in range(model.parameters)
@@ -210,6 +549,12 @@ def build(
             "output must be a fresh directory; preserve installed/pinned artifacts"
         )
     catalog = json.loads((PACK / "catalog.json").read_text())
+    convention, convention_sha256 = source_convention()
+    coordinate_keys = {model["id"]: [] for model in catalog["models"]}
+    for coordinate in convention["coordinates"]:
+        coordinate_keys[coordinate["model"]].append(coordinate["terminal"])
+    if any(coordinate_keys[m["id"]] != m["ports"] for m in catalog["models"]):
+        raise ValueError("quantity convention must cover every catalog terminal")
     declared = {m["source"] for m in catalog["models"]}
     actual = {s.relative_to(SOURCES).as_posix() for s in SOURCES.glob("*/*.va")}
     if declared != actual:
@@ -263,6 +608,10 @@ def build(
                             if "optical_port_references" in model
                             else []
                         ),
+                        "--model-id",
+                        model["id"],
+                        "--quantity-convention",
+                        str(PACK / "quantity-convention.json"),
                     ],
                     check=True,
                     env=env,
@@ -294,6 +643,7 @@ def build(
                         if "optical_role" in model
                         else {}
                     ),
+                    "quantity_coordinates": coordinate_keys[model["id"]],
                 }
             )
             commands.append(
@@ -308,6 +658,19 @@ def build(
             "schema_version": 1,
             "id": catalog["id"],
             "version": catalog["version"],
+            "quantity_convention": {
+                "path": "quantity-convention.json",
+                "sha256": convention_sha256,
+                "owner": convention["owner"],
+                "convention": convention["convention"],
+                "version": convention["version"],
+            },
+            "quantity_imports": [
+                {
+                    "path": "quantity-imports/standard-electrical.json",
+                    "sha256": convention["imports"][0]["sha256"],
+                }
+            ],
             "artifacts": artifacts,
             "models": bindings,
             "provenance": {
@@ -340,8 +703,18 @@ def build(
         path = stage / "manifest.json"
         path.write_text(json.dumps(manifest, indent=2) + "\n")
         (stage / "manifest.sha256").write_text(digest(path) + "\n")
-        for name in ["LICENSE", "NOTICE", "catalog.json"]:
+        for name in ["LICENSE", "NOTICE", "catalog.json", "quantity-convention.json"]:
             (stage / name).write_bytes((PACK / name).read_bytes())
+        imports_dir = stage / "quantity-imports"
+        imports_dir.mkdir()
+        (imports_dir / "standard-electrical.json").write_bytes(
+            (PACK / "quantity-imports/standard-electrical.json").read_bytes()
+        )
+        legacy_dir = stage / "legacy"
+        legacy_dir.mkdir()
+        (legacy_dir / "0.0.3-x86_64-linux.json").write_bytes(
+            (PACK / "legacy/0.0.3-x86_64-linux.json").read_bytes()
+        )
         (stage / "photonic-NOTICE").write_bytes(
             (SOURCES / "photonics/NOTICE").read_bytes()
         )
@@ -356,6 +729,8 @@ def main() -> None:
     parser.add_argument("--descriptor", help=argparse.SUPPRESS)
     parser.add_argument("--terminals", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--optical-references", help=argparse.SUPPRESS)
+    parser.add_argument("--model-id", help=argparse.SUPPRESS)
+    parser.add_argument("--quantity-convention", type=Path, help=argparse.SUPPRESS)
     parser.add_argument(
         "--openvaf",
         type=Path,
@@ -382,6 +757,10 @@ def main() -> None:
             args.descriptor,
             args.terminals,
             json.loads(args.optical_references) if args.optical_references else None,
+            args.model_id,
+            json.loads(args.quantity_convention.read_text())
+            if args.quantity_convention
+            else None,
         )
         return
     if args.openvaf is None or args.output is None:

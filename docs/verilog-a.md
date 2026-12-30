@@ -47,6 +47,19 @@ state/residual pairs are intentional compiler-compatibility choices. These
 natures are source declarations compiled into OSDI metadata, not definitions
 supplied by Circulax at simulation time.
 
+GPDK also publishes the versioned [quantity convention](../packages/gpdk-va-models/README.md#published-quantity-convention)
+beside both VA and Python sources. It declares stable optical root identities,
+potential/flow placement, every catalog terminal coordinate, per-port reference
+roles and the SAX-to-VA port mapping. The simulator validates those declarations
+against compiled metadata and connects providers by declared identity and
+physical invariants. The exact 0.0.3 legacy profile is standalone-only; it does
+not equate its old `cl_optical_*` names with the new optical identities.
+The descriptor also gives GPDK's electrical terminals an explicit typed role:
+real Voltage potential relative to the shared circuit reference and Current
+flow positive into the model. GPDK imports the standard electrical roots by
+exact descriptor hash and declares a continuous shared-potential/summed-flow
+discipline for those terminals.
+
 ## Authoring examples
 
 | Example | Behavior |

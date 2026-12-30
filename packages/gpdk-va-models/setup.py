@@ -82,6 +82,7 @@ def qualified_pack():
     if target.endswith("linux") and receipt.get("circulax", {}).get("status") != "pass":
         raise ValueError("Linux wheels require basic Circulax numerical verification")
     catalog = json.loads((pack / "catalog.json").read_text())
+    BUILDER["verify_pack_convention"](pack / "manifest.json", manifest, catalog)
     if len(artifacts) != len(catalog["models"]) or {a["id"] for a in artifacts} != {
         m["id"] for m in catalog["models"]
     }:
@@ -92,6 +93,9 @@ def qualified_pack():
     files = [
         "manifest.json",
         "catalog.json",
+        "quantity-convention.json",
+        "quantity-imports/standard-electrical.json",
+        "legacy/0.0.3-x86_64-linux.json",
         "LICENSE",
         "NOTICE",
         "photonic-NOTICE",

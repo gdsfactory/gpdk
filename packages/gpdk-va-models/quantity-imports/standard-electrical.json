@@ -1,0 +1,42 @@
+{
+  "schema": "gdsf-circuitsim.quantity-convention/1",
+  "owner": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard",
+  "convention": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard/quantity-conventions/electrical/1",
+  "version": "1.0.0",
+  "natures": [
+    {
+      "key": "voltage",
+      "name": "Voltage",
+      "identity": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard/quantities/voltage",
+      "identity_revision": 1,
+      "unit": "V",
+      "abstol": 1e-11
+    },
+    {
+      "key": "current",
+      "name": "Current",
+      "identity": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard/quantities/current",
+      "identity_revision": 1,
+      "unit": "A",
+      "abstol": 1e-13
+    }
+  ],
+  "disciplines": [
+    {
+      "key": "electrical",
+      "name": "electrical",
+      "domain": "continuous",
+      "potential": "voltage",
+      "flow": "current",
+      "connection_rule": "shared_value_summed_contribution"
+    }
+  ],
+  "coordinates": [],
+  "provenance": {
+    "source": "model-libraries/standard/quantity-convention.json",
+    "release": "1.0.0",
+    "producer": "GDSF CircuitSim standard model library",
+    "descriptor_sha256": "bae3cb4425ed7db28043e5c7fa368cc1ad3f6003c03bf3b7549e4c3a0990e267",
+    "digest_scope": "canonical JSON excluding provenance"
+  }
+}
