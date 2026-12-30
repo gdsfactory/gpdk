@@ -114,3 +114,11 @@ environment, installing the existing final wheels, running `pip check`, and
 running `check_installed_convention.py` passed with all 54 artifacts verified.
 No package dependency pins or published artifact bytes changed; Linux CI must
 rerun.
+
+The next draft-PR run passed dependency resolution but exposed a mismatched
+installed-layout check on every compiled-model host: the workflow installs the
+standalone Python source wheel without JAX, so importing `gpdk` correctly warns
+that `PDK.models` is empty. The workflow now invokes its existing `--sources`
+layout mode together with `--va`, which expects and verifies that lightweight
+source-wheel state while still checking the VA pack. The platform jobs must
+rerun after this workflow correction.
