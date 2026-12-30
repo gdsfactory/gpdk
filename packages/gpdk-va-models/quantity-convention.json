@@ -1,0 +1,4453 @@
+{
+  "schema": "gdsf-circuitsim.quantity-convention/1",
+  "owner": "https://github.com/gdsfactory/gpdk",
+  "convention": "https://github.com/gdsfactory/gpdk/quantity-conventions/optical/1",
+  "version": "1.0.0",
+  "natures": [
+    {
+      "key": "optical_potential",
+      "name": "optical_potential",
+      "identity": "https://github.com/gdsfactory/gpdk/quantities/optical-potential",
+      "identity_revision": 1,
+      "unit": "sqrt(W*Ohm)",
+      "access": "OpticalPotential",
+      "abstol": 1e-12
+    },
+    {
+      "key": "optical_flow",
+      "name": "optical_flow",
+      "identity": "https://github.com/gdsfactory/gpdk/quantities/optical-flow",
+      "identity_revision": 1,
+      "unit": "sqrt(W/Ohm)",
+      "access": "OpticalFlow",
+      "abstol": 1e-13
+    },
+    {
+      "key": "voltage",
+      "name": "Voltage",
+      "identity": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard/quantities/voltage",
+      "identity_revision": 1,
+      "unit": "V"
+    },
+    {
+      "key": "current",
+      "name": "Current",
+      "identity": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard/quantities/current",
+      "identity_revision": 1,
+      "unit": "A"
+    }
+  ],
+  "disciplines": [
+    {
+      "key": "optical",
+      "name": "optical",
+      "domain": "continuous",
+      "potential": "optical_potential",
+      "flow": "optical_flow",
+      "connection_rule": "shared_value_summed_contribution"
+    },
+    {
+      "key": "electrical",
+      "name": "electrical",
+      "domain": "continuous",
+      "potential": "voltage",
+      "flow": "current",
+      "connection_rule": "shared_value_summed_contribution"
+    }
+  ],
+  "coordinates": [
+    {
+      "model": "capacitor",
+      "terminal": "p",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "capacitor",
+      "terminal": "n",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "diode",
+      "terminal": "p",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "diode",
+      "terminal": "n",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "inductor",
+      "terminal": "p",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "inductor",
+      "terminal": "n",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "nmos",
+      "terminal": "d",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "nmos",
+      "terminal": "g",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "nmos",
+      "terminal": "s",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "nonlinear_capacitor",
+      "terminal": "p",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "nonlinear_capacitor",
+      "terminal": "n",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "opamp",
+      "terminal": "out_p",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "opamp",
+      "terminal": "out_m",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "opamp",
+      "terminal": "in_p",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "opamp",
+      "terminal": "in_m",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pmos",
+      "terminal": "d",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pmos",
+      "terminal": "g",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pmos",
+      "terminal": "s",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "resistor",
+      "terminal": "p",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "resistor",
+      "terminal": "n",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "transmission_line",
+      "terminal": "p1",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "transmission_line",
+      "terminal": "p2",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "zener_diode",
+      "terminal": "p",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "zener_diode",
+      "terminal": "neg",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "attenuator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "attenuator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "attenuator",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "attenuator",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "combiner",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "combiner",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "combiner",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "combiner",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "combiner",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "combiner",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "complex_linear_attenuator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "complex_linear_attenuator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "complex_linear_attenuator",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "complex_linear_attenuator",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "coupler",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "coupler",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "coupler",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "coupler",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "coupler",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "coupler",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "coupler",
+      "terminal": "p3_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "coupler",
+      "terminal": "p3_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "edfa",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "edfa",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "edfa",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "edfa",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "isolator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "isolator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "isolator",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "isolator",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "laser",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "laser",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "legacy_reflective_splitter",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "legacy_reflective_splitter",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "legacy_reflective_splitter",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "legacy_reflective_splitter",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "legacy_reflective_splitter",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "legacy_reflective_splitter",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "loopback",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "loopback",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "loopback",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "loopback",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "loopback",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "loopback",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "mirror",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "mirror",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "mirror",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "mirror",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "nonlinear_attenuator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "nonlinear_attenuator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "nonlinear_attenuator",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "nonlinear_attenuator",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pcw",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pcw",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pcw",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pcw",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pcw_phase_modulator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pcw_phase_modulator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pcw_phase_modulator",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pcw_phase_modulator",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "pcw_phase_modulator",
+      "terminal": "drive",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "phase_modulator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "phase_modulator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "phase_modulator",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "phase_modulator",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "phase_modulator",
+      "terminal": "drive",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "phase_shifter",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "phase_shifter",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "phase_shifter",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "phase_shifter",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "photodetector",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "photodetector",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "photodetector",
+      "terminal": "out",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "source",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "source",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "source",
+      "terminal": "drive",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "splitter",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "splitter",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "splitter",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "splitter",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "splitter",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "splitter",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "terminator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "terminator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "tunable_filter",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "tunable_filter",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "tunable_filter",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "tunable_filter",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "waveguide",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "waveguide",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "waveguide",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "waveguide",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "bessel1",
+      "terminal": "inp",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "bessel1",
+      "terminal": "out",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "bessel2",
+      "terminal": "inp",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "bessel2",
+      "terminal": "out",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "bessel3",
+      "terminal": "inp",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "bessel3",
+      "terminal": "out",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "push_pull_mzm",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "push_pull_mzm",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "push_pull_mzm",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "push_pull_mzm",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "push_pull_mzm",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "push_pull_mzm",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "push_pull_mzm",
+      "terminal": "drive_p",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "push_pull_mzm",
+      "terminal": "drive_n",
+      "discipline": "electrical",
+      "unknown": {
+        "nature": "voltage",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "current",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_straight",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_straight",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_straight",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_straight",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_bend",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_bend",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_bend",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_bend",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_attenuator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_attenuator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_attenuator",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_attenuator",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_phase_shifter",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_phase_shifter",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_phase_shifter",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_phase_shifter",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_splitter_ideal",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_splitter_ideal",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_splitter_ideal",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_splitter_ideal",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_splitter_ideal",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_splitter_ideal",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2_ideal",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2_ideal",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2_ideal",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2_ideal",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2_ideal",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2_ideal",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi1x2",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "terminal": "p3_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "terminal": "p3_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "terminal": "p3_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "terminal": "p3_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler",
+      "terminal": "p3_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_coupler",
+      "terminal": "p3_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "terminal": "p3_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "terminal": "p3_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "terminal": "p3_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "terminal": "p3_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_grating_coupler",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_grating_coupler",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_grating_coupler",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_grating_coupler",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_isolator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_isolator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_isolator",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_isolator",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_circulator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_circulator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_circulator",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_circulator",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_circulator",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_circulator",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_reflector",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_reflector",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_reflector",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_reflector",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mirror",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mirror",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mirror",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_mirror",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_terminator",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_terminator",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "terminal": "p0_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "terminal": "p0_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "terminal": "p1_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "terminal": "p1_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "terminal": "p2_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "terminal": "p2_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "terminal": "p3_re",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "terminal": "p3_im",
+      "discipline": "optical",
+      "unknown": {
+        "nature": "optical_potential",
+        "member": "potential"
+      },
+      "row": {
+        "nature": "optical_flow",
+        "member": "flow"
+      },
+      "layout": "real"
+    }
+  ],
+  "imports": [
+    {
+      "owner": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard",
+      "convention": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard/quantity-conventions/electrical/1",
+      "version": "1.0.0",
+      "sha256": "201b95e42688d584062f6d9614f313cf798f99566bb4e581999f5a5ff8a2f731"
+    }
+  ],
+  "optical_ports": [
+    {
+      "model": "attenuator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "attenuator",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "combiner",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "combiner",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "combiner",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "complex_linear_attenuator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "complex_linear_attenuator",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "coupler",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "coupler",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "coupler",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "coupler",
+      "port": "p3",
+      "real": "p3_re",
+      "imaginary": "p3_im",
+      "reference_slot": "port_references[3]"
+    },
+    {
+      "model": "edfa",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "edfa",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "isolator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "isolator",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "laser",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "legacy_reflective_splitter",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "legacy_reflective_splitter",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "legacy_reflective_splitter",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "loopback",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "loopback",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "loopback",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "mirror",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "mirror",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "nonlinear_attenuator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "nonlinear_attenuator",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "pcw",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "pcw",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "pcw_phase_modulator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "pcw_phase_modulator",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "phase_modulator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "phase_modulator",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "phase_shifter",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "phase_shifter",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "photodetector",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "source",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "splitter",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "splitter",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "splitter",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "terminator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "tunable_filter",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "tunable_filter",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "waveguide",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "waveguide",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "push_pull_mzm",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "push_pull_mzm",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "push_pull_mzm",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_straight",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_straight",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_bend",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_bend",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_attenuator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_attenuator",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_phase_shifter",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_phase_shifter",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_splitter_ideal",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_splitter_ideal",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_splitter_ideal",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_mmi1x2_ideal",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_mmi1x2_ideal",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_mmi1x2_ideal",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_mmi1x2",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_mmi1x2",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_mmi1x2",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_coupler_ideal",
+      "port": "p3",
+      "real": "p3_re",
+      "imaginary": "p3_im",
+      "reference_slot": "port_references[3]"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_mmi2x2_ideal",
+      "port": "p3",
+      "real": "p3_re",
+      "imaginary": "p3_im",
+      "reference_slot": "port_references[3]"
+    },
+    {
+      "model": "sax_coupler",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_coupler",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_coupler",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_coupler",
+      "port": "p3",
+      "real": "p3_re",
+      "imaginary": "p3_im",
+      "reference_slot": "port_references[3]"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_mmi2x2",
+      "port": "p3",
+      "real": "p3_re",
+      "imaginary": "p3_im",
+      "reference_slot": "port_references[3]"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_crossing_ideal",
+      "port": "p3",
+      "real": "p3_re",
+      "imaginary": "p3_im",
+      "reference_slot": "port_references[3]"
+    },
+    {
+      "model": "sax_grating_coupler",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_grating_coupler",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_isolator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_isolator",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_circulator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_circulator",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_circulator",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_reflector",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_reflector",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_mirror",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_mirror",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_terminator",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "port": "p0",
+      "real": "p0_re",
+      "imaginary": "p0_im",
+      "reference_slot": "port_references[0]"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "port": "p1",
+      "real": "p1_re",
+      "imaginary": "p1_im",
+      "reference_slot": "port_references[1]"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "port": "p2",
+      "real": "p2_re",
+      "imaginary": "p2_im",
+      "reference_slot": "port_references[2]"
+    },
+    {
+      "model": "sax_ideal_probe",
+      "port": "p3",
+      "real": "p3_re",
+      "imaginary": "p3_im",
+      "reference_slot": "port_references[3]"
+    }
+  ],
+  "python_sax_ports": [
+    {
+      "model": "straight",
+      "port": "o1",
+      "va_model": "sax_straight",
+      "va_port": "p0"
+    },
+    {
+      "model": "straight",
+      "port": "o2",
+      "va_model": "sax_straight",
+      "va_port": "p1"
+    },
+    {
+      "model": "bend",
+      "port": "o1",
+      "va_model": "sax_bend",
+      "va_port": "p0"
+    },
+    {
+      "model": "bend",
+      "port": "o2",
+      "va_model": "sax_bend",
+      "va_port": "p1"
+    },
+    {
+      "model": "attenuator",
+      "port": "o1",
+      "va_model": "sax_attenuator",
+      "va_port": "p0"
+    },
+    {
+      "model": "attenuator",
+      "port": "o2",
+      "va_model": "sax_attenuator",
+      "va_port": "p1"
+    },
+    {
+      "model": "phase_shifter",
+      "port": "o1",
+      "va_model": "sax_phase_shifter",
+      "va_port": "p0"
+    },
+    {
+      "model": "phase_shifter",
+      "port": "o2",
+      "va_model": "sax_phase_shifter",
+      "va_port": "p1"
+    },
+    {
+      "model": "splitter_ideal",
+      "port": "o1",
+      "va_model": "sax_splitter_ideal",
+      "va_port": "p0"
+    },
+    {
+      "model": "splitter_ideal",
+      "port": "o2",
+      "va_model": "sax_splitter_ideal",
+      "va_port": "p1"
+    },
+    {
+      "model": "splitter_ideal",
+      "port": "o3",
+      "va_model": "sax_splitter_ideal",
+      "va_port": "p2"
+    },
+    {
+      "model": "mmi1x2_ideal",
+      "port": "o1",
+      "va_model": "sax_mmi1x2_ideal",
+      "va_port": "p0"
+    },
+    {
+      "model": "mmi1x2_ideal",
+      "port": "o2",
+      "va_model": "sax_mmi1x2_ideal",
+      "va_port": "p1"
+    },
+    {
+      "model": "mmi1x2_ideal",
+      "port": "o3",
+      "va_model": "sax_mmi1x2_ideal",
+      "va_port": "p2"
+    },
+    {
+      "model": "mmi1x2",
+      "port": "o1",
+      "va_model": "sax_mmi1x2",
+      "va_port": "p0"
+    },
+    {
+      "model": "mmi1x2",
+      "port": "o2",
+      "va_model": "sax_mmi1x2",
+      "va_port": "p1"
+    },
+    {
+      "model": "mmi1x2",
+      "port": "o3",
+      "va_model": "sax_mmi1x2",
+      "va_port": "p2"
+    },
+    {
+      "model": "coupler_ideal",
+      "port": "o1",
+      "va_model": "sax_coupler_ideal",
+      "va_port": "p0"
+    },
+    {
+      "model": "coupler_ideal",
+      "port": "o2",
+      "va_model": "sax_coupler_ideal",
+      "va_port": "p1"
+    },
+    {
+      "model": "coupler_ideal",
+      "port": "o3",
+      "va_model": "sax_coupler_ideal",
+      "va_port": "p2"
+    },
+    {
+      "model": "coupler_ideal",
+      "port": "o4",
+      "va_model": "sax_coupler_ideal",
+      "va_port": "p3"
+    },
+    {
+      "model": "mmi2x2_ideal",
+      "port": "o1",
+      "va_model": "sax_mmi2x2_ideal",
+      "va_port": "p0"
+    },
+    {
+      "model": "mmi2x2_ideal",
+      "port": "o2",
+      "va_model": "sax_mmi2x2_ideal",
+      "va_port": "p1"
+    },
+    {
+      "model": "mmi2x2_ideal",
+      "port": "o3",
+      "va_model": "sax_mmi2x2_ideal",
+      "va_port": "p2"
+    },
+    {
+      "model": "mmi2x2_ideal",
+      "port": "o4",
+      "va_model": "sax_mmi2x2_ideal",
+      "va_port": "p3"
+    },
+    {
+      "model": "coupler",
+      "port": "o1",
+      "va_model": "sax_coupler",
+      "va_port": "p0"
+    },
+    {
+      "model": "coupler",
+      "port": "o2",
+      "va_model": "sax_coupler",
+      "va_port": "p1"
+    },
+    {
+      "model": "coupler",
+      "port": "o3",
+      "va_model": "sax_coupler",
+      "va_port": "p2"
+    },
+    {
+      "model": "coupler",
+      "port": "o4",
+      "va_model": "sax_coupler",
+      "va_port": "p3"
+    },
+    {
+      "model": "mmi2x2",
+      "port": "o1",
+      "va_model": "sax_mmi2x2",
+      "va_port": "p0"
+    },
+    {
+      "model": "mmi2x2",
+      "port": "o2",
+      "va_model": "sax_mmi2x2",
+      "va_port": "p1"
+    },
+    {
+      "model": "mmi2x2",
+      "port": "o3",
+      "va_model": "sax_mmi2x2",
+      "va_port": "p2"
+    },
+    {
+      "model": "mmi2x2",
+      "port": "o4",
+      "va_model": "sax_mmi2x2",
+      "va_port": "p3"
+    },
+    {
+      "model": "crossing_ideal",
+      "port": "o1",
+      "va_model": "sax_crossing_ideal",
+      "va_port": "p0"
+    },
+    {
+      "model": "crossing_ideal",
+      "port": "o2",
+      "va_model": "sax_crossing_ideal",
+      "va_port": "p1"
+    },
+    {
+      "model": "crossing_ideal",
+      "port": "o3",
+      "va_model": "sax_crossing_ideal",
+      "va_port": "p2"
+    },
+    {
+      "model": "crossing_ideal",
+      "port": "o4",
+      "va_model": "sax_crossing_ideal",
+      "va_port": "p3"
+    },
+    {
+      "model": "grating_coupler",
+      "port": "o1",
+      "va_model": "sax_grating_coupler",
+      "va_port": "p0"
+    },
+    {
+      "model": "grating_coupler",
+      "port": "o2",
+      "va_model": "sax_grating_coupler",
+      "va_port": "p1"
+    },
+    {
+      "model": "isolator",
+      "port": "o1",
+      "va_model": "sax_isolator",
+      "va_port": "p0"
+    },
+    {
+      "model": "isolator",
+      "port": "o2",
+      "va_model": "sax_isolator",
+      "va_port": "p1"
+    },
+    {
+      "model": "circulator",
+      "port": "o1",
+      "va_model": "sax_circulator",
+      "va_port": "p0"
+    },
+    {
+      "model": "circulator",
+      "port": "o2",
+      "va_model": "sax_circulator",
+      "va_port": "p1"
+    },
+    {
+      "model": "circulator",
+      "port": "o3",
+      "va_model": "sax_circulator",
+      "va_port": "p2"
+    },
+    {
+      "model": "reflector",
+      "port": "o1",
+      "va_model": "sax_reflector",
+      "va_port": "p0"
+    },
+    {
+      "model": "reflector",
+      "port": "o2",
+      "va_model": "sax_reflector",
+      "va_port": "p1"
+    },
+    {
+      "model": "mirror",
+      "port": "o1",
+      "va_model": "sax_mirror",
+      "va_port": "p0"
+    },
+    {
+      "model": "mirror",
+      "port": "o2",
+      "va_model": "sax_mirror",
+      "va_port": "p1"
+    },
+    {
+      "model": "terminator",
+      "port": "o1",
+      "va_model": "sax_terminator",
+      "va_port": "p0"
+    },
+    {
+      "model": "ideal_probe",
+      "port": "in",
+      "va_model": "sax_ideal_probe",
+      "va_port": "p0"
+    },
+    {
+      "model": "ideal_probe",
+      "port": "out",
+      "va_model": "sax_ideal_probe",
+      "va_port": "p1"
+    },
+    {
+      "model": "ideal_probe",
+      "port": "tap_fwd",
+      "va_model": "sax_ideal_probe",
+      "va_port": "p2"
+    },
+    {
+      "model": "ideal_probe",
+      "port": "tap_bwd",
+      "va_model": "sax_ideal_probe",
+      "va_port": "p3"
+    }
+  ],
+  "electrical_terminal_role": {
+    "schema": "gdsf-circuitsim.electrical-terminal-role/1",
+    "discipline": "electrical",
+    "potential_nature": "voltage",
+    "flow_nature": "current",
+    "terminal_role": "lumped_potential_flow",
+    "potential_reference": "shared_circuit_node_reference",
+    "flow_orientation": "positive_into_model",
+    "connection_rule": "shared_value_summed_contribution"
+  },
+  "optical_wave_convention": {
+    "schema": "gdsf-circuitsim.optical-wave-role/1",
+    "discipline": "optical",
+    "potential_nature": "optical_potential",
+    "flow_nature": "optical_flow",
+    "port_role": "bidirectional_single_mode",
+    "quadrature_order": [
+      "real",
+      "imaginary"
+    ],
+    "orientation": {
+      "incident": "toward_model",
+      "outgoing": "away_from_model"
+    },
+    "carrier": {
+      "frame": "single_frequency_complex_envelope",
+      "matching": "same_carrier_required",
+      "binding": "model_or_analysis_context"
+    },
+    "reference_plane": "named_model_terminal",
+    "wave_mapping": "real_reference_power_wave_v1",
+    "power_observable": "complex_magnitude_squared_watts",
+    "reference": {
+      "source": "per_port_parameter",
+      "slot_field": "optical_ports[].reference_slot",
+      "unit": "Ohm",
+      "domain": "finite_positive_real",
+      "shared_by_quadratures": true,
+      "meaning": "coordinate_normalization_not_modal_impedance"
+    }
+  },
+  "wave_coordinates": {
+    "potential": "U_i=sqrt(R_i)*(a_i+b_i)",
+    "flow": "J_i=(a_i-b_i)/sqrt(R_i)",
+    "quadratures": "independent real and imaginary coordinates",
+    "reference_unit": "Ohm",
+    "reference_domain": "finite positive real per complex optical port",
+    "reference_meaning": "coordinate normalization, not physical modal impedance or S-data renormalization",
+    "reference_plane": "at the named model terminal"
+  },
+  "provenance": {
+    "descriptor_sha256": "4730e829458adb7845a438d586432c537ae731d753731d704107aba5e546a21b",
+    "digest_scope": "canonical JSON excluding provenance",
+    "source": "packages/gpdk-va-models/catalog.json and declared VA disciplines",
+    "release": "source cohort gpdk 0.0.5; artifact release is separately qualified",
+    "producer": "gdsfactory/gpdk",
+    "compiler": "bound in the artifact manifest",
+    "artifacts": []
+  }
+}

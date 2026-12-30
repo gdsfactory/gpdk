@@ -141,11 +141,15 @@ class BaseModelsVa(unittest.TestCase):
             self.assertEqual(
                 generated_catalog.read_bytes(), (PACK / "catalog.json").read_bytes()
             )
+            self.assertNotIn(b"\r\n", generated_catalog.read_bytes())
             for name in generator.MODELS:
                 with self.subTest(model=name):
                     self.assertEqual(
                         (generated_sources / f"sax_{name}.va").read_bytes(),
                         (SOURCES / "photonics" / f"sax_{name}.va").read_bytes(),
+                    )
+                    self.assertNotIn(
+                        b"\r\n", (generated_sources / f"sax_{name}.va").read_bytes()
                     )
 
     @unittest.skipIf(os.name == "nt", "fixture executable uses a POSIX shebang")

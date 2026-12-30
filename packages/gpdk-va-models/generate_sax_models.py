@@ -421,10 +421,10 @@ def main():
     template = next(m for m in catalog["models"] if m["id"] == "attenuator")
     catalog["models"] = [m for m in catalog["models"] if not m["id"].startswith("sax_")]
     for name, model in MODELS.items():
-        (SOURCES / f"sax_{name}.va").write_text(source(name, model))
+        (SOURCES / f"sax_{name}.va").write_bytes(source(name, model).encode())
         catalog["models"].append(catalog_entry(name, model, template))
     catalog["version"] = "0.3.0"
-    CATALOG.write_text(json.dumps(catalog, indent=2) + "\n")
+    CATALOG.write_bytes((json.dumps(catalog, indent=2) + "\n").encode())
 
 
 if __name__ == "__main__":

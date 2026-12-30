@@ -134,16 +134,18 @@ def qualify(manifest, evidence, circulax=False):
     artifacts = metadata["artifacts"]
     if len(artifacts) != len(models) or {a["id"] for a in artifacts} != set(models):
         raise ValueError("verification requires the complete catalog exactly once")
+    if any(
+        artifact["target"] != BUILDER["native_target"]()
+        or artifact["abi"] != BUILDER["OSDI_ABI"]
+        for artifact in artifacts
+    ):
+        raise ValueError("verification requires native OSDI 0.5 artifacts")
+    convention = BUILDER["verify_pack_convention"](manifest, metadata, catalog)
     checked = []
     for artifact in artifacts:
         path = manifest.parent / artifact["path"]
         if not path.resolve().is_relative_to(manifest.parent):
             raise ValueError("artifact escapes pack directory")
-        if (
-            artifact["target"] != BUILDER["native_target"]()
-            or artifact["abi"] != BUILDER["OSDI_ABI"]
-        ):
-            raise ValueError("verification requires native OSDI 0.5 artifacts")
         if BUILDER["digest"](path) != artifact["sha256"]:
             raise ValueError("artifact checksum mismatch")
         model = models[artifact["id"]]
@@ -153,6 +155,8 @@ def qualify(manifest, evidence, circulax=False):
             model["descriptor"],
             len(model["ports"]),
             model.get("optical_port_references"),
+            model["id"],
+            convention,
         )
         checked.append(artifact["id"])
     receipt = {

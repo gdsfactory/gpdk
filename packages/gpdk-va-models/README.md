@@ -40,6 +40,66 @@ Descriptor names remain stable; the pack identity is
 `gpdk-generic-models@0.3.0`. The pack schema version is independent of the Python
 package version. GPDK and both model packages use matching release versions.
 
+## Published quantity convention
+
+GPDK publishes `quantity-convention.json` in both the Verilog-A and Python
+source packages. Its owner is `https://github.com/gdsfactory/gpdk`, its
+convention is `https://github.com/gdsfactory/gpdk/quantity-conventions/optical/1`,
+and its version is `1.0.0`. The optical potential and flow root identities are
+`https://github.com/gdsfactory/gpdk/quantities/optical-potential` and
+`https://github.com/gdsfactory/gpdk/quantities/optical-flow`, both at identity
+revision 1. The source declares a continuous optical discipline, potential
+`sqrt(W*Ohm)` with absolute tolerance `1e-12`, and flow `sqrt(W/Ohm)` with
+absolute tolerance `1e-13`. The descriptor names every physical terminal's
+potential unknown and flow row, including electrical terminals in mixed models.
+
+The electrical roots explicitly import a versioned standard electrical
+model-library descriptor. Its exact bytes are copied into
+`quantity-imports/standard-electrical.json` and pinned by SHA-256. This is a
+GPDK publisher choice, not a simulator name rule. Different providers connect
+only when they declare the same root identities and physical invariants.
+GPDK's `electrical_terminal_role` declares its external electrical terminals as
+real lumped potential/flow coordinates: Voltage relative to the shared circuit
+node reference, Current positive into the model, with shared potential and
+summed flow at a connection. It names the imported voltage/current roots and
+requires the continuous electrical discipline. The pinned compiler exports
+`DOMAIN_NOT_GIVEN` for its built-in electrical discipline; the exact
+source-owned, SHA-pinned companion supplies the continuous-domain assertion.
+No unit or name heuristic supplies that assertion for another artifact.
+
+Each optical complex port has real and imaginary terminal coordinates and one
+ordered `port_references[i]` slot. The descriptor maps the 19 Python SAX model
+ports to their Verilog-A counterparts and publishes the wave coordinates
+`U_i=sqrt(R_i)*(a_i+b_i)` and `J_i=(a_i-b_i)/sqrt(R_i)`. `R_i` is a finite
+positive real value in Ohms used for coordinate normalization. It is not a
+physical modal impedance, and changing it does not renormalize authored S data.
+The machine-readable `optical_wave_convention` role identifies the real/imaginary
+pair order, incident wave directed toward the model, outgoing wave directed away,
+the single-frequency complex-envelope carrier frame, a same-carrier connection
+requirement, the named-terminal reference plane and a per-port parameter source
+for the shared positive real reference. Its `real_reference_power_wave_v1`
+mapping means the formulas above and complex wave magnitude squared in watts.
+The role alone grants no particular analysis capability; a host still qualifies
+each model and analysis separately.
+Run `python packages/gpdk-va-models/generate_quantity_convention.py` after
+changing source terminals or disciplines; producer checks require the generated
+VA and Python descriptors to be byte-identical. Native pack qualification checks
+the compiled terminal natures, units, continuous domain and reference slots
+against the exact descriptor. The manifest binds descriptor, import, model
+coordinates, compiler, sources and binary hashes; archive and wheel checks
+preserve those bytes.
+
+The source-owned `legacy/0.0.3-x86_64-linux.json` profile pins the published
+0.0.3 Linux archive, manifest and all 35 artifact hashes. Its 22 optical
+models used `cl_optical_potential` and `cl_optical_flow`. The profile permits
+only qualified standalone connections within that exact old pack; it publishes
+no identity equivalence or migration to the new convention. An old/new optical
+connection must reject until a separately qualified GPDK migration is published.
+Run `python packages/gpdk-va-models/verify_legacy_profile.py PATH_TO_ARCHIVE`
+to verify the original release bytes. Other old platforms need their own exact
+profile and qualification. These source changes have not released a new pack or
+changed an installed consumer pin.
+
 ## Waveguide carrier dispersion
 
 `cl_waveguide` takes `neff` at the fixed reference `center_wavelength_nm`

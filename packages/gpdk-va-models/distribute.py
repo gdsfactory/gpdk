@@ -118,6 +118,7 @@ def package(
             "Linux artifacts require basic Circulax numerical verification"
         )
     catalog = json.loads((manifest.parent / "catalog.json").read_text())
+    BUILDER["verify_pack_convention"](manifest, metadata, catalog)
     if {a["id"] for a in artifacts} != {m["id"] for m in catalog["models"]} or len(
         artifacts
     ) != len(catalog["models"]):
@@ -140,11 +141,18 @@ def package(
             "manifest.json",
             "manifest.sha256",
             "catalog.json",
+            "quantity-convention.json",
+            "legacy/0.0.3-x86_64-linux.json",
             "LICENSE",
             "NOTICE",
             "photonic-NOTICE",
         ):
-            shutil.copy2(manifest.parent / name, stage / name)
+            destination = stage / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(manifest.parent / name, destination)
+        imported = metadata["quantity_imports"][0]["path"]
+        (stage / "quantity-imports").mkdir()
+        shutil.copy2(manifest.parent / imported, stage / imported)
         for artifact in artifacts:
             relative = artifact["path"]
             if (
