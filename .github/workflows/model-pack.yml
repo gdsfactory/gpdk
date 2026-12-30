@@ -93,7 +93,7 @@ jobs:
           python -m venv build/consumer
           python_path=build/consumer/bin/python
           if [[ "$RUNNER_OS" == Windows ]]; then python_path=build/consumer/Scripts/python.exe; fi
-          "$python_path" -m pip install --no-deps dist/*.whl
+          "$python_path" -m pip install dist/*.whl
           "$python_path" -I -c "import gpdk_va_models; path,pin=gpdk_va_models.manifest(); assert path.is_file(); assert len(pin)==64"
           "$python_path" -I packages/gpdk-va-models/check_installed_convention.py
       - name: Verify the lightweight installed layout and model-pack contract

@@ -92,3 +92,25 @@ electrical-role manifest and wheels above before claiming this cohort is
 qualified. The separate dated #478 record contains its public-facade results. Browser, macOS and Windows packs remain
 unqualified, and the new 0.0.5 wheels are unreleased. Publishing artifacts,
 changing consumer pins, and authorizing any commit remain separate decisions.
+
+## Windows checkout follow-up
+
+Draft PR #67's Windows preflight used a CRLF checkout for the Python descriptor,
+while the VA descriptor and catalog had Git-enforced LF. The SAX generator also
+used platform text writes, producing CRLF output against the LF catalog/source
+fixtures. The Python descriptor now has an explicit `eol=lf` Git attribute, and
+the SAX generator writes encoded bytes. Regression checks require LF output.
+All 36 producer tests pass locally after this change; Windows CI must rerun.
+The source descriptors, final manifest, archived pack and wheel hashes above
+remain unchanged.
+
+## Installed-wheel CI follow-up
+
+Draft PR #67's Linux job installed both model wheels with `pip install
+--no-deps`. This skipped the Python model wheel's declared `xarray>=2025.1`
+requirement, which the later `pip check` then rejected. The workflow now installs
+both wheels with their declared dependencies. In a fresh Python 3.12 virtual
+environment, installing the existing final wheels, running `pip check`, and
+running `check_installed_convention.py` passed with all 54 artifacts verified.
+No package dependency pins or published artifact bytes changed; Linux CI must
+rerun.

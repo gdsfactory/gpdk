@@ -2,3 +2,4 @@
 *.oas binary
 
 /packages/gpdk-va-models/** text eol=lf
+/packages/gpdk-py-models/src/gpdk_py_models/quantity-convention.json text eol=lf

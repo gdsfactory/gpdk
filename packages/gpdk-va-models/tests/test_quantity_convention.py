@@ -36,6 +36,7 @@ class QuantityConventionTests(unittest.TestCase):
             ROOT / "packages/gpdk-py-models/src/gpdk_py_models/quantity-convention.json"
         ).read_bytes()
         self.assertEqual(source, python)
+        self.assertNotIn(b"\r\n", source)
         descriptor = json.loads(source)
         self.assertEqual(descriptor, generator.build())
         body = {key: value for key, value in descriptor.items() if key != "provenance"}
