@@ -86,11 +86,11 @@
         ],
         "optical_coordinate_convention": null,
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "voltage",
           "voltage"
         ],
-        "row_kinds": [
+        "row_natures": [
           "current",
           "current"
         ],
@@ -509,7 +509,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -517,7 +517,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -624,7 +624,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -634,7 +634,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -807,7 +807,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -821,7 +821,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -919,13 +919,13 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
           "optical_potential"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -1019,7 +1019,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -1027,7 +1027,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -1115,11 +1115,11 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow"
         ],
@@ -1245,7 +1245,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -1259,7 +1259,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -1376,7 +1376,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -1386,7 +1386,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -1485,7 +1485,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -1493,7 +1493,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -1651,7 +1651,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -1661,7 +1661,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -1795,7 +1795,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -1806,7 +1806,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -1941,7 +1941,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -1952,7 +1952,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -2057,7 +2057,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -2065,7 +2065,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -2194,12 +2194,12 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "voltage"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "current"
@@ -2303,7 +2303,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -2313,7 +2313,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -2392,11 +2392,11 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow"
         ],
@@ -2555,7 +2555,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -2585,7 +2585,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -2725,7 +2725,7 @@
         ],
         "optical_coordinate_convention": "OpticalPotential=sqrt(r0)*(a+b), OpticalFlow=(a-b)/sqrt(r0); a,b in sqrt(W), r0 in Ohm; optical coordinates are not electrical pins",
         "derivative_scope": "local real F/Q at fixed supplied history; no trajectory or delay-history sensitivities",
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -2735,7 +2735,7 @@
           "optical_amplitude",
           "optical_amplitude"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
@@ -2807,12 +2807,12 @@
           "A",
           "V"
         ],
-        "variable_kinds": [
+        "variable_natures": [
           "voltage",
           "voltage",
           "current"
         ],
-        "row_kinds": [
+        "row_natures": [
           "current",
           "current",
           "voltage"
@@ -2879,13 +2879,13 @@
           "V",
           "A"
         ],
-        "variable_kinds": [
+        "variable_natures": [
           "voltage",
           "voltage",
           "current",
           "voltage"
         ],
-        "row_kinds": [
+        "row_natures": [
           "current",
           "current",
           "voltage",
@@ -2956,14 +2956,14 @@
           "A",
           "A"
         ],
-        "variable_kinds": [
+        "variable_natures": [
           "voltage",
           "voltage",
           "current",
           "voltage",
           "voltage"
         ],
-        "row_kinds": [
+        "row_natures": [
           "current",
           "current",
           "voltage",
@@ -3101,7 +3101,7 @@
           "A",
           "A"
         ],
-        "variable_kinds": [
+        "variable_natures": [
           "optical_potential",
           "optical_potential",
           "optical_potential",
@@ -3120,7 +3120,7 @@
           "voltage",
           "voltage"
         ],
-        "row_kinds": [
+        "row_natures": [
           "optical_flow",
           "optical_flow",
           "optical_flow",
