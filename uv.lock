@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -11,7 +11,7 @@ required-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-15T22:13:25.464214442Z"
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -1064,7 +1064,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.12,<2" },
     { name = "xarray", specifier = ">=2025.1" },
 ]
-provides-extras = ["jax", "active"]
+provides-extras = ["active", "jax"]
 
 [[package]]
 name = "gpdk-va-models"
@@ -2512,7 +2512,7 @@ name = "pexpect"
 version = "4.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "ptyprocess", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+    { name = "ptyprocess" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/42/92/cc564bf6381ff43ce1f4d06852fc19a2f11d180f23dc32d9588bee2f149d/pexpect-4.9.0.tar.gz", hash = "sha256:ee7d41123f3c9911050ea2c2dac107568dc43b2d3b0c7557a33212c398ead30f", size = 166450, upload-time = "2023-11-25T09:07:26.339Z" }
 wheels = [
@@ -2567,7 +2567,7 @@ wheels = [
 
 [[package]]
 name = "playdough"
-version = "0.6.6"
+version = "0.6.17"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cachetools" },
@@ -2577,10 +2577,10 @@ dependencies = [
     { name = "tqdm" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b7/6a/840de3f5be612fab8449d212c9c7b35ece97d2945b6dc3a2a44421b76592/playdough-0.6.6-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:d26c94b8fcd2b99cccaf15849dfe9e25a5ce1792b136754901a89ad72dd76d1e", size = 3950323, upload-time = "2026-11-26T00:52:44.349Z" },
-    { url = "https://files.pythonhosted.org/packages/57/53/c43fe183ba96658012b8117d98e6c399f86097c87bb0f488d5981fb52137/playdough-0.6.6-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:7a0df60121a4a12891662aa4a8ed763de718c5c60b7eac8d6258b04a59af7053", size = 21390226, upload-time = "2026-11-26T00:52:46.664Z" },
-    { url = "https://files.pythonhosted.org/packages/78/6b/8c15c39da6faaf3915da92f751fb45df29e686e5292af56e27fe8a5051e2/playdough-0.6.6-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:ba639e99f48353f9ceee51285ca3fc49bd0393efbe1c82153633a1e3522625cf", size = 22496513, upload-time = "2026-11-26T00:52:50.116Z" },
-    { url = "https://files.pythonhosted.org/packages/a3/4c/e30a3e37d5a8ee7cf8989fc80c7aaae49cb8a4f14595288aaa61f6e9ba7f/playdough-0.6.6-cp312-cp312-win_amd64.whl", hash = "sha256:60f94a22213a4aab561622c2ad636185f3b86b38e1e8fdb423dcf30fef3af1cc", size = 3322114, upload-time = "2026-11-26T00:52:52.547Z" },
+    { url = "https://files.pythonhosted.org/packages/67/cd/04547aef4847ad3b2fc8a4ca0188de0b6c677158ea5e03c673da381b5911/playdough-0.6.17-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:2285207e5598392ab168999e04cf94fdf4e3c872dc8f96cd0bb5a9348cf20d99", size = 5976333, upload-time = "2026-12-21T00:01:37.936Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/22/cd96c0e9c29b04f27b2983ffb481fdca3031a67d86d57a918f50796ae4a9/playdough-0.6.17-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:ee9b5d43dbfbbc6558c05f2f47a284adf64f14546ec39a80477406a7246d6fc2", size = 33411120, upload-time = "2026-12-21T00:01:40.485Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/34/77322b564c86f428e6c5503593aea7a3e9edbe72af3f1c8b3adeb4c3422f/playdough-0.6.17-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:a1a5a78d7d85d91b9a19374823ee8fe01b756933dbd1966f30fc6e56e7129666", size = 35140193, upload-time = "2026-12-21T00:01:43.494Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/9f/216413e4f6758e12331be80c79e89a8a2c2535c8080f1217e8aceb1ef256/playdough-0.6.17-cp312-cp312-win_amd64.whl", hash = "sha256:e775963a2a9ef8a5aaae18a92c3723c2fa6a9a23f07667a2a3319c49d8385af0", size = 5027593, upload-time = "2026-12-21T00:01:45.964Z" },
 ]
 
 [[package]]
@@ -2899,7 +2899,7 @@ name = "pyobjc-framework-cocoa"
 version = "13.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pyobjc-core", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+    { name = "pyobjc-core" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8d/f9/20f550e334092a7e762fc9a9e8214ea4750b622c08b594c20782910daa31/pyobjc_framework_cocoa-13.1.tar.gz", hash = "sha256:2f373dedbfffc236ed2f6278b45ea5f053940e621a486b2e9f4d23a06b06ba22", size = 3135708, upload-time = "2026-11-24T20:25:04.293Z" }
 wheels = [
