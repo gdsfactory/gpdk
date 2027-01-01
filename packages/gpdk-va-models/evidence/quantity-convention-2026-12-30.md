@@ -3,6 +3,11 @@
 > Superseded in part: the 0.0.3 legacy profile and its verifier described below
 > were later removed. The results are kept as recorded. Removing them changes the
 > builder source, so a rebuilt pack has a new manifest hash.
+>
+> Descriptor schema 2 later removed the list of terminals, and the imported standard
+> electrical descriptor gained nominal values, transient tolerances and its terminal
+> role. Both descriptor hashes below are therefore out of date, as is the statement that
+> changes are uncommitted. The compiled artifacts did not change.
 
 This is source and local Linux producer evidence for GPDK #66. It does not
 publish a release or change a downstream pin. The source checkout starts from

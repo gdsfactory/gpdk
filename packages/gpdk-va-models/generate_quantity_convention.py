@@ -18,13 +18,13 @@ OUTPUTS = (
     PACK / "quantity-convention.json",
     ROOT / "packages/gpdk-py-models/src/gpdk_py_models/quantity-convention.json",
 )
-SCHEMA = "gdsf-circuitsim.quantity-convention/1"
+SCHEMA = "gdsf-circuitsim.quantity-convention/2"
 OWNER = "https://github.com/gdsfactory/gpdk"
 CONVENTION = f"{OWNER}/quantity-conventions/optical/1"
 VERSION = "1.0.0"
 STANDARD_OWNER = "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard"
 STANDARD_CONVENTION = f"{STANDARD_OWNER}/quantity-conventions/electrical/1"
-STANDARD_SHA256 = "201b95e42688d584062f6d9614f313cf798f99566bb4e581999f5a5ff8a2f731"
+STANDARD_SHA256 = "6fd3cd448053b61af06cbff35f262ddbe05689a78254d53a945d713d598611b9"
 
 
 def canonical_bytes(value: dict) -> bytes:
@@ -42,37 +42,36 @@ def terminals(source: str, discipline: str) -> set[str]:
     }
 
 
+def terminal_disciplines(model: dict) -> dict[str, str]:
+    """Return the discipline that the source states for each catalog terminal."""
+    source = (SOURCES / model["source"]).read_text()
+    optical, electrical = (
+        terminals(source, discipline) for discipline in ("optical", "electrical")
+    )
+    if optical & electrical or not set(model["ports"]) <= optical | electrical:
+        raise ValueError(
+            f"{model['id']}: terminal discipline inventory differs from source"
+        )
+    return {
+        terminal: "optical" if terminal in optical else "electrical"
+        for terminal in model["ports"]
+    }
+
+
 def build() -> dict:
-    """Create the complete terminal mapping from published source declarations."""
+    """Publish the natures, disciplines, roles and optical ports of the sources.
+
+    The compiled artifacts state the terminals of each model and their natures.
+    """
     catalog = json.loads((PACK / "catalog.json").read_text())
-    coordinates = []
     optical_ports = []
     python_ports = []
     for model in catalog["models"]:
-        source = (SOURCES / model["source"]).read_text()
-        optical = terminals(source, "optical")
-        electrical = terminals(source, "electrical")
-        if optical & electrical or not set(model["ports"]) <= optical | electrical:
-            raise ValueError(
-                f"{model['id']}: terminal discipline inventory differs from source"
-            )
-        for terminal in model["ports"]:
-            discipline = "optical" if terminal in optical else "electrical"
-            unknown, row = (
-                ("optical_potential", "optical_flow")
-                if discipline == "optical"
-                else ("voltage", "current")
-            )
-            coordinates.append(
-                {
-                    "model": model["id"],
-                    "terminal": terminal,
-                    "discipline": discipline,
-                    "unknown": {"nature": unknown, "member": "potential"},
-                    "row": {"nature": row, "member": "flow"},
-                    "layout": "real",
-                }
-            )
+        optical = {
+            terminal
+            for terminal, discipline in terminal_disciplines(model).items()
+            if discipline == "optical"
+        }
         if not optical:
             continue
         pairs = []
@@ -170,7 +169,6 @@ def build() -> dict:
                 ("electrical", "voltage", "current"),
             )
         ],
-        "coordinates": coordinates,
         "imports": [
             {
                 "owner": STANDARD_OWNER,

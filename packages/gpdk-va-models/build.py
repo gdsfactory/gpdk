@@ -228,7 +228,8 @@ def source_convention() -> tuple[dict, str]:
         d for d in imported["disciplines"] if d["key"] == electrical_role["discipline"]
     )
     if (
-        local_discipline != imported_discipline
+        electrical_role != imported["electrical_terminal_role"]
+        or local_discipline != imported_discipline
         or any(
             electrical_role[field] != local_discipline[key]
             for field, key in (
@@ -244,7 +245,7 @@ def source_convention() -> tuple[dict, str]:
 
 
 def verify_pack_convention(manifest: Path, metadata: dict, catalog: dict) -> dict:
-    """Check exact source/pack bytes and every model's coordinate keys."""
+    """Check exact source/pack bytes, the catalog and the model inventory."""
     convention, sha256 = source_convention()
     entry = metadata["quantity_convention"]
     if (
@@ -273,40 +274,34 @@ def verify_pack_convention(manifest: Path, metadata: dict, catalog: dict) -> dic
         != (PACK / imported[0]["path"]).read_bytes()
     ):
         raise ValueError("pack quantity import differs from exact source identity")
-    keys = {model["id"]: [] for model in catalog["models"]}
-    for coordinate in convention["coordinates"]:
-        keys[coordinate["model"]].append(coordinate["terminal"])
-    bindings = {model["id"]: model for model in metadata["models"]}
-    if (
-        len(bindings) != len(metadata["models"])
-        or set(bindings) != set(keys)
-        or any(
-            keys[model["id"]] != model["ports"]
-            or bindings[model["id"]]["quantity_coordinates"] != model["ports"]
-            for model in catalog["models"]
-        )
+    if catalog != json.loads((PACK / "catalog.json").read_text()):
+        raise ValueError("pack catalog differs from source")
+    if sorted(model["id"] for model in metadata["models"]) != sorted(
+        model["id"] for model in catalog["models"]
     ):
-        raise ValueError("pack quantity coordinate inventory differs from source")
+        raise ValueError("pack model inventory differs from source")
     return convention
 
 
 def validate_quantity_metadata(
-    library: ctypes.CDLL, model: Descriptor, model_id: str, convention: dict
+    library: ctypes.CDLL, model: Descriptor, entry: dict, convention: dict
 ) -> None:
-    """Check compiled terminal natures and typed discipline declarations."""
+    """Check that compiled terminals have the natures of their source disciplines.
+
+    Consumers take the terminals from the artifact, so each compiled pair of natures
+    must select the discipline that the source states.
+    """
+    model_id = entry["id"]
+    generator = runpy.run_path(str(PACK / "generate_quantity_convention.py"))
+    terminals = generator["terminal_disciplines"](entry)
     nature_count = ctypes.c_uint32.in_dll(library, "OSDI_NATURES_LEN").value
     discipline_count = ctypes.c_uint32.in_dll(library, "OSDI_DISCIPLINES_LEN").value
     attribute_count = ctypes.c_uint32.in_dll(library, "OSDI_ATTRIBUTES_LEN").value
     natures = (Nature * nature_count).in_dll(library, "OSDI_NATURES")
     disciplines = (Discipline * discipline_count).in_dll(library, "OSDI_DISCIPLINES")
     attributes = (Attribute * attribute_count).in_dll(library, "OSDI_ATTRIBUTES")
-    declared = [
-        coordinate
-        for coordinate in convention["coordinates"]
-        if coordinate["model"] == model_id
-    ]
     if (
-        model.terminals != len(declared)
+        model.terminals != len(terminals)
         or not model.node_ptr
         or not model.unknown_nature
         or not model.residual_nature
@@ -328,10 +323,11 @@ def validate_quantity_metadata(
         raise ValueError(f"{model_id}: missing compiled base nature")
 
     declared_natures = {nature["key"]: nature for nature in convention["natures"]}
-    for index, coordinate in enumerate(declared):
+    declared_disciplines = {d["key"]: d for d in convention["disciplines"]}
+    for index, (terminal, key) in enumerate(terminals.items()):
         node = model.node_ptr[index]
-        expected_unknown = declared_natures[coordinate["unknown"]["nature"]]
-        expected_row = declared_natures[coordinate["row"]["nature"]]
+        expected_unknown = declared_natures[declared_disciplines[key]["potential"]]
+        expected_row = declared_natures[declared_disciplines[key]["flow"]]
         actual = (
             node.name.decode(),
             base(model.unknown_nature[index]).name.decode(),
@@ -340,7 +336,7 @@ def validate_quantity_metadata(
             node.residual_units.decode(),
         )
         wanted = (
-            coordinate["terminal"],
+            terminal,
             expected_unknown["name"],
             expected_row["name"],
             expected_unknown["unit"],
@@ -352,7 +348,7 @@ def validate_quantity_metadata(
             )
 
     electrical_role = convention["electrical_terminal_role"]
-    if any(c["discipline"] == electrical_role["discipline"] for c in declared):
+    if electrical_role["discipline"] in terminals.values():
         electrical = [
             discipline
             for discipline in disciplines
@@ -374,7 +370,7 @@ def validate_quantity_metadata(
         # without that companion declaration.
 
     role = convention["optical_wave_convention"]
-    if any(c["discipline"] == role["discipline"] for c in declared):
+    if role["discipline"] in terminals.values():
         optical = [
             discipline
             for discipline in disciplines
@@ -411,15 +407,11 @@ def validate_quantity_metadata(
                 )
 
 
-def validate_artifact(
-    path: Path,
-    descriptor: str,
-    terminals: int,
-    optical_references: list[str] | None = None,
-    model_id: str | None = None,
-    convention: dict | None = None,
-) -> None:
-    """Inspect trusted compiler output only, after checking the ABI version."""
+def validate_artifact(path: Path, entry: dict, convention: dict) -> None:
+    """Inspect trusted compiler output only, after checking the ABI version.
+
+    ``entry`` is the model's catalog entry.
+    """
     library = ctypes.CDLL(str(path.resolve()))
     version = tuple(
         ctypes.c_uint32.in_dll(library, f"OSDI_VERSION_{v}").value
@@ -438,17 +430,12 @@ def validate_artifact(
         raise ValueError(f"{path}: expected one independently compiled descriptor")
 
     model = Descriptor.in_dll(library, "OSDI_DESCRIPTORS")
-    if model.name.decode() != descriptor or model.terminals != terminals:
+    if model.name.decode() != entry["descriptor"] or model.terminals != len(
+        entry["ports"]
+    ):
         raise ValueError(f"{path}: descriptor or port count mismatch")
-    if model_id is None or convention is None:
-        if (
-            optical_references is not None
-            or model_id is not None
-            or convention is not None
-        ):
-            raise ValueError("quantity convention and model ID are required together")
-    else:
-        validate_quantity_metadata(library, model, model_id, convention)
+    validate_quantity_metadata(library, model, entry, convention)
+    optical_references = entry.get("optical_port_references")
     if optical_references is None:
         return
 
@@ -547,11 +534,6 @@ def build(
         )
     catalog = json.loads((PACK / "catalog.json").read_text())
     convention, convention_sha256 = source_convention()
-    coordinate_keys = {model["id"]: [] for model in catalog["models"]}
-    for coordinate in convention["coordinates"]:
-        coordinate_keys[coordinate["model"]].append(coordinate["terminal"])
-    if any(coordinate_keys[m["id"]] != m["ports"] for m in catalog["models"]):
-        raise ValueError("quantity convention must cover every catalog terminal")
     declared = {m["source"] for m in catalog["models"]}
     actual = {s.relative_to(SOURCES).as_posix() for s in SOURCES.glob("*/*.va")}
     if declared != actual:
@@ -593,22 +575,8 @@ def build(
                         str(Path(__file__).resolve()),
                         "--inspect",
                         str(artifact),
-                        "--descriptor",
-                        model["descriptor"],
-                        "--terminals",
-                        str(len(model["ports"])),
-                        *(
-                            [
-                                "--optical-references",
-                                json.dumps(model["optical_port_references"]),
-                            ]
-                            if "optical_port_references" in model
-                            else []
-                        ),
                         "--model-id",
                         model["id"],
-                        "--quantity-convention",
-                        str(PACK / "quantity-convention.json"),
                     ],
                     check=True,
                     env=env,
@@ -640,7 +608,6 @@ def build(
                         if "optical_role" in model
                         else {}
                     ),
-                    "quantity_coordinates": coordinate_keys[model["id"]],
                 }
             )
             commands.append(
@@ -718,11 +685,7 @@ def main() -> None:
     """Build with explicit tools or inspect one newly compiled artifact."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inspect", type=Path, help=argparse.SUPPRESS)
-    parser.add_argument("--descriptor", help=argparse.SUPPRESS)
-    parser.add_argument("--terminals", type=int, help=argparse.SUPPRESS)
-    parser.add_argument("--optical-references", help=argparse.SUPPRESS)
     parser.add_argument("--model-id", help=argparse.SUPPRESS)
-    parser.add_argument("--quantity-convention", type=Path, help=argparse.SUPPRESS)
     parser.add_argument(
         "--openvaf",
         type=Path,
@@ -744,16 +707,9 @@ def main() -> None:
     )
     args = parser.parse_args()
     if args.inspect:
-        validate_artifact(
-            args.inspect,
-            args.descriptor,
-            args.terminals,
-            json.loads(args.optical_references) if args.optical_references else None,
-            args.model_id,
-            json.loads(args.quantity_convention.read_text())
-            if args.quantity_convention
-            else None,
-        )
+        catalog = json.loads((PACK / "catalog.json").read_text())
+        entry = next(m for m in catalog["models"] if m["id"] == args.model_id)
+        validate_artifact(args.inspect, entry, source_convention()[0])
         return
     if args.openvaf is None or args.output is None:
         parser.error("--openvaf and --output are required")

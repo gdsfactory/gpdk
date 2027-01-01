@@ -49,10 +49,10 @@ supplied by Circulax at simulation time.
 
 GPDK also publishes the versioned [quantity convention](../packages/gpdk-va-models/README.md#published-quantity-convention)
 beside both VA and Python sources. It declares stable optical root identities,
-potential/flow placement, every catalog terminal coordinate, per-port reference
-roles and the SAX-to-VA port mapping. The simulator validates those declarations
-against compiled metadata and connects providers by declared identity and
-physical invariants. Packs from 0.0.3 and earlier carry no declaration and are
+potential/flow placement, per-port reference roles and the SAX-to-VA port mapping.
+The simulator takes each model's terminals from its compiled artifact, validates them
+against those declarations, and connects providers by declared identity and physical
+invariants. Packs from 0.0.3 and earlier carry no declaration and are
 not supported.
 The descriptor also gives GPDK's electrical terminals an explicit typed role:
 real Voltage potential relative to the shared circuit reference and Current

@@ -34,8 +34,8 @@ source examples outside the production binary catalog. Circulax is the
 verification host for them. Adding sources/includes changes the source-closure pin; published artifact wheels
 still require fresh qualification against that closure.
 
-The manifest describes each OSDI 0.5 binary, its descriptor, terminals,
-parameters, target and checksum. A simulator can load these files directly.
+The manifest describes each OSDI 0.5 binary: its descriptor name, target and
+checksum. The catalog lists its ports and parameters. A simulator can load these files directly.
 Descriptor names remain stable; the pack identity is
 `gpdk-generic-models@0.3.0`. The pack schema version is independent of the Python
 package version. GPDK and both model packages use matching release versions.
@@ -50,8 +50,14 @@ and its version is `1.0.0`. The optical potential and flow root identities are
 `https://github.com/gdsfactory/gpdk/quantities/optical-flow`, both at identity
 revision 1. The source declares a continuous optical discipline, potential
 `sqrt(W*Ohm)` with absolute tolerance `1e-12`, and flow `sqrt(W/Ohm)` with
-absolute tolerance `1e-13`. The descriptor names every physical terminal's
-potential unknown and flow row, including electrical terminals in mixed models.
+absolute tolerance `1e-13`.
+
+The descriptor does not list the terminals of the compiled models. Each artifact
+already states its terminals and their potential and flow natures. A consumer looks up
+each base nature by its `name` in the descriptor, in that artifact only, and the
+discipline with both natures is the terminal's discipline. The producer checks that this
+gives the discipline that the source states. Consumers that read schema 1, which listed
+each terminal, must be updated to schema 2.
 
 The electrical roots explicitly import a versioned standard electrical
 model-library descriptor. Its exact bytes are copied into
@@ -85,9 +91,8 @@ Run `python packages/gpdk-va-models/generate_quantity_convention.py` after
 changing source terminals or disciplines; producer checks require the generated
 VA and Python descriptors to be byte-identical. Native pack qualification checks
 the compiled terminal natures, units, continuous domain and reference slots
-against the exact descriptor. The manifest binds descriptor, import, model
-coordinates, compiler, sources and binary hashes; archive and wheel checks
-preserve those bytes.
+against the source and the exact descriptor. The manifest binds descriptor, import,
+compiler, sources and binary hashes; archive and wheel checks preserve those bytes.
 
 Packs published before this convention, including 0.0.3, are not supported by
 consumers that require declared quantities.

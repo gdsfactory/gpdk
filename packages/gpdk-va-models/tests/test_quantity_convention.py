@@ -46,23 +46,36 @@ class QuantityConventionTests(unittest.TestCase):
             builder.source_convention()[1], hashlib.sha256(source).hexdigest()
         )
 
-    def test_every_terminal_and_optical_reference_has_one_declared_coordinate(self):
-        """Map every catalog terminal and ordered optical reference once."""
+    def test_sources_declare_every_terminal_and_optical_reference_once(self):
+        """Cover every optical terminal with one port; artifacts state terminals."""
         descriptor, _ = builder.source_convention()
         catalog = json.loads((PACK / "catalog.json").read_text())
-        coordinates = descriptor["coordinates"]
+        self.assertNotIn("coordinates", descriptor)
+        # Consumers find the discipline by the two nature names.
+        names = [nature["name"] for nature in descriptor["natures"]]
+        self.assertEqual(len(set(names)), len(names))
+        pairs = [(d["potential"], d["flow"]) for d in descriptor["disciplines"]]
+        self.assertEqual(len(set(pairs)), len(pairs))
+        role = descriptor["optical_wave_convention"]
+        declared = {d["key"] for d in descriptor["disciplines"]}
         ports = descriptor["optical_ports"]
-        self.assertEqual(
-            len(coordinates), sum(len(m["ports"]) for m in catalog["models"])
-        )
-        self.assertEqual(
-            len({(c["model"], c["terminal"]) for c in coordinates}), len(coordinates)
-        )
         for model in catalog["models"]:
             with self.subTest(model=model["id"]):
+                disciplines = generator.terminal_disciplines(model)
+                self.assertEqual(list(disciplines), model["ports"])
+                self.assertLessEqual(set(disciplines.values()), declared)
                 self.assertEqual(
-                    [c["terminal"] for c in coordinates if c["model"] == model["id"]],
-                    model["ports"],
+                    sorted(
+                        terminal
+                        for port in ports
+                        if port["model"] == model["id"]
+                        for terminal in (port["real"], port["imaginary"])
+                    ),
+                    sorted(
+                        terminal
+                        for terminal, discipline in disciplines.items()
+                        if discipline == role["discipline"]
+                    ),
                 )
                 self.assertEqual(
                     [p["reference_slot"] for p in ports if p["model"] == model["id"]],
@@ -103,18 +116,11 @@ class QuantityConventionTests(unittest.TestCase):
                 "meaning": "coordinate_normalization_not_modal_impedance",
             },
         )
-        coordinate_keys = {
-            (coordinate["model"], coordinate["terminal"]): coordinate
-            for coordinate in descriptor["coordinates"]
-        }
-        for port in descriptor["optical_ports"]:
-            for terminal in (port["real"], port["imaginary"]):
-                coordinate = coordinate_keys[(port["model"], terminal)]
-                self.assertEqual(coordinate["discipline"], role["discipline"])
-                self.assertEqual(
-                    coordinate["unknown"]["nature"], role["potential_nature"]
-                )
-                self.assertEqual(coordinate["row"]["nature"], role["flow_nature"])
+        discipline = next(
+            d for d in descriptor["disciplines"] if d["key"] == role["discipline"]
+        )
+        self.assertEqual(discipline["potential"], role["potential_nature"])
+        self.assertEqual(discipline["flow"], role["flow_nature"])
 
     def test_typed_electrical_role_uses_exact_imported_roots(self):
         """Ensure electrical identities and invariants match the pinned import."""
@@ -146,31 +152,9 @@ class QuantityConventionTests(unittest.TestCase):
             if nature["key"] in (role["potential_nature"], role["flow_nature"]):
                 for field in ("identity", "identity_revision", "unit"):
                     self.assertEqual(nature[field], roots[nature["key"]][field])
-        electrical = [
-            c
-            for c in descriptor["coordinates"]
-            if c["discipline"] == role["discipline"]
-        ]
-        self.assertTrue(electrical)
-        for coordinate in electrical:
-            self.assertEqual(coordinate["layout"], "real")
-            self.assertEqual(
-                coordinate["unknown"],
-                {
-                    "nature": role["potential_nature"],
-                    "member": "potential",
-                },
-            )
-            self.assertEqual(
-                coordinate["row"],
-                {
-                    "nature": role["flow_nature"],
-                    "member": "flow",
-                },
-            )
 
-    def test_pack_rejects_descriptor_import_and_coordinate_changes(self):
-        """Reject altered convention bytes and coordinate inventories."""
+    def test_pack_rejects_descriptor_import_and_inventory_changes(self):
+        """Reject altered convention bytes and model inventories."""
         descriptor, sha = builder.source_convention()
         catalog = json.loads((PACK / "catalog.json").read_text())
         with tempfile.TemporaryDirectory() as temporary:
@@ -196,20 +180,21 @@ class QuantityConventionTests(unittest.TestCase):
                         "sha256": descriptor["imports"][0]["sha256"],
                     }
                 ],
-                "models": [
-                    {"id": model["id"], "quantity_coordinates": model["ports"]}
-                    for model in catalog["models"]
-                ],
+                "models": [{"id": model["id"]} for model in catalog["models"]],
             }
             path = pack / "manifest.json"
             builder.verify_pack_convention(path, metadata, catalog)
+            edited = copy.deepcopy(catalog)
+            edited["models"][0]["ports"].reverse()
+            with self.assertRaisesRegex(ValueError, "pack catalog"):
+                builder.verify_pack_convention(path, metadata, edited)
             changed = copy.deepcopy(metadata)
-            changed["models"][0]["quantity_coordinates"] = []
-            with self.assertRaisesRegex(ValueError, "coordinate inventory"):
+            changed["models"].pop()
+            with self.assertRaisesRegex(ValueError, "model inventory"):
                 builder.verify_pack_convention(path, changed, catalog)
             changed = copy.deepcopy(metadata)
             changed["models"].append(copy.deepcopy(changed["models"][0]))
-            with self.assertRaisesRegex(ValueError, "coordinate inventory"):
+            with self.assertRaisesRegex(ValueError, "model inventory"):
                 builder.verify_pack_convention(path, changed, catalog)
             descriptor_path = pack / "quantity-convention.json"
             descriptor_path.write_bytes(descriptor_path.read_bytes() + b" ")
