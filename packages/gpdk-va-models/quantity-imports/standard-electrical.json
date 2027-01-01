@@ -1,5 +1,5 @@
 {
-  "schema": "gdsf-circuitsim.quantity-convention/1",
+  "schema": "gdsf-circuitsim.quantity-convention/2",
   "owner": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard",
   "convention": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard/quantity-conventions/electrical/1",
   "version": "1.0.0",
@@ -10,7 +10,9 @@
       "identity": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard/quantities/voltage",
       "identity_revision": 1,
       "unit": "V",
-      "abstol": 1e-11
+      "abstol": 1e-11,
+      "nominal": 1.0,
+      "time_abstol": 1e-06
     },
     {
       "key": "current",
@@ -18,7 +20,9 @@
       "identity": "https://github.com/doplaydo/gdsf-circuitsim/model-libraries/standard/quantities/current",
       "identity_revision": 1,
       "unit": "A",
-      "abstol": 1e-13
+      "abstol": 1e-13,
+      "nominal": 0.01,
+      "time_abstol": 1e-12
     }
   ],
   "disciplines": [
@@ -31,12 +35,21 @@
       "connection_rule": "shared_value_summed_contribution"
     }
   ],
-  "coordinates": [],
+  "electrical_terminal_role": {
+    "schema": "gdsf-circuitsim.electrical-terminal-role/1",
+    "discipline": "electrical",
+    "potential_nature": "voltage",
+    "flow_nature": "current",
+    "terminal_role": "lumped_potential_flow",
+    "potential_reference": "shared_circuit_node_reference",
+    "flow_orientation": "positive_into_model",
+    "connection_rule": "shared_value_summed_contribution"
+  },
   "provenance": {
     "source": "model-libraries/standard/quantity-convention.json",
     "release": "1.0.0",
     "producer": "GDSF CircuitSim standard model library",
-    "descriptor_sha256": "bae3cb4425ed7db28043e5c7fa368cc1ad3f6003c03bf3b7549e4c3a0990e267",
+    "descriptor_sha256": "c38af01f31672105e77781453e1918e1dedc246fc72091a5fcace790b86bddb6",
     "digest_scope": "canonical JSON excluding provenance"
   }
 }

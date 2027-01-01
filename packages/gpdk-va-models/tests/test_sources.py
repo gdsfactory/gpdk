@@ -262,7 +262,7 @@ class BaseModelsVa(unittest.TestCase):
                     ValueError, "incompatible OSDI descriptor layout"
                 ),
             ):
-                builder.validate_artifact(Path("model.osdi"), "not_read", 2)
+                builder.validate_artifact(Path("model.osdi"), {}, {})
 
     def test_native_target_matches_rust_platform_names(self):
         """Normalize platform names to the public loader contract."""

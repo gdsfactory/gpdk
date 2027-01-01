@@ -150,14 +150,7 @@ def qualify(manifest, evidence, circulax=False):
             raise ValueError("artifact checksum mismatch")
         model = models[artifact["id"]]
         BUILDER["validate_binary"](path, artifact["target"])
-        BUILDER["validate_artifact"](
-            path,
-            model["descriptor"],
-            len(model["ports"]),
-            model.get("optical_port_references"),
-            model["id"],
-            convention,
-        )
+        BUILDER["validate_artifact"](path, model, convention)
         checked.append(artifact["id"])
     receipt = {
         "schema_version": 1,
