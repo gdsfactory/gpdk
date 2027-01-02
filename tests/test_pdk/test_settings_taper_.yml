@@ -1,11 +1,9 @@
-info:
-  length: 10
-  width1: 0.5
-  width2: 0.5
-name: taper_L10_W0p5_WNone_LNone_PNone_WTPTrue_CSstrip_PNo1_o_08b35698
+info: {}
+name: taper_L10_W0p5_W0_L_PNo_8c398d70
 settings:
   cross_section: strip
-  length: 10
+  layer: ''
+  length: 10.0
   port_names:
   - o1
   - o2
@@ -13,5 +11,6 @@ settings:
   - optical
   - optical
   width1: 0.5
+  width2: 0.0
   with_bbox: true
   with_two_ports: true

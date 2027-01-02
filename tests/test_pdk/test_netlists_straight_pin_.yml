@@ -1,22 +1,55 @@
+connections:
+  straight_L480_N2_CSpin__e521fb3a_0_0,o1: taper_strip_to_ridge_L1_20ee6774_-10000_0_M,o2
+  straight_L480_N2_CSpin__e521fb3a_0_0,o2: taper_strip_to_ridge_L1_20ee6774_490000_0_A180_M,o2
 instances:
-  straight:
-    component: straight
-    info:
-      length: 480
-      route_info_length: 480
-      route_info_pin_length: 480
-      route_info_type: pin
-      route_info_weight: 480
-      width: 0.5
+  straight_L480_N2_CSpin__e521fb3a_0_0:
+    component: gpdk.cells.waveguides.straight
     settings:
-      cross_section: pin
+      cross_section:
+        definition: gdsfactory.cross_section.pn_junction.pin
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          bbox_offsets_via_stack1:
+          - 0
+          - -0.2
+          bbox_offsets_via_stack2:
+          - 0
+          - -0.2
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          layer_slab: SLAB90
+          layer_via: null
+          layers_via_stack1:
+          - PPP
+          layers_via_stack2:
+          - NPP
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          slab_gap: -0.2
+          via_offsets: null
+          via_stack_gap: 0.55
+          via_stack_width: 9
+          via_width: 1
+          width: 0.5
       length: 480
       npoints: 2
+      port_type: null
       width: null
-  taper_strip_to_ridge:
-    component: taper_strip_to_ridge
-    info:
-      length: 10
+  taper_strip_to_ridge_L1_20ee6774_-10000_0_M:
+    component: gpdk.cells.tapers.taper_strip_to_ridge
     settings:
       cross_section: strip
       layer_slab: SLAB90
@@ -28,10 +61,8 @@ instances:
       w_slab2: 6
       width1: 0.5
       width2: 0.5
-  taper_strip_to_ridge2:
-    component: taper_strip_to_ridge
-    info:
-      length: 10
+  taper_strip_to_ridge_L1_20ee6774_490000_0_A180_M:
+    component: gpdk.cells.tapers.taper_strip_to_ridge
     settings:
       cross_section: strip
       layer_slab: SLAB90
@@ -43,103 +74,50 @@ instances:
       w_slab2: 6
       width1: 0.5
       width2: 0.5
-  via_stack_slab_m3:
-    component: via_stack_slab_m3
-    info:
-      xsize: 480
-      ysize: 10
+  via_stack_slab_m3_S480_10_240000_-6000:
+    component: gpdk.cells.vias.via_stack_slab_m3
     settings:
-      correct_size: false
-      layer_offsets: null
-      layer_to_port_orientations: null
-      layers:
-      - SLAB90
-      - M1
-      - M2
-      - MTOP
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
       size:
       - 480
       - 10
-      slot_horizontal: false
-      slot_vertical: false
-      vias:
-      - viac
-      - via1
-      - via2
-      - null
-  via_stack_slab_m3_2:
-    component: via_stack_slab_m3
-    info:
-      xsize: 480
-      ysize: 10
+  via_stack_slab_m3_S480_10_240000_6000:
+    component: gpdk.cells.vias.via_stack_slab_m3
     settings:
-      correct_size: false
-      layer_offsets: null
-      layer_to_port_orientations: null
-      layers:
-      - SLAB90
-      - M1
-      - M2
-      - MTOP
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
       size:
       - 480
       - 10
-      slot_horizontal: false
-      slot_vertical: false
-      vias:
-      - viac
-      - via1
-      - via2
-      - null
 nets:
-- p1: straight,o1
-  p2: taper_strip_to_ridge,o2
-- p1: straight,o2
-  p2: taper_strip_to_ridge2,o2
+- p1: straight_L480_N2_CSpin__e521fb3a_0_0,o1
+  p2: taper_strip_to_ridge_L1_20ee6774_-10000_0_M,o2
+- p1: straight_L480_N2_CSpin__e521fb3a_0_0,o2
+  p2: taper_strip_to_ridge_L1_20ee6774_490000_0_A180_M,o2
 placements:
-  straight:
-    mirror: false
-    rotation: 0
+  straight_L480_N2_CSpin__e521fb3a_0_0:
+    x: 0.2
+    y: 0
+  taper_strip_to_ridge_L1_20ee6774_-10000_0_M:
+    mirror: true
     x: 0
     y: 0
-  taper_strip_to_ridge:
-    mirror: false
-    rotation: 0
-    x: -10
-    y: 0
-  taper_strip_to_ridge2:
-    mirror: false
+  taper_strip_to_ridge_L1_20ee6774_490000_0_A180_M:
+    mirror: true
     rotation: 180
-    x: 490
+    x: 0.6
     y: 0
-  via_stack_slab_m3:
-    mirror: false
-    rotation: 0
-    x: 240
-    y: -6
-  via_stack_slab_m3_2:
-    mirror: false
-    rotation: 0
-    x: 240
-    y: 6
+  via_stack_slab_m3_S480_10_240000_-6000:
+    x: 0.4
+    y: 0
+  via_stack_slab_m3_S480_10_240000_6000:
+    x: 0.4
+    y: 0.16
 ports:
-  bot_e1: via_stack_slab_m3,e1
-  bot_e2: via_stack_slab_m3,e2
-  bot_e3: via_stack_slab_m3,e3
-  bot_e4: via_stack_slab_m3,e4
-  o1: taper_strip_to_ridge,o1
-  o2: taper_strip_to_ridge2,o1
-  top_e1: via_stack_slab_m3_2,e1
-  top_e2: via_stack_slab_m3_2,e2
-  top_e3: via_stack_slab_m3_2,e3
-  top_e4: via_stack_slab_m3_2,e4
+  bot_e1: via_stack_slab_m3_S480_10_240000_-6000,e1
+  bot_e2: via_stack_slab_m3_S480_10_240000_-6000,e2
+  bot_e3: via_stack_slab_m3_S480_10_240000_-6000,e3
+  bot_e4: via_stack_slab_m3_S480_10_240000_-6000,e4
+  o1: taper_strip_to_ridge_L1_20ee6774_-10000_0_M,o1
+  o2: taper_strip_to_ridge_L1_20ee6774_490000_0_A180_M,o1
+  top_e1: via_stack_slab_m3_S480_10_240000_6000,e1
+  top_e2: via_stack_slab_m3_S480_10_240000_6000,e2
+  top_e3: via_stack_slab_m3_S480_10_240000_6000,e3
+  top_e4: via_stack_slab_m3_S480_10_240000_6000,e4

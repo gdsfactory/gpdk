@@ -1,12 +1,12 @@
 info: {}
-name: bolometer_AW20_AL20_LW0p5_LL15_NL4_PW5_PL5_LWG_PTelectrical
+name: bolometer_AW20_AL20_LW0_ff4c2a3b
 settings:
-  absorber_length: 20
-  absorber_width: 20
+  absorber_length: 20.0
+  absorber_width: 20.0
   layer: WG
-  leg_length: 15
+  leg_length: 15.0
   leg_width: 0.5
   n_legs: 4
-  pad_length: 5
-  pad_width: 5
+  pad_length: 5.0
+  pad_width: 5.0
   port_type: electrical

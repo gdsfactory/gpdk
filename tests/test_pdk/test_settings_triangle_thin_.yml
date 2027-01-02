@@ -2,7 +2,7 @@ info: {}
 name: triangle_thin_X2_X0p2_Y5_Y0_LWG
 settings:
   layer: WG
-  x: 2
+  x: 2.0
   xtop: 0.2
-  y: 5
-  ybot: 0
+  y: 5.0
+  ybot: 0.0

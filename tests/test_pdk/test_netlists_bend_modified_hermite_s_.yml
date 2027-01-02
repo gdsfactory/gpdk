@@ -1,13 +1,33 @@
+connections:
+  bend_modified_hermite_R_8e34d68a_0_0,o2: bend_modified_hermite_R_8e34d68a_0_30000_A270_M,o1
 instances:
-  bend_modified_hermite:
-    component: bend_modified_hermite
-    info:
-      length: 24.073
-      min_bend_radius: 11.932
+  bend_modified_hermite_R_8e34d68a_0_0:
+    component: gpdk.cells.bends.bend_modified_hermite
     settings:
       allow_min_radius_violation: false
       angle: 90
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       inner_tangent_magnitude: 26.5
       layer: null
       npoints: 100
@@ -17,15 +37,33 @@ instances:
       radius: 15
       width1: null
       width2: null
-  bend_modified_hermite2:
-    component: bend_modified_hermite
-    info:
-      length: 24.073
-      min_bend_radius: 11.932
+  bend_modified_hermite_R_8e34d68a_0_30000_A270_M:
+    component: gpdk.cells.bends.bend_modified_hermite
     settings:
       allow_min_radius_violation: false
       angle: 90
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       inner_tangent_magnitude: 26.5
       layer: null
       npoints: 100
@@ -36,19 +74,17 @@ instances:
       width1: null
       width2: null
 nets:
-- p1: bend_modified_hermite,o2
-  p2: bend_modified_hermite2,o1
+- p1: bend_modified_hermite_R_8e34d68a_0_0,o2
+  p2: bend_modified_hermite_R_8e34d68a_0_30000_A270_M,o1
 placements:
-  bend_modified_hermite:
-    mirror: false
-    rotation: 0
+  bend_modified_hermite_R_8e34d68a_0_0:
     x: 0
     y: 0
-  bend_modified_hermite2:
+  bend_modified_hermite_R_8e34d68a_0_30000_A270_M:
     mirror: true
     rotation: 270
     x: 0
-    y: 30
+    y: 0.16
 ports:
-  o1: bend_modified_hermite,o1
-  o2: bend_modified_hermite2,o2
+  o1: bend_modified_hermite_R_8e34d68a_0_0,o1
+  o2: bend_modified_hermite_R_8e34d68a_0_30000_A270_M,o2

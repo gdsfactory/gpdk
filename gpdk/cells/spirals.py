@@ -6,33 +6,31 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
-from gdsfactory.components.spirals.delay_snake import (
-    bend_euler180 as _default_bend_euler180,
-)
-from gdsfactory.components.spirals.spiral_heater import (
-    bend_euler as _default_bend_euler,
-)
-from gdsfactory.components.spirals.spiral_heater import (
-    straight as _default_straight,
-)
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    spiral_schematic,
-)
 
-
-@gf.cell(tags=["spirals"], schematic_function=spiral_schematic)
+@gf.cell
 def delay_snake(
     length: float = 1600.0,
     length0: float = 0.0,
     length2: float = 0.0,
     n: int = 2,
-    bend180: ComponentSpec = _default_bend_euler180,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
     width: float | None = None,
+    bend180: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler180",
 ) -> gf.Component:
     r"""Returns Snake with a starting bend and 180 bends.
 
@@ -41,9 +39,9 @@ def delay_snake(
         length0: start length.
         length2: end length.
         n: number of loops.
-        bend180: ubend spec.
         cross_section: cross_section spec.
         width: width of the waveguide. If None, it will use the width of the cross_section.
+        bend180: ubend spec.
 
                  | length0   |
 
@@ -57,27 +55,40 @@ def delay_snake(
                             length2
        |   delta_length    |        |
     ```
+
+    Notes:
+        A snake of `n` loops: `bend_euler180`s joined by straights, the total
+        length `length`. gdsfactory9 takes the 180 bend as a spec; here it is the
+        demo's `bend_euler180`, placed with `demo._geometry.sequence`.
     """
     return _components.delay_snake(
         length=length,
         length0=length0,
         length2=length2,
         n=n,
-        bend180=bend180,
         cross_section=cross_section,
         width=width,
+        bend180=bend180,
     )
 
 
-@gf.cell(tags=["spirals"], schematic_function=spiral_schematic)
+@gf.cell
 def delay_snake2(
     length: float = 1600.0,
     length0: float = 0.0,
     length2: float = 0.0,
     n: int = 2,
-    bend180: ComponentSpec = "bend_euler180",
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
     width: float | None = None,
+    bend180: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler180",
 ) -> gf.Component:
     r"""Returns Snake with a starting straight and 180 bends.
 
@@ -88,9 +99,9 @@ def delay_snake2(
         length0: start length.
         length2: end length.
         n: number of loops.
-        bend180: ubend spec.
         cross_section: cross_section spec.
         width: width of the waveguide. If None, it will use the width of the cross_section.
+        bend180: ubend spec.
 
        | length0 | length1 |
 
@@ -103,29 +114,45 @@ def delay_snake2(
                             length2
        |   delta_length    |        |
     ```
+
+    Notes:
+        A snake of `n` loops starting and ending with a straight, total length
+        `length`. gdsfactory9 takes the 180 bend as a spec; here it is the demo's
+        `bend_euler180`.
     """
     return _components.delay_snake2(
         length=length,
         length0=length0,
         length2=length2,
         n=n,
-        bend180=bend180,
         cross_section=cross_section,
         width=width,
+        bend180=bend180,
     )
 
 
-@gf.cell(tags=["spirals"], schematic_function=spiral_schematic)
+@gf.cell
 def delay_snake_sbend(
     length: float = 100.0,
     length1: float = 0.0,
     length4: float = 0.0,
     radius: float = 5.0,
     waveguide_spacing: float = 5.0,
-    bend: ComponentSpec = "bend_euler",
-    sbend: ComponentSpec = "bend_s",
     sbend_xsize: float = 100.0,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    sbend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_s",
 ) -> gf.Component:
     r"""Returns compact Snake with sbend in the middle.
 
@@ -137,10 +164,10 @@ def delay_snake_sbend(
         length4: fourth straight section length in um.
         radius: u bend radius in um.
         waveguide_spacing: waveguide pitch in um.
-        bend: bend spec.
-        sbend: sbend spec.
         sbend_xsize: sbend size.
         cross_section: cross_section spec.
+        bend: bend spec.
+        sbend: sbend spec.
 
     ```text
                          length1
@@ -159,6 +186,11 @@ def delay_snake_sbend(
     ```
 
         We adjust length2 and length3
+
+    Notes:
+        A compact snake: a `bend_s` between two `bend_euler` 180s and four
+        straights. gdsfactory9 takes the bend and sbend as components; here they
+        are `bend_euler` and `bend_s`.
     """
     return _components.delay_snake_sbend(
         length=length,
@@ -166,49 +198,64 @@ def delay_snake_sbend(
         length4=length4,
         radius=radius,
         waveguide_spacing=waveguide_spacing,
-        bend=bend,
-        sbend=sbend,
         sbend_xsize=sbend_xsize,
         cross_section=cross_section,
+        bend=bend,
+        sbend=sbend,
     )
 
 
-@gf.cell(tags=["spirals"], schematic_function=spiral_schematic)
+@gf.cell
 def spiral(
-    length: float = 100,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    cross_section: CrossSectionSpec = "strip",
+    length: float = 100.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     spacing: float = 3.0,
     n_loops: int = 6,
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
 ) -> gf.Component:
     r"""Returns a spiral double (spiral in, and then out).
 
     Args:
         length: length of the spiral straight section.
-        bend: bend component.
-        straight: straight component.
         cross_section: cross_section component.
         spacing: spacing between the spiral loops.
         n_loops: number of loops.
+        bend: bend component.
+        straight: straight component.
+
+    Notes:
+        A rectangular spiral of `bend` corners and straights, `spacing`
+        apart, with `n_loops` loops.
     """
     return _components.spiral(
         length=length,
-        bend=bend,
-        straight=straight,
         cross_section=cross_section,
         spacing=spacing,
         n_loops=n_loops,
+        bend=bend,
+        straight=straight,
     )
 
 
-@gf.cell(tags=["spirals"])
+@gf.cell
 def spiral_archimedes(
     width: float = 1.0,
     n_turns: int = 5,
     separation: float = 2.0,
     angle_resolution: float = 2.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns an Archimedes spiral: r = (separation + width) / (2 * pi) * theta.
 
@@ -218,6 +265,10 @@ def spiral_archimedes(
         separation: gap between adjacent traces.
         angle_resolution: degrees per point.
         layer: layer spec.
+
+    Notes:
+        An Archimedean spiral of `n_turns`, its turns `separation` apart,
+        trimmed at the centre where the inner edge would cross itself.
     """
     return _components.spiral_archimedes(
         width=width,
@@ -228,14 +279,21 @@ def spiral_archimedes(
     )
 
 
-@gf.cell(tags=["spirals"], schematic_function=spiral_schematic)
+@gf.cell
 def spiral_double(
     min_bend_radius: float = 10.0,
     separation: float = 2.0,
-    number_of_loops: float = 3,
+    number_of_loops: float = 3.0,
     npoints: int = 1000,
-    cross_section: CrossSectionSpec = "strip",
-    bend: ComponentSpec = "bend_circular",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_circular",
 ) -> gf.Component:
     r"""Returns a spiral double (spiral in, and then out).
 
@@ -246,6 +304,10 @@ def spiral_double(
         npoints: points for the spiral.
         cross_section: cross-section to extrude the structure with.
         bend: factory for the bends in the middle of the double spiral.
+
+    Notes:
+        Two Archimedean spirals joined by two 180-degree circular bends.
+        gdsfactory9 flattens the result; the flatten only changes the hierarchy.
     """
     return _components.spiral_double(
         min_bend_radius=min_bend_radius,
@@ -257,13 +319,13 @@ def spiral_double(
     )
 
 
-@gf.cell(tags=["spirals"])
+@gf.cell
 def spiral_fermat(
     width: float = 1.0,
     n_turns: int = 5,
     a: float = 5.0,
     angle_resolution: float = 2.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a Fermat spiral: r = a * sqrt(theta).
 
@@ -273,6 +335,9 @@ def spiral_fermat(
         a: scaling factor.
         angle_resolution: degrees per point.
         layer: layer spec.
+
+    Notes:
+        A Fermat spiral, `r = a sqrt(theta)`, of `n_turns`.
     """
     return _components.spiral_fermat(
         width=width,
@@ -283,33 +348,24 @@ def spiral_fermat(
     )
 
 
-@gf.cell(tags=["analog"], schematic_function=spiral_schematic)
+@gf.cell
 def spiral_inductor(
     width: float = 3.0,
     pitch: float = 3.0,
     turns: int = 16,
     outer_diameter: float = 800,
     tail: float = 50.0,
-    layer: LayerSpec = "M1",
+    layer: tuple[int, int] | str | LayerValue = "M1",
 ) -> gf.Component:
-    r"""Generates a spiral inductor for superconducting resonator applications, particularly in qubit readout circuits.
-
-    This component creates a spiral inductor pattern commonly used in superconducting quantum circuits.
-    The inductor is designed with a square spiral geometry, featuring inner and outer connection tails.
-
-    See J. M. Hornibrook, J. I. Colless, A. C. Mahoney, X. G. Croot, S. Blanvillain, H. Lu, A. C. Gossard, D. J. Reilly;
-    Frequency multiplexing for readout of spin qubits. Appl. Phys. Lett. 10 March 2014; 104 (10): 103108. <https://doi.org/10.1063/1.4868107>
+    r"""Polygonal spiral inductor.
 
     Args:
-        width: Width of the inductor track in microns. Determines the cross-sectional area of the inductor.
-        pitch: Distance between adjacent inductor tracks in microns. Affects the coupling between turns.
-        turns: Number of complete spiral turns. Higher values increase inductance but require more space.
-        outer_diameter: Overall size of the inductor in microns. Defines the maximum extent of the spiral.
-        tail: Length of the inner and outer connection tails in microns. Used for connecting to other circuit elements.
-        layer: Metal layer for the inductor geometry and ports.
-
-    Returns:
-        Component: A GDSFactory component containing the spiral inductor pattern.
+        width: see :func:`gdsfactory.components.spirals.spiral_inductor.spiral_inductor` for details.
+        pitch: see :func:`gdsfactory.components.spirals.spiral_inductor.spiral_inductor` for details.
+        turns: see :func:`gdsfactory.components.spirals.spiral_inductor.spiral_inductor` for details.
+        outer_diameter: see :func:`gdsfactory.components.spirals.spiral_inductor.spiral_inductor` for details.
+        tail: see :func:`gdsfactory.components.spirals.spiral_inductor.spiral_inductor` for details.
+        layer: see :func:`gdsfactory.components.spirals.spiral_inductor.spiral_inductor` for details.
     """
     return _components.spiral_inductor(
         width=width,
@@ -321,14 +377,14 @@ def spiral_inductor(
     )
 
 
-@gf.cell(tags=["spirals"])
+@gf.cell
 def spiral_logarithmic(
     width: float = 0.5,
     n_turns: int = 4,
     a: float = 1.0,
     b: float = 0.1,
     angle_resolution: float = 2.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a logarithmic spiral: r = a * exp(b * theta).
 
@@ -339,6 +395,9 @@ def spiral_logarithmic(
         b: growth rate.
         angle_resolution: degrees per point.
         layer: layer spec.
+
+    Notes:
+        A logarithmic spiral, `r = a exp(b theta)`, of `n_turns`.
     """
     return _components.spiral_logarithmic(
         width=width,
@@ -350,24 +409,43 @@ def spiral_logarithmic(
     )
 
 
-@gf.cell(tags=["spirals"], schematic_function=spiral_schematic)
+@gf.cell
 def spiral_racetrack(
-    min_radius: float | None = None,
     straight_length: float = 20.0,
-    spacings: Floats = (2, 2, 3, 3, 2, 2),
-    straight: ComponentSpec = _default_straight,
-    bend: ComponentSpec = _default_bend_euler,
-    bend_s: ComponentSpec = "bend_s",
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_s: CrossSectionSpec | None = None,
+    min_radius: float | None = 10.0,
+    spacings: collections.abc.Sequence[float] = (2, 2, 3, 3, 2, 2),
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    bend_s: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_s",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_s: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
     extra_90_deg_bend: bool = False,
     allow_min_radius_violation: bool = False,
 ) -> gf.Component:
     r"""Returns Racetrack-Spiral.
 
     Args:
-        min_radius: smallest radius in um.
         straight_length: length of the straight segments in um.
+        min_radius: smallest radius in um.
         spacings: space between the center of neighboring waveguides in um.
         straight: factory to generate the straight segments.
         bend: factory to generate the bend segments.
@@ -376,10 +454,15 @@ def spiral_racetrack(
         cross_section_s: cross-section of the s bend waveguide (optional).
         extra_90_deg_bend: if True, we add an additional straight + 90 degree bent at the output, so the output port is looking down.
         allow_min_radius_violation: if True, will allow the s-bend to have a smaller radius than the minimum radius.
+
+    Notes:
+        A racetrack spiral: from each end of a `bend_s`, a series of 180-degree
+        bends and `straight`s, one per spacing. `extra_90_deg_bend` adds a 90-degree
+        bend at the second output so it faces down.
     """
     return _components.spiral_racetrack(
-        min_radius=min_radius,
         straight_length=straight_length,
+        min_radius=min_radius,
         spacings=spacings,
         straight=straight,
         bend=bend,
@@ -391,18 +474,36 @@ def spiral_racetrack(
     )
 
 
-@gf.cell(tags=["spirals"], schematic_function=spiral_schematic)
+@gf.cell
 def spiral_racetrack_fixed_length(
-    length: float = 1000,
-    in_out_port_spacing: float = 150,
+    length: float = 1000.0,
+    in_out_port_spacing: float = 150.0,
     n_straight_sections: int = 8,
-    min_radius: float | None = None,
+    min_radius: float | None = 10.0,
     min_spacing: float = 5.0,
-    straight: ComponentSpec = _default_straight,
-    bend: ComponentSpec = "bend_circular",
-    bend_s: ComponentSpec = "bend_s",
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_s: CrossSectionSpec | None = None,
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_circular",
+    bend_s: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_s",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_s: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "",
 ) -> gf.Component:
     r"""Returns Racetrack-Spiral with a specified total length.
 
@@ -421,6 +522,10 @@ def spiral_racetrack_fixed_length(
         bend_s: factory to generate the s-bend segments.
         cross_section: cross-section of the waveguides.
         cross_section_s: cross-section of the s bend waveguide (optional).
+
+    Notes:
+        A racetrack spiral of a fixed total length, as gdsfactory9's
+        `spiral_racetrack_fixed_length`.
     """
     return _components.spiral_racetrack_fixed_length(
         length=length,
@@ -436,17 +541,35 @@ def spiral_racetrack_fixed_length(
     )
 
 
-@gf.cell(tags=["spirals"], schematic_function=spiral_schematic)
+@gf.cell
 def spiral_racetrack_heater_doped(
-    min_radius: float | None = None,
-    straight_length: float = 30,
-    spacing: float = 2,
+    min_radius: float | None = 10.0,
+    straight_length: float = 30.0,
+    spacing: float = 2.0,
     num: int = 8,
-    straight: ComponentSpec = _default_straight,
-    bend: ComponentSpec = _default_bend_euler,
-    bend_s: ComponentSpec = "bend_s",
-    waveguide_cross_section: CrossSectionSpec = "strip",
-    heater_cross_section: CrossSectionSpec = "npp",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    bend_s: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_s",
+    waveguide_cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    heater_cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "npp",
 ) -> gf.Component:
     r"""Returns spiral racetrack with a heater between the loops.
 
@@ -462,6 +585,16 @@ def spiral_racetrack_heater_doped(
         bend_s: factory to generate the s-bend segments.
         waveguide_cross_section: cross-section of the waveguides.
         heater_cross_section: cross-section of the heater.
+
+    Notes:
+        A racetrack spiral with a doped heater between its loops (gdsfactory9's
+        `spiral_racetrack_heater_doped`): an `npp` straight joined to each spiral
+        port, flipped 180 degrees about it (kfactory's `copy_polar`) and shifted
+        half the spiral width, re-exported as `top_`/`bot_` ports.
+
+        `straight`/`bend`/`bend_s` and `waveguide_cross_section` are the spiral's
+        factories and profile; `heater_cross_section` is the heater's, as
+        gdsfactory9's.
     """
     return _components.spiral_racetrack_heater_doped(
         min_radius=min_radius,
@@ -476,18 +609,40 @@ def spiral_racetrack_heater_doped(
     )
 
 
-@gf.cell(tags=["spirals"], schematic_function=spiral_schematic)
+@gf.cell
 def spiral_racetrack_heater_metal(
-    min_radius: float | None = None,
-    straight_length: float = 30,
-    spacing: float = 2,
+    min_radius: float | None = 10.0,
+    straight_length: float = 30.0,
+    spacing: float = 2.0,
     num: int = 8,
-    straight: ComponentSpec = _default_straight,
-    bend: ComponentSpec = _default_bend_euler,
-    bend_s: ComponentSpec = "bend_s",
-    waveguide_cross_section: CrossSectionSpec = "strip",
-    heater_cross_section: CrossSectionSpec = "heater_metal",
-    via_stack: ComponentSpec | None = "via_stack_heater_mtop",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    bend_s: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_s",
+    waveguide_cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    heater_cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "heater_metal",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_heater_mtop",
 ) -> gf.Component:
     r"""Returns spiral racetrack with a heater above.
 
@@ -504,6 +659,16 @@ def spiral_racetrack_heater_metal(
         waveguide_cross_section: cross-section of the waveguides.
         heater_cross_section: cross-section of the heater.
         via_stack: via stack to connect the heater to the metal layer.
+
+    Notes:
+        A racetrack spiral with a metal heater above it (gdsfactory9's
+        `spiral_racetrack_heater_metal`): a 180-degree `bend_euler` on the
+        `heater_cross_section` profile joined to a heater straight at each spiral port,
+        with a via stack at each heater end (`top_`/`bot_` ports).
+
+        `waveguide_cross_section`, `heater_cross_section` and `via_stack` are the
+        process the cell is drawn in: a called-out PDK hands its own, so the internal
+        spiral and heater stack are drawn on that PDK's layers rather than the library's.
     """
     return _components.spiral_racetrack_heater_metal(
         min_radius=min_radius,
@@ -519,13 +684,13 @@ def spiral_racetrack_heater_metal(
     )
 
 
-@gf.cell(tags=["spirals"])
+@gf.cell
 def spiral_rectangular(
     n_turns: int = 4,
     width: float = 1.0,
     start_length: float = 10.0,
     pitch: float = 3.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns a rectangular/Manhattan spiral as a polygon.
 
@@ -538,6 +703,10 @@ def spiral_rectangular(
         start_length: initial segment length.
         pitch: spacing between adjacent turns (center-to-center).
         layer: layer spec.
+
+    Notes:
+        A rectangular spiral out from the origin: right, up, left, down, each
+        pair of segments `pitch` longer than the last.
     """
     return _components.spiral_rectangular(
         n_turns=n_turns,

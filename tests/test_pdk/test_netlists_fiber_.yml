@@ -1,28 +1,22 @@
 instances:
-  circle:
-    component: circle
-    info: {}
+  circle_R5_AR2p5_LWG_0_0:
+    component: gpdk.cells.shapes.circle
     settings:
       angle_resolution: 2.5
       layer: WG
       radius: 5
-  circle2:
-    component: circle
-    info: {}
+  circle_R62p5_AR2p5_LWGCLAD_0_0:
+    component: gpdk.cells.shapes.circle
     settings:
       angle_resolution: 2.5
       layer: WGCLAD
       radius: 62.5
 nets: []
 placements:
-  circle:
-    mirror: false
-    rotation: 0
+  circle_R5_AR2p5_LWG_0_0:
     x: 0
     y: 0
-  circle2:
-    mirror: false
-    rotation: 0
+  circle_R62p5_AR2p5_LWGCLAD_0_0:
     x: 0
-    y: 0
+    y: 0.16
 ports: {}

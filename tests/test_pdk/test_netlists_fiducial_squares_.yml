@@ -1,7 +1,6 @@
 instances:
-  rectangle:
-    component: rectangle
-    info: {}
+  rectangle_S5_5_LWG_CTru_290c2b02_-2570_-2570:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: true
       layer: WG
@@ -14,9 +13,8 @@ instances:
       size:
       - 5
       - 5
-  rectangle2:
-    component: rectangle
-    info: {}
+  rectangle_S5_5_LWG_CTru_290c2b02_2570_2570:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: true
       layer: WG
@@ -31,14 +29,10 @@ instances:
       - 5
 nets: []
 placements:
-  rectangle:
-    mirror: false
-    rotation: 0
-    x: -2.57
-    y: -2.57
-  rectangle2:
-    mirror: false
-    rotation: 0
-    x: 2.57
-    y: 2.57
+  rectangle_S5_5_LWG_CTru_290c2b02_-2570_-2570:
+    x: 0
+    y: 0
+  rectangle_S5_5_LWG_CTru_290c2b02_2570_2570:
+    x: 0.2
+    y: 0
 ports: {}

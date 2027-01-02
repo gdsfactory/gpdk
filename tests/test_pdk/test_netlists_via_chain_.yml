@@ -1,14 +1,13 @@
 instances:
-  rectangle:
+  rectangle_S2p7_6p4_LM2__99bdbeee_350_5900:
     array:
       column_pitch: 7.4
       columns: 1
       row_pitch: 7.4
       rows: 4
-    component: rectangle
-    info: {}
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
-      centered: false
+      centered: true
       layer: M2
       port_orientations:
       - 180
@@ -19,16 +18,15 @@ instances:
       size:
       - 2.7
       - 6.4
-  rectangle2:
+  rectangle_S2p7_6p4_LM2__99bdbeee_37350_2200:
     array:
       column_pitch: 7.4
       columns: 1
       row_pitch: 7.4
       rows: 5
-    component: rectangle
-    info: {}
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
-      centered: false
+      centered: true
       layer: M2
       port_orientations:
       - 180
@@ -39,14 +37,13 @@ instances:
       size:
       - 2.7
       - 6.4
-  rectangles:
+  rectangles_S6p4_2p7_O0_LM1_CTrue_5900_350:
     array:
       column_pitch: 7.4
       columns: 5
       row_pitch: 3.7
       rows: 10
-    component: rectangles
-    info: {}
+    component: gpdk.cells.shapes.rectangles
     settings:
       centered: true
       layers:
@@ -56,14 +53,13 @@ instances:
       size:
       - 6.4
       - 2.7
-  rectangles2:
+  rectangles_S6p4_2p7_O0_LM2_CTrue_2200_350:
     array:
       column_pitch: 7.4
       columns: 5
       row_pitch: 3.7
       rows: 10
-    component: rectangles
-    info: {}
+    component: gpdk.cells.shapes.rectangles
     settings:
       centered: true
       layers:
@@ -73,118 +69,53 @@ instances:
       size:
       - 6.4
       - 2.7
-  via1:
+  via1_S0p7_0p7_LVIA1_4050_350:
     array:
       column_pitch: 3.7
       columns: 10
       row_pitch: 3.7
       rows: 10
-    component: via1
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+    component: gpdk.cells.vias.via1
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
       layer: VIA1
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
-  via_stack_m2_m3:
-    component: via_stack_m2_m3
-    info:
-      xsize: 11
-      ysize: 11
+  via_stack_m2_m3_S11_11_-6500_-3800:
+    component: gpdk.cells.vias.via_stack_m2_m3
     settings:
-      correct_size: false
-      layer_offsets: null
-      layer_to_port_orientations: null
-      layers:
-      - M2
-      - MTOP
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
       size:
       - 11
       - 11
-      slot_horizontal: false
-      slot_vertical: false
-      vias:
-      - via2
-      - null
-  via_stack_m2_m3_2:
-    component: via_stack_m2_m3
-    info:
-      xsize: 11
-      ysize: 11
+  via_stack_m2_m3_S11_11_-6500_37800:
+    component: gpdk.cells.vias.via_stack_m2_m3
     settings:
-      correct_size: false
-      layer_offsets: null
-      layer_to_port_orientations: null
-      layers:
-      - M2
-      - MTOP
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
       size:
       - 11
       - 11
-      slot_horizontal: false
-      slot_vertical: false
-      vias:
-      - via2
-      - null
 nets: []
 placements:
-  rectangle:
-    mirror: false
-    rotation: 0
-    x: -1
-    y: 2.7
-  rectangle2:
-    mirror: false
-    rotation: 0
-    x: 36
-    y: -1
-  rectangles:
-    mirror: false
-    rotation: 0
-    x: 5.9
-    y: 0.35
-  rectangles2:
-    mirror: false
-    rotation: 0
-    x: 2.2
-    y: 0.35
-  via1:
-    mirror: false
-    rotation: 0
-    x: 4.05
-    y: 0.35
-  via_stack_m2_m3:
-    mirror: false
-    rotation: 0
-    x: -6.5
-    y: -3.8
-  via_stack_m2_m3_2:
-    mirror: false
-    rotation: 0
-    x: -6.5
-    y: 37.8
+  rectangle_S2p7_6p4_LM2__99bdbeee_350_5900:
+    x: 0.2
+    y: 0
+  rectangle_S2p7_6p4_LM2__99bdbeee_37350_2200:
+    x: 1
+    y: 0
+  rectangles_S6p4_2p7_O0_LM1_CTrue_5900_350:
+    x: 0.8
+    y: 0
+  rectangles_S6p4_2p7_O0_LM2_CTrue_2200_350:
+    x: 0.4
+    y: 0
+  via1_S0p7_0p7_LVIA1_4050_350:
+    x: 0.6
+    y: 0
+  via_stack_m2_m3_S11_11_-6500_-3800:
+    x: 0
+    y: 0
+  via_stack_m2_m3_S11_11_-6500_37800:
+    x: 0
+    y: 0.16
 ports:
-  e1: via_stack_m2_m3,e1
-  e2: via_stack_m2_m3_2,e1
+  e1: via_stack_m2_m3_S11_11_-6500_-3800,e1
+  e2: via_stack_m2_m3_S11_11_-6500_37800,e1

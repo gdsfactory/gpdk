@@ -7,7 +7,7 @@ info:
 name: cmom_N1_L4_S0p26_BM1_TM3
 settings:
   botmetal: M1
-  length: 4
+  length: 4.0
   nfingers: 1
   spacing: 0.26
   topmetal: M3

@@ -1,9 +1,9 @@
 info: {}
-name: terminator_L50_CSIstrip_CSTNone_TW0p2_DLNPP_DO1
+name: terminator_L50_TW0p2_DL_94f90546
 settings:
-  cross_section_input: strip
+  cross_section: strip
   doping_layers:
   - NPP
-  doping_offset: 1
-  length: 50
+  doping_offset: 1.0
+  length: 50.0
   tapered_width: 0.2

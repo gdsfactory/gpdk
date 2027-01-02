@@ -44,8 +44,12 @@ def test_layer_stack_material_tokens() -> None:
 
 
 def test_layer_stack_material_tokens_serialize() -> None:
-    """Serialized layer stack uses canonical material tokens."""
-    serialized_layers = get_layer_stack().model_dump()["layers"]
+    """Serialized layer stack uses canonical material tokens.
+
+    gdsfactory 10's `LayerStack` has no `model_dump()`; `to_dict()` is keyed by level
+    name, with no "layers" wrapper (docs/adr/0002-gdsfactory-10.md, item 2).
+    """
+    serialized_layers = get_layer_stack().to_dict()
 
     assert serialized_layers["core"]["material"] == "Si"
     assert serialized_layers["box"]["material"] == "SiO2"

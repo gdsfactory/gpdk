@@ -1,19 +1,17 @@
 """Layer map definitions for the generic PDK."""
 
-import gdsfactory as gf
+from gdsfactory.technology import LayerMap
 
 Layer = tuple[int, int]
 
 
-class LAYER(gf.LayerEnum):
+class LAYER(LayerMap):
     """Generic layermap based on book.
 
     Lukas Chrostowski, Michael Hochberg, "Silicon Photonics Design",
     Cambridge University Press 2015, page 353
     You will need to create a new LayerMap with your specific foundry layers.
     """
-
-    layout = gf.constant(gf.kcl.layout)
 
     WAFER: Layer = (999, 0)
 
@@ -50,6 +48,14 @@ class LAYER(gf.LayerEnum):
     VIA1: Layer = (44, 0)
     VIA2: Layer = (43, 0)
     PADOPEN: Layer = (46, 0)
+
+    # Synthetic 4th metal and its via, used only by `via3` and `stacked_transformer`
+    # (defaults "VIA3" and "M4"). They are NOT part of the PDK's real metal stack: no
+    # layer stack level and no layer view. gdsfactory 9 registered the same two pairs
+    # in its layout at import time; gdsfactory 10 resolves a layer name in the
+    # project's own map, so the names are declared here (ADR 0002, item 18).
+    M4: Layer = (53, 0)
+    VIA3: Layer = (48, 0)
 
     # Electrical (CMOS front end + passives), shared with the photonic BEOL.
     ACTIVE: Layer = (10, 0)

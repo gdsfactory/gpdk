@@ -1,4 +1,9 @@
 info: {}
-name: triangle2_S3
+name: triangle2_S3_X10_X0_Y20_Y0_LWG
 settings:
-  spacing: 3
+  layer: WG
+  spacing: 3.0
+  x: 10.0
+  xtop: 0.0
+  y: 20.0
+  ybot: 0.0

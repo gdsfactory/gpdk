@@ -1,424 +1,214 @@
 instances:
-  via2:
+  via2_S0p7_0p7_LVIA2_-10128_-64500:
     array:
       column_pitch: 2
       columns: 2
       row_pitch: 2
       rows: 3
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+    component: gpdk.cells.vias.via2
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
       layer: VIA2
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
-  via2_10:
-    array:
-      column_pitch: 2
-      columns: 3
-      row_pitch: 2
-      rows: 2
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
-    settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
-      layer: VIA2
-      pitch: 2
-      row_pitch: null
-      size:
-      - 0.7
-      - 0.7
-  via2_11:
-    array:
-      column_pitch: 2
-      columns: 3
-      row_pitch: 2
-      rows: 2
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
-    settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
-      layer: VIA2
-      pitch: 2
-      row_pitch: null
-      size:
-      - 0.7
-      - 0.7
-  via2_12:
+  via2_S0p7_0p7_LVIA2_-10128_33500:
     array:
       column_pitch: 2
       columns: 2
       row_pitch: 2
       rows: 3
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+    component: gpdk.cells.vias.via2
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
       layer: VIA2
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
-  via2_13:
+  via2_S0p7_0p7_LVIA2_-10128_51500:
     array:
       column_pitch: 2
       columns: 2
       row_pitch: 2
       rows: 3
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+    component: gpdk.cells.vias.via2
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
       layer: VIA2
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
-  via2_14:
+  via2_S0p7_0p7_LVIA2_-46500_8128:
+    array:
+      column_pitch: 2
+      columns: 3
+      row_pitch: 2
+      rows: 2
+    component: gpdk.cells.vias.via2
+    settings:
+      layer: VIA2
+      size:
+      - 0.7
+      - 0.7
+  via2_S0p7_0p7_LVIA2_-55500_-10128:
+    array:
+      column_pitch: 2
+      columns: 3
+      row_pitch: 2
+      rows: 2
+    component: gpdk.cells.vias.via2
+    settings:
+      layer: VIA2
+      size:
+      - 0.7
+      - 0.7
+  via2_S0p7_0p7_LVIA2_-64500_8128:
+    array:
+      column_pitch: 2
+      columns: 3
+      row_pitch: 2
+      rows: 2
+    component: gpdk.cells.vias.via2
+    settings:
+      layer: VIA2
+      size:
+      - 0.7
+      - 0.7
+  via2_S0p7_0p7_LVIA2_-73500_-10128:
+    array:
+      column_pitch: 2
+      columns: 3
+      row_pitch: 2
+      rows: 2
+    component: gpdk.cells.vias.via2
+    settings:
+      layer: VIA2
+      size:
+      - 0.7
+      - 0.7
+  via2_S0p7_0p7_LVIA2_42500_-10128:
+    array:
+      column_pitch: 2
+      columns: 3
+      row_pitch: 2
+      rows: 2
+    component: gpdk.cells.vias.via2
+    settings:
+      layer: VIA2
+      size:
+      - 0.7
+      - 0.7
+  via2_S0p7_0p7_LVIA2_51500_8128:
+    array:
+      column_pitch: 2
+      columns: 3
+      row_pitch: 2
+      rows: 2
+    component: gpdk.cells.vias.via2
+    settings:
+      layer: VIA2
+      size:
+      - 0.7
+      - 0.7
+  via2_S0p7_0p7_LVIA2_60500_-10128:
+    array:
+      column_pitch: 2
+      columns: 3
+      row_pitch: 2
+      rows: 2
+    component: gpdk.cells.vias.via2
+    settings:
+      layer: VIA2
+      size:
+      - 0.7
+      - 0.7
+  via2_S0p7_0p7_LVIA2_69500_8128:
+    array:
+      column_pitch: 2
+      columns: 3
+      row_pitch: 2
+      rows: 2
+    component: gpdk.cells.vias.via2
+    settings:
+      layer: VIA2
+      size:
+      - 0.7
+      - 0.7
+  via2_S0p7_0p7_LVIA2_8128_-55500:
     array:
       column_pitch: 2
       columns: 2
       row_pitch: 2
       rows: 3
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+    component: gpdk.cells.vias.via2
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
       layer: VIA2
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
-  via2_2:
+  via2_S0p7_0p7_LVIA2_8128_42500:
     array:
       column_pitch: 2
       columns: 2
       row_pitch: 2
       rows: 3
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+    component: gpdk.cells.vias.via2
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
       layer: VIA2
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
-  via2_3:
+  via2_S0p7_0p7_LVIA2_8128_60500:
     array:
       column_pitch: 2
       columns: 2
       row_pitch: 2
       rows: 3
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+    component: gpdk.cells.vias.via2
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
       layer: VIA2
-      pitch: 2
-      row_pitch: null
-      size:
-      - 0.7
-      - 0.7
-  via2_4:
-    array:
-      column_pitch: 2
-      columns: 3
-      row_pitch: 2
-      rows: 2
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
-    settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
-      layer: VIA2
-      pitch: 2
-      row_pitch: null
-      size:
-      - 0.7
-      - 0.7
-  via2_5:
-    array:
-      column_pitch: 2
-      columns: 3
-      row_pitch: 2
-      rows: 2
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
-    settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
-      layer: VIA2
-      pitch: 2
-      row_pitch: null
-      size:
-      - 0.7
-      - 0.7
-  via2_6:
-    array:
-      column_pitch: 2
-      columns: 3
-      row_pitch: 2
-      rows: 2
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
-    settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
-      layer: VIA2
-      pitch: 2
-      row_pitch: null
-      size:
-      - 0.7
-      - 0.7
-  via2_7:
-    array:
-      column_pitch: 2
-      columns: 3
-      row_pitch: 2
-      rows: 2
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
-    settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
-      layer: VIA2
-      pitch: 2
-      row_pitch: null
-      size:
-      - 0.7
-      - 0.7
-  via2_8:
-    array:
-      column_pitch: 2
-      columns: 3
-      row_pitch: 2
-      rows: 2
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
-    settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
-      layer: VIA2
-      pitch: 2
-      row_pitch: null
-      size:
-      - 0.7
-      - 0.7
-  via2_9:
-    array:
-      column_pitch: 2
-      columns: 3
-      row_pitch: 2
-      rows: 2
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
-    settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
-      layer: VIA2
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
 nets: []
 placements:
-  via2:
-    mirror: false
-    rotation: 0
-    x: -10.128
-    y: -64.5
-  via2_10:
-    mirror: false
-    rotation: 0
-    x: 60.5
-    y: -10.128
-  via2_11:
-    mirror: false
-    rotation: 0
-    x: 69.5
-    y: 8.128
-  via2_12:
-    mirror: false
-    rotation: 0
-    x: 8.128
-    y: -55.5
-  via2_13:
-    mirror: false
-    rotation: 0
-    x: 8.128
-    y: 42.5
-  via2_14:
-    mirror: false
-    rotation: 0
-    x: 8.128
-    y: 60.5
-  via2_2:
-    mirror: false
-    rotation: 0
-    x: -10.128
-    y: 33.5
-  via2_3:
-    mirror: false
-    rotation: 0
-    x: -10.128
-    y: 51.5
-  via2_4:
-    mirror: false
-    rotation: 0
-    x: -46.5
-    y: 8.128
-  via2_5:
-    mirror: false
-    rotation: 0
-    x: -55.5
-    y: -10.128
-  via2_6:
-    mirror: false
-    rotation: 0
-    x: -64.5
-    y: 8.128
-  via2_7:
-    mirror: false
-    rotation: 0
-    x: -73.5
-    y: -10.128
-  via2_8:
-    mirror: false
-    rotation: 0
-    x: 42.5
-    y: -10.128
-  via2_9:
-    mirror: false
-    rotation: 0
-    x: 51.5
-    y: 8.128
+  via2_S0p7_0p7_LVIA2_-10128_-64500:
+    x: 0.4
+    y: 0
+  via2_S0p7_0p7_LVIA2_-10128_33500:
+    x: 0.4
+    y: 0.32
+  via2_S0p7_0p7_LVIA2_-10128_51500:
+    x: 0.4
+    y: 0.48
+  via2_S0p7_0p7_LVIA2_-46500_8128:
+    x: 0.2
+    y: 0.32
+  via2_S0p7_0p7_LVIA2_-55500_-10128:
+    x: 0.2
+    y: 0.16
+  via2_S0p7_0p7_LVIA2_-64500_8128:
+    x: 0
+    y: 0.32
+  via2_S0p7_0p7_LVIA2_-73500_-10128:
+    x: 0
+    y: 0.16
+  via2_S0p7_0p7_LVIA2_42500_-10128:
+    x: 0.6
+    y: 0.16
+  via2_S0p7_0p7_LVIA2_51500_8128:
+    x: 0.8
+    y: 0.32
+  via2_S0p7_0p7_LVIA2_60500_-10128:
+    x: 0.8
+    y: 0.16
+  via2_S0p7_0p7_LVIA2_69500_8128:
+    x: 1
+    y: 0.32
+  via2_S0p7_0p7_LVIA2_8128_-55500:
+    x: 0.6
+    y: 0
+  via2_S0p7_0p7_LVIA2_8128_42500:
+    x: 0.6
+    y: 0.32
+  via2_S0p7_0p7_LVIA2_8128_60500:
+    x: 0.6
+    y: 0.48
 ports: {}

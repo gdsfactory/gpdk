@@ -20,7 +20,7 @@ from pathlib import Path
 
 import gdsfactory as gf
 
-import gpdk  # noqa: F401 — PDK activation side-effect
+import gpdk  # noqa: F401 — importing it declares the PDK's cells (no activation step)
 
 
 def _run_one(noutputs: int):
@@ -36,7 +36,6 @@ def _run_one(noutputs: int):
 
 
 def main() -> None:
-    gpdk.PDK.activate()
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--sizes",

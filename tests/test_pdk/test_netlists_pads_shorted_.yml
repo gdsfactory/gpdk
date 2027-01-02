@@ -1,12 +1,6 @@
 instances:
-  pad:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_-225000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -22,14 +16,8 @@ instances:
       size:
       - 100
       - 100
-  pad2:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_-375000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -45,14 +33,8 @@ instances:
       size:
       - 100
       - 100
-  pad3:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_-525000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -68,14 +50,8 @@ instances:
       size:
       - 100
       - 100
-  pad4:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_-75000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -91,14 +67,8 @@ instances:
       size:
       - 100
       - 100
-  pad5:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_225000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -114,14 +84,8 @@ instances:
       size:
       - 100
       - 100
-  pad6:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_375000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -137,14 +101,8 @@ instances:
       size:
       - 100
       - 100
-  pad7:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_525000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -160,14 +118,8 @@ instances:
       size:
       - 100
       - 100
-  pad8:
-    component: pad
-    info:
-      size:
-      - 100
-      - 100
-      xsize: 100
-      ysize: 100
+  pad_S100_100_LMTOP_PO0__fd0881f6_75000_0:
+    component: gpdk.cells.pads.pad
     settings:
       bbox_layers: null
       bbox_offsets: null
@@ -183,9 +135,8 @@ instances:
       size:
       - 100
       - 100
-  rectangle:
-    component: rectangle
-    info: {}
+  rectangle_S1050_10_LMTO_ad1e1491_0_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: true
       layer: MTOP
@@ -200,49 +151,31 @@ instances:
       - 10
 nets: []
 placements:
-  pad:
-    mirror: false
-    rotation: 0
-    x: -225
+  pad_S100_100_LMTOP_PO0__fd0881f6_-225000_0:
+    x: 0.4
     y: 0
-  pad2:
-    mirror: false
-    rotation: 0
-    x: -375
+  pad_S100_100_LMTOP_PO0__fd0881f6_-375000_0:
+    x: 0.2
     y: 0
-  pad3:
-    mirror: false
-    rotation: 0
-    x: -525
-    y: 0
-  pad4:
-    mirror: false
-    rotation: 0
-    x: -75
-    y: 0
-  pad5:
-    mirror: false
-    rotation: 0
-    x: 225
-    y: 0
-  pad6:
-    mirror: false
-    rotation: 0
-    x: 375
-    y: 0
-  pad7:
-    mirror: false
-    rotation: 0
-    x: 525
-    y: 0
-  pad8:
-    mirror: false
-    rotation: 0
-    x: 75
-    y: 0
-  rectangle:
-    mirror: false
-    rotation: 0
+  pad_S100_100_LMTOP_PO0__fd0881f6_-525000_0:
     x: 0
+    y: 0
+  pad_S100_100_LMTOP_PO0__fd0881f6_-75000_0:
+    x: 0.6
+    y: 0
+  pad_S100_100_LMTOP_PO0__fd0881f6_225000_0:
+    x: 1.2
+    y: 0
+  pad_S100_100_LMTOP_PO0__fd0881f6_375000_0:
+    x: 1.4
+    y: 0
+  pad_S100_100_LMTOP_PO0__fd0881f6_525000_0:
+    x: 1.6
+    y: 0
+  pad_S100_100_LMTOP_PO0__fd0881f6_75000_0:
+    x: 1
+    y: 0
+  rectangle_S1050_10_LMTO_ad1e1491_0_0:
+    x: 0.8
     y: 0
 ports: {}

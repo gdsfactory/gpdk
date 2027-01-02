@@ -1,19 +1,6 @@
 instances:
-  compass:
-    component: compass
-    info: {}
-    settings:
-      auto_rename_ports: true
-      layer: M1
-      port_inclusion: 0
-      port_orientations: null
-      port_type: null
-      size:
-      - 10
-      - 10
-  compass2:
-    component: compass
-    info: {}
+  compass_S10_10_LM1_PTel_a79b6f9b_0_5000:
+    component: gdsfactory.components.shapes.compass.compass
     settings:
       auto_rename_ports: true
       layer: M1
@@ -23,25 +10,12 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 10
       - 10
-  compass3:
-    component: compass
-    info: {}
-    settings:
-      auto_rename_ports: true
-      layer: M2
-      port_inclusion: 0
-      port_orientations: null
-      port_type: null
-      size:
-      - 10
-      - 10
-  compass4:
-    component: compass
-    info: {}
+  compass_S10_10_LM2_PTel_fa0b88f6_0_15000:
+    component: gdsfactory.components.shapes.compass.compass
     settings:
       auto_rename_ports: true
       layer: M2
@@ -51,31 +25,29 @@ instances:
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 10
       - 10
-  compass5:
-    component: compass
-    info: {}
+  compass_S10_10_LM2_PTel_fa0b88f6_0_5000:
+    component: gdsfactory.components.shapes.compass.compass
     settings:
       auto_rename_ports: true
-      layer: MTOP
+      layer: M2
       port_inclusion: 0
       port_orientations:
       - 180
       - 90
       - 0
       - -90
-      port_type: null
+      port_type: electrical
       size:
       - 10
       - 10
-  compass6:
-    component: compass
-    info: {}
+  compass_S10_10_LMTOP_PT_440b6357_0_15000:
+    component: gdsfactory.components.shapes.compass.compass
     settings:
-      auto_rename_ports: false
+      auto_rename_ports: true
       layer: MTOP
       port_inclusion: 0
       port_orientations:
@@ -87,100 +59,52 @@ instances:
       size:
       - 10
       - 10
-  via1:
+  via1_S0p7_0p7_LVIA1_-3000_2000:
     array:
       column_pitch: 2
       columns: 4
       row_pitch: 2
       rows: 4
-    component: via1
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+    component: gpdk.cells.vias.via1
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
       layer: VIA1
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
-  via2:
+  via2_S0p7_0p7_LVIA2_-3000_12000:
     array:
       column_pitch: 2
       columns: 4
       row_pitch: 2
       rows: 4
-    component: via2
-    info:
-      column_pitch: 2
-      enclosure: 1
-      row_pitch: 2
-      xsize: 0.7
-      ysize: 0.7
+    component: gpdk.cells.vias.via2
     settings:
-      bbox_layers: null
-      bbox_offset: 0
-      bbox_offsets: null
-      column_pitch: null
-      enclosure: 1
       layer: VIA2
-      pitch: 2
-      row_pitch: null
       size:
       - 0.7
       - 0.7
 nets: []
 placements:
-  compass:
-    mirror: false
-    rotation: 0
+  compass_S10_10_LM1_PTel_a79b6f9b_0_5000:
+    x: 0.2
+    y: 0
+  compass_S10_10_LM2_PTel_fa0b88f6_0_15000:
+    x: 0.2
+    y: 0.32
+  compass_S10_10_LM2_PTel_fa0b88f6_0_5000:
+    x: 0.2
+    y: 0.16
+  compass_S10_10_LMTOP_PT_440b6357_0_15000:
+    x: 0.2
+    y: 0.48
+  via1_S0p7_0p7_LVIA1_-3000_2000:
     x: 0
-    y: 5
-  compass2:
-    mirror: false
-    rotation: 0
+    y: 0
+  via2_S0p7_0p7_LVIA2_-3000_12000:
     x: 0
-    y: 5
-  compass3:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 15
-  compass4:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 5
-  compass5:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 15
-  compass6:
-    mirror: false
-    rotation: 0
-    x: 0
-    y: 15
-  via1:
-    mirror: false
-    rotation: 0
-    x: -3
-    y: 2
-  via2:
-    mirror: false
-    rotation: 0
-    x: -3
-    y: 12
+    y: 0.32
 ports:
-  e1: compass6,e1
-  e2: compass6,e2
-  e3: compass6,e3
-  e4: compass6,e4
+  e1: compass_S10_10_LMTOP_PT_440b6357_0_15000,e1
+  e2: compass_S10_10_LMTOP_PT_440b6357_0_15000,e2
+  e3: compass_S10_10_LMTOP_PT_440b6357_0_15000,e3
+  e4: compass_S10_10_LMTOP_PT_440b6357_0_15000,e4

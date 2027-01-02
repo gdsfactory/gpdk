@@ -1,8 +1,9 @@
 info: {}
-name: terminator_spiral_S3_WT0p2_NOL1_N1000_MBRNone_CSstrip
+name: terminator_spiral_S3_WT_95a538ad
 settings:
   cross_section: strip
+  min_bend_radius: 3.5
   npoints: 1000
-  number_of_loops: 1
-  separation: 3
+  number_of_loops: 1.0
+  separation: 3.0
   width_tip: 0.2

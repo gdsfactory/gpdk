@@ -1,20 +1,8 @@
 info: {}
-name: ring_crow_couplers_R10_10_10_Bbend_circular_bend_circul_afe24872
+name: ring_crow_couplers_R10__eda0dd36
 settings:
-  bends:
-  - bend_circular
-  - bend_circular
-  - bend_circular
-  couplers:
-  - coupler
-  - coupler
-  - coupler
-  - coupler
+  cross_section: strip
   radius:
-  - 10
-  - 10
-  - 10
-  ring_cross_sections:
-  - strip
-  - strip
-  - strip
+  - 10.0
+  - 10.0
+  - 10.0

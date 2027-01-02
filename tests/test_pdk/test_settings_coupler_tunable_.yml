@@ -1,25 +1,14 @@
-info:
-  coupler_type: tunable
-  gap: 3
-  pad_height: 40
-  pad_width: 30
-  tuning_gap: 1
-  tuning_pad_height: 20
-  tuning_pad_width: 15
-name: coupler_tunable_PW30_PH40_G3_TPW15_TPH20_TG1_FW10_FL30__467e3f95
+info: {}
+name: coupler_tunable_PW30_PH_2c481ff6
 settings:
-  feed_length: 30
-  feed_width: 10
-  gap: 3
-  layer_metal:
-  - 1
-  - 0
-  layer_tuning:
-  - 3
-  - 0
-  pad_height: 40
-  pad_width: 30
+  feed_length: 30.0
+  feed_width: 10.0
+  gap: 3.0
+  layer_metal: WG
+  layer_tuning: SLAB90
+  pad_height: 40.0
+  pad_width: 30.0
   port_type: electrical
-  tuning_gap: 1
-  tuning_pad_height: 20
-  tuning_pad_width: 15
+  tuning_gap: 1.0
+  tuning_pad_height: 20.0
+  tuning_pad_width: 15.0

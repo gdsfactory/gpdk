@@ -1,9 +1,9 @@
 info: {}
-name: ring_asymmetric_R10_LX2_LY4_Sstraight_Bbend_circular_CSstrip
+name: ring_asymmetric_R10_LX2_2ab94516
 settings:
   bend: bend_circular
   cross_section: strip
-  length_x: 2
-  length_y: 4
-  radius: 10
+  length_x: 2.0
+  length_y: 4.0
+  radius: 10.0
   straight: straight

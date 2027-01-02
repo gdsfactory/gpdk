@@ -26,7 +26,6 @@ from math import floor
 from typing import Literal
 
 import gdsfactory as gf
-import klayout.db as kdb
 from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import Strs
 
@@ -324,35 +323,39 @@ def _guard_ring_implant(c, gx, gy, implant_layer, rules):
 # ---------------------------------------------------------------------------
 
 
-def _device_implant_region(finger_results, bloat=0.16, gate_bloat=0.23):
-    """Build a kdb.Region for the device implant.
+def _device_implant_rects(finger_results, bloat=0.16, gate_bloat=0.23):
+    """Return the device implant as a list of ``(x0, y0, x1, y1)`` rectangles (um).
 
-    For each finger, creates the typed-diffusion shape:
+    For each finger, the typed-diffusion shape is:
     - Channel region (hw in Y, full X extent)
     - Dogbone extensions (cdwmin/2 in Y, only at S/D contact positions)
-    Then bloats by the specified amount.
+    each bloated by ``bloat``.
 
     The gate region is computed as the UNION of all fingers' gates, then bloated
     once (not per-finger) to avoid artifacts at finger boundaries.
-    """
-    region = kdb.Region()
 
-    for r in finger_results:
-        # Channel extent (hw in Y, full X)
-        cx0, cy0, cx1, cy1 = r["channel"]
-        region.insert(
-            kdb.Box(
-                _um(cx0 - bloat), _um(cy0 - bloat), _um(cx1 + bloat), _um(cy1 + bloat)
+    The rectangles overlap; the drawn implant is their union. Coordinates go
+    through integer nanometres first (as the previous Region/Box code did).
+    """
+    rects: list[tuple[float, float, float, float]] = []
+
+    def add(x0, y0, x1, y1, b):
+        rects.append(
+            (
+                _um(x0 - b) / 1000.0,
+                _um(y0 - b) / 1000.0,
+                _um(x1 + b) / 1000.0,
+                _um(y1 + b) / 1000.0,
             )
         )
 
+    for r in finger_results:
+        # Channel extent (hw in Y, full X)
+        add(*r["channel"], bloat)
+
         # Dogbone tabs (individual rectangles, not bounding box)
-        for t0, t1, t2, t3 in r["dogbone_tabs"]:
-            region.insert(
-                kdb.Box(
-                    _um(t0 - bloat), _um(t1 - bloat), _um(t2 + bloat), _um(t3 + bloat)
-                )
-            )
+        for tab in r["dogbone_tabs"]:
+            add(*tab, bloat)
 
     # Gate region: for dogbone devices (w < cdwmin), add each finger's gate
     # individually so the gap between fingers is preserved (implant notch at
@@ -375,27 +378,10 @@ def _device_implant_region(finger_results, bloat=0.16, gate_bloat=0.23):
                     max(r["gate"][3] for r in finger_results),
                 )
             ]
-        for gx0, gy0, gx1, gy1 in gates:
-            region.insert(
-                kdb.Box(
-                    _um(gx0 - gate_bloat),
-                    _um(gy0 - gate_bloat),
-                    _um(gx1 + gate_bloat),
-                    _um(gy1 + gate_bloat),
-                )
-            )
+        for gate in gates:
+            add(*gate, gate_bloat)
 
-    return region.merged()
-
-
-def _draw_region(c, region, layer_spec):
-    """Draw a kdb.Region as polygons on the given layer."""
-    for poly in region.each():
-        points = [
-            (_snap(p.x / 1000.0), _snap(p.y / 1000.0)) for p in poly.each_point_hull()
-        ]
-        if len(points) >= 3:
-            c.add_polygon(points, layer=layer_spec)
+    return rects
 
 
 # ---------------------------------------------------------------------------
@@ -708,7 +694,8 @@ def _mos_draw(c, w, ln, nf, rules, is_nfet=True, topc=True, botc=True, guard=Tru
         evens = 1 - evens
 
     # Device implant
-    _draw_region(c, _device_implant_region(all_finger_results), dev_implant)
+    for x0, y0, x1, y1 in _device_implant_rects(all_finger_results):
+        _rect(c, x0, y0, x1, y1, dev_implant)
 
     # -----------------------------------------------------------------
     # Collect port metadata for Source, Drain, Gate, Bulk

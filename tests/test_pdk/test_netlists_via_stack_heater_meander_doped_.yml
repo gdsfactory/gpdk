@@ -1,0 +1,88 @@
+instances:
+  compass_S1p5_1p5_LM1_PT_f1351bc3_0_0:
+    component: gdsfactory.components.shapes.compass.compass
+    settings:
+      auto_rename_ports: true
+      layer: M1
+      port_inclusion: 0
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 1.5
+      - 1.5
+  compass_S1p5_1p5_LM2_PT_0329417e_0_0:
+    component: gdsfactory.components.shapes.compass.compass
+    settings:
+      auto_rename_ports: true
+      layer: M2
+      port_inclusion: 0
+      port_orientations:
+      - 180
+      - 90
+      - 0
+      - -90
+      port_type: electrical
+      size:
+      - 1.5
+      - 1.5
+  via_S0p1_0p1_LVIA1_E0p1_5452b138_-500_-500:
+    array:
+      column_pitch: 0.2
+      columns: 6
+      row_pitch: 0.2
+      rows: 6
+    component: gpdk.cells.vias.via
+    settings:
+      bbox_layers: null
+      bbox_offset: 0
+      bbox_offsets: null
+      column_pitch: 0
+      enclosure: 0.1
+      layer: VIA1
+      pitch: 0.2
+      row_pitch: 0
+      size:
+      - 0.1
+      - 0.1
+  via_S0p1_0p1_LVIAC_E0p1_3fe670a2_-500_-500:
+    array:
+      column_pitch: 0.2
+      columns: 6
+      row_pitch: 0.2
+      rows: 6
+    component: gpdk.cells.vias.via
+    settings:
+      bbox_layers: null
+      bbox_offset: 0
+      bbox_offsets: null
+      column_pitch: 0
+      enclosure: 0.1
+      layer: VIAC
+      pitch: 0.2
+      row_pitch: 0
+      size:
+      - 0.1
+      - 0.1
+nets: []
+placements:
+  compass_S1p5_1p5_LM1_PT_f1351bc3_0_0:
+    x: 0
+    y: 0
+  compass_S1p5_1p5_LM2_PT_0329417e_0_0:
+    x: 0
+    y: 0.16
+  via_S0p1_0p1_LVIA1_E0p1_5452b138_-500_-500:
+    x: 0
+    y: 0.32
+  via_S0p1_0p1_LVIAC_E0p1_3fe670a2_-500_-500:
+    x: 0
+    y: 0.48
+ports:
+  e1: compass_S1p5_1p5_LM2_PT_0329417e_0_0,e1
+  e2: compass_S1p5_1p5_LM2_PT_0329417e_0_0,e2
+  e3: compass_S1p5_1p5_LM2_PT_0329417e_0_0,e3
+  e4: compass_S1p5_1p5_LM2_PT_0329417e_0_0,e4

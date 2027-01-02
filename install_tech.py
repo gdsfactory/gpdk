@@ -4,6 +4,12 @@ import argparse
 import os
 import pathlib
 import shutil
+import sys
+
+
+def _klayout_home() -> pathlib.Path:
+    """Return the KLayout user folder (same rule as gdsfactory 9's get_klayout_path)."""
+    return pathlib.Path.home() / ("KLayout" if sys.platform == "win32" else ".klayout")
 
 
 def remove_path_or_dir(dest: pathlib.Path):
@@ -37,15 +43,13 @@ def make_link(src, dest, overwrite: bool = True) -> None:
 
 def main() -> None:
     """Install the bundled KLayout technology, optionally at a custom path."""
-    from gdsfactory.install import get_klayout_path
-
     from gpdk.config import PATH
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--dest",
         type=pathlib.Path,
-        default=get_klayout_path() / "tech" / "gpdk",
+        default=_klayout_home() / "tech" / "gpdk",
         help="Destination technology directory",
     )
     dest = parser.parse_args().dest

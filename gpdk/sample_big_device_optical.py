@@ -49,10 +49,23 @@ def sample_big_device_optical(
         width=width,
     )
 
+    # The ports are named as `Component.auto_rename_ports()` named them in gdsfactory 9:
+    # clockwise from the lowest west port (`o1`..., or `e1`... for electrical ports).
+    # That method is gone in gdsfactory 10 and `gf.port.auto_rename_ports` places an
+    # anonymous copy (a GdsfDivergenceWarning), so the names are given directly. Other
+    # port types were not renamed and keep the `W0`... names.
+    prefix = {"optical": "o", "electrical": "e"}.get(port_type)
+
+    def port_name(side: str, i: int) -> str:
+        if prefix is None:
+            return f"{side}{i}"
+        index = {"W": i, "N": n + i, "E": 2 * n + (n - 1 - i), "S": 3 * n + (n - 1 - i)}
+        return f"{prefix}{index[side] + 1}"
+
     for i in range(n):
         center = tuple(p0 + (-dx, (i - n / 2) * spacing))
         create_port_with_port_settings(
-            name=f"W{i}",
+            name=port_name("W", i),
             center=(float(center[0]), float(center[1])),
             orientation=180,
         )
@@ -60,7 +73,7 @@ def sample_big_device_optical(
     for i in range(n):
         center = tuple(p0 + (dx, (i - n / 2) * spacing))
         create_port_with_port_settings(
-            name=f"E{i}",
+            name=port_name("E", i),
             center=(float(center[0]), float(center[1])),
             orientation=0,
         )
@@ -68,7 +81,7 @@ def sample_big_device_optical(
     for i in range(n):
         center = tuple(p0 + ((i - n / 2) * spacing, dy))
         create_port_with_port_settings(
-            name=f"N{i}",
+            name=port_name("N", i),
             center=(float(center[0]), float(center[1])),
             orientation=90,
         )
@@ -76,12 +89,11 @@ def sample_big_device_optical(
     for i in range(n):
         center = tuple(p0 + ((i - n / 2) * spacing, -dy))
         create_port_with_port_settings(
-            name=f"S{i}",
+            name=port_name("S", i),
             center=(float(center[0]), float(center[1])),
             orientation=-90,
         )
 
-    component.auto_rename_ports()
     return component
 
 

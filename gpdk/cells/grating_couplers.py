@@ -6,33 +6,38 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
-import gdsfactory as gf
+import collections.abc
+import functools
 
-# ruff: noqa: B006
+import gdsfactory as gf
 from gdsfactory import components as _components
-from gdsfactory.components.grating_couplers.grating_coupler_dual_pol import (
-    _unit_cell as _default__unit_cell,
-)
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    grating_coupler_schematic,
-)
 
-
-@gf.cell(tags=["grating_couplers"])
+@gf.cell
 def grating_coupler_array(
-    grating_coupler: ComponentSpec = "grating_coupler_elliptical",
+    grating_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "grating_coupler_elliptical",
     pitch: float = 127.0,
     n: int = 6,
     port_name: str = "o1",
     rotation: int = -90,
     with_loopback: bool = False,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     straight_to_grating_spacing: float = 10.0,
     centered: bool = True,
-    radius: float | None = None,
-    bend: ComponentSpec = "bend_euler",
+    radius: float | None = 0.0,
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
     mirror_grating_coupler: bool = False,
 ) -> gf.Component:
     r"""Array of grating couplers.
@@ -43,13 +48,17 @@ def grating_coupler_array(
         n: number of grating couplers.
         port_name: port name.
         rotation: rotation angle for each reference.
-        with_loopback: if True, adds a loopback between edge GCs. Only works for rotation = 90 for now.
+        with_loopback: if True, adds a loopback between edge GCs. Requires rotation = -90.
         cross_section: cross_section for the routing.
         straight_to_grating_spacing: spacing between the last grating coupler and the loopback.
         centered: if True, centers the array around the origin.
-        radius: optional radius for routing the loopback.
+        radius: loopback bend radius in microns. Zero selects 10 µm.
         bend: ComponentSpec for the bend used in the loopback.
         mirror_grating_coupler: if True, mirrors the grating coupler.
+
+    Notes:
+        A row of grating couplers, `pitch` apart, each rotated `rotation`; with
+        `with_loopback`, the two edge couplers are joined by a loopback route.
     """
     return _components.grating_coupler_array(
         grating_coupler=grating_coupler,
@@ -67,20 +76,31 @@ def grating_coupler_array(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_dual_pol(
-    unit_cell: ComponentSpec = _default__unit_cell,
+    unit_cell: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "grating_coupler_dual_pol_unit_cell",
     period_x: float = 0.58,
     period_y: float = 0.58,
-    x_span: float = 11,
-    y_span: float = 11,
+    x_span: float = 11.0,
+    y_span: float = 11.0,
     length_taper: float = 150.0,
     width_taper: float = 10.0,
     polarization: str = "te",
     wavelength: float = 1.55,
-    taper: ComponentSpec = "taper",
-    base_layer: LayerSpec = "WG",
-    cross_section: CrossSectionSpec = "strip",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
+    base_layer: tuple[int, int] | str | LayerValue = "WG",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""2 dimensional, dual polarization grating coupler.
 
@@ -101,8 +121,7 @@ def grating_coupler_dual_pol(
         polarization: polarization of the grating coupler.
         wavelength: operation wavelength [um]
         taper: function to generate the tapers.
-        base_layer: layer to draw over the whole photonic crystal
-            (necessary if the unit cells are etched into a base layer).
+        base_layer: layer to draw over the whole photonic crystal (necessary if the unit cells are etched into a base layer).
         cross_section: for the routing waveguides.
 
         side view
@@ -132,6 +151,14 @@ def grating_coupler_dual_pol(
                          |
                          o2
     ```
+
+    Notes:
+        A dual-polarization grating: a square of `grating_coupler_dual_pol_unit_cell`s
+        on a base rectangle, fed by a `taper` from the west (`o1`) and from the
+        south (`o2`); the fibre port is named `vertical_<polarization>`.
+        gdsfactory9 places the cells as one array reference and takes the unit
+        cell and taper as components; here they are separate references to the
+        demo's.
     """
     return _components.grating_coupler_dual_pol(
         unit_cell=unit_cell,
@@ -149,7 +176,7 @@ def grating_coupler_dual_pol(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_elliptical(
     polarization: str = "te",
     taper_length: float = 16.6,
@@ -161,11 +188,14 @@ def grating_coupler_elliptical(
     nclad: float = 1.443,
     n_periods: int = 30,
     big_last_tooth: bool = False,
-    layer_slab: LayerSpec | None = "SLAB150",
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB150",
     slab_xmin: float = -1.0,
     slab_offset: float = 2.0,
     spiked: bool = True,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Grating coupler with parametrization based on Lumerical FDTD simulation.
 
@@ -196,6 +226,12 @@ def grating_coupler_elliptical(
                    layer_slab |
             o1  ______________|
     ```
+
+    Notes:
+        An elliptical grating coupler: a taper fanning out over `taper_angle`
+        into `n_periods` confocal elliptical teeth matched to `fiber_angle` and
+        `wavelength`, over a slab. `o1` is the waveguide, `o2` the fibre port
+        (`polarization` names it in gdsfactory9).
     """
     return _components.grating_coupler_elliptical(
         polarization=polarization,
@@ -216,22 +252,25 @@ def grating_coupler_elliptical(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_elliptical_arbitrary(
-    gaps: Floats = (0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1),
-    widths: Floats = (0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5),
+    gaps: tuple[float, ...] = (0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1),
+    widths: tuple[float, ...] = (0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5),
     taper_length: float = 16.6,
     taper_angle: float = 60.0,
     wavelength: float = 1.554,
     fiber_angle: float = 15.0,
     nclad: float = 1.443,
-    layer_slab: LayerSpec | None = "SLAB150",
-    layer_grating: LayerSpec | None = None,
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB150",
+    layer_grating: tuple[int, int] | str | LayerValue | None = None,
     taper_to_slab_offset: float = -3.0,
     polarization: str = "te",
     spiked: bool = True,
     bias_gap: float = 0,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Grating coupler with parametrization based on Lumerical FDTD simulation.
 
@@ -247,14 +286,11 @@ def grating_coupler_elliptical_arbitrary(
         fiber_angle: fibre angle in degrees determines ellipticity.
         nclad: cladding effective index to compute ellipticity.
         layer_slab: Optional slab.
-        layer_grating: Optional layer for grating.
-            by default None uses cross_section.layer.
-            if different from cross_section.layer expands taper.
+        layer_grating: Optional layer for grating. by default None uses cross_section.layer. if different from cross_section.layer expands taper.
         taper_to_slab_offset: 0 is where taper ends.
         polarization: te or tm.
         spiked: grating teeth have spikes to avoid drc errors.
-        bias_gap: etch gap (um).
-            Positive bias increases gap and reduces width to keep period constant.
+        bias_gap: etch gap (um). Positive bias increases gap and reduces width to keep period constant.
         cross_section: cross_section spec for waveguide port.
 
     Notes:
@@ -273,6 +309,13 @@ def grating_coupler_elliptical_arbitrary(
                    layer_slab |
             o1  ______________|
     ```
+
+    Notes:
+        One elliptical tooth per `(gap, width)`, each on the ellipse matched to
+        its period; gdsfactory9's defaults. gdsfactory9 takes the gaps and widths as
+        sequences (here tuples). `bias_gap` widens every gap and narrows every tooth
+        by it; `layer_grating` empty means the waveguide's layer. `polarization` and
+        `wavelength` are recorded as info, as gdsfactory9 does.
     """
     return _components.grating_coupler_elliptical_arbitrary(
         gaps=gaps,
@@ -292,9 +335,9 @@ def grating_coupler_elliptical_arbitrary(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_elliptical_lumerical(
-    parameters: Floats = (
+    parameters: collections.abc.Sequence[float] = (
         -2.4298362615732447,
         0.1,
         0.48007023217536954,
@@ -346,13 +389,16 @@ def grating_coupler_elliptical_lumerical(
         0.3306230780901629,
         0.27350446437732157,
     ),
-    layer_slab: LayerSpec | None = "SLAB150",
-    taper_angle: float = 55,
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB150",
+    taper_angle: float = 55.0,
     taper_length: float = 12.6,
-    fiber_angle: float = 5,
-    info: dict[str, Any] | None = None,
-    bias_gap: float = 0,
-    cross_section: CrossSectionSpec = "strip",
+    fiber_angle: float = 5.0,
+    info: dict[str, object] | None = None,
+    bias_gap: float = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns a grating coupler from lumerical inverse design 3D optimization.
 
@@ -396,118 +442,39 @@ def grating_coupler_elliptical_lumerical(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_elliptical_lumerical_etch70(
-    parameters: Floats = (
-        -2.4298362615732447,
-        0.1,
-        0.48007023217536954,
-        0.1,
-        0.607397685752365,
-        0.1,
-        0.4498844003086115,
-        0.1,
-        0.4274116312627637,
-        0.1,
-        0.4757904248387285,
-        0.1,
-        0.5026649898504233,
-        0.10002922416240886,
-        0.5100366774007897,
-        0.1,
-        0.494399635363353,
-        0.1079599958465788,
-        0.47400592737426483,
-        0.14972685326277918,
-        0.43272750134545823,
-        0.1839530796530385,
-        0.3872023336708212,
-        0.2360175325711591,
-        0.36032212454768675,
-        0.24261846353500535,
-        0.35770350120764394,
-        0.2606637836858316,
-        0.3526104381544335,
-        0.24668202254540886,
-        0.3717488388788273,
-        0.22920754299702897,
-        0.37769616507688464,
-        0.2246528336925301,
-        0.3765437598650894,
-        0.22041773376471022,
-        0.38047596041838994,
-        0.21923601658169187,
-        0.3798873698864591,
-        0.21700438236445285,
-        0.38291698672245644,
-        0.21827768053295463,
-        0.3641322152037017,
-        0.23729077006065105,
-        0.3676834419346081,
-        0.24865079519725933,
-        0.34415050295044936,
-        0.2733570818755685,
-        0.3306230780901629,
-        0.27350446437732157,
-    ),
-    layer_slab: LayerSpec | None = "SLAB150",
-    taper_angle: float = 55,
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB150",
+    taper_angle: float = 55.0,
     taper_length: float = 12.6,
-    fiber_angle: float = 5,
-    info: dict[str, Any] | None = {
-        "etch_depth": 0.08,
-        "link": "https://support.lumerical.com/hc/en-us/articles/1500000306621",
-        "fiber_angle": 5,
-        "width_min": 0.1,
-        "gap_min": 0.1,
-        "efficiency": 0.55,
-    },
-    bias_gap: float = 0,
-    cross_section: CrossSectionSpec = "strip",
+    fiber_angle: float = 5.0,
+    bias_gap: float = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Returns a grating coupler from lumerical inverse design 3D optimization.
-
-    this is a wrapper of components.grating_coupler_elliptical_arbitrary
-    <https://support.lumerical.com/hc/en-us/articles/1500000306621>
-    <https://support.lumerical.com/hc/en-us/articles/360042800573>
-
-    Here are the simulation settings used in lumerical
-
-        n_bg=1.44401 #Refractive index of the background material (cladding)
-        wg=3.47668   # Refractive index of the waveguide material (core)
-        lambda0=1550e-9
-        bandwidth = 0e-9
-        polarization = 'TE'
-        wg_width=500e-9 # Waveguide width
-        wg_height=220e-9 # Waveguide height
-        etch_depth=80e-9 # etch depth
-        theta_fib_mat = 5 # Angle of the fiber mode in material
-        theta_taper=30
-        efficiency=0.55 # 5.2 dB
+    r"""`grating_coupler_elliptical_lumerical` for a 70 nm etch: the same geometry; gdsfactory9's differs only in its `info`.
 
     Args:
-        parameters: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical` for details.
-        layer_slab: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical` for details.
-        taper_angle: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical` for details.
-        taper_length: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical` for details.
-        fiber_angle: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical` for details.
-        info: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical` for details.
-        bias_gap: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical` for details.
-        cross_section: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical` for details.
+        layer_slab: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical_etch70` for details.
+        taper_angle: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical_etch70` for details.
+        taper_length: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical_etch70` for details.
+        fiber_angle: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical_etch70` for details.
+        bias_gap: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical_etch70` for details.
+        cross_section: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_lumerical.grating_coupler_elliptical_lumerical_etch70` for details.
     """
     return _components.grating_coupler_elliptical_lumerical_etch70(
-        parameters=parameters,
         layer_slab=layer_slab,
         taper_angle=taper_angle,
         taper_length=taper_length,
         fiber_angle=fiber_angle,
-        info=info,
         bias_gap=bias_gap,
         cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_elliptical_te(
     polarization: str = "te",
     taper_length: float = 16.6,
@@ -519,13 +486,16 @@ def grating_coupler_elliptical_te(
     nclad: float = 1.443,
     n_periods: int = 30,
     big_last_tooth: bool = False,
-    layer_slab: LayerSpec | None = "SLAB150",
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB150",
     slab_xmin: float = -1.0,
     slab_offset: float = 2.0,
     spiked: bool = True,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Grating coupler with parametrization based on Lumerical FDTD simulation.
+    r"""`grating_coupler_elliptical` for TE, its defaults (gdsfactory9's alias).
 
     Args:
         polarization: te or tm.
@@ -554,6 +524,12 @@ def grating_coupler_elliptical_te(
                    layer_slab |
             o1  ______________|
     ```
+
+    Notes:
+        gdsfactory9 makes this name the same object as
+        `grating_coupler_elliptical`. Here it is its own cell, so the
+        factory scan and the name lookup still find it: it draws what
+        `grating_coupler_elliptical` draws, under its own cell name.
     """
     return _components.grating_coupler_elliptical_te(
         polarization=polarization,
@@ -574,10 +550,10 @@ def grating_coupler_elliptical_te(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_elliptical_tm(
     polarization: str = "tm",
-    taper_length: float = 30,
+    taper_length: float = 30.0,
     taper_angle: float = 40.0,
     wavelength: float = 1.554,
     fiber_angle: float = 15.0,
@@ -586,13 +562,16 @@ def grating_coupler_elliptical_tm(
     nclad: float = 1.443,
     n_periods: int = 16,
     big_last_tooth: bool = False,
-    layer_slab: LayerSpec | None = "SLAB150",
-    slab_xmin: float = -2,
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB150",
+    slab_xmin: float = -2.0,
     slab_offset: float = 2.0,
     spiked: bool = True,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Grating coupler with parametrization based on Lumerical FDTD simulation.
+    r"""`grating_coupler_elliptical` for TM: wider teeth, a lower effective index and a longer taper.
 
     Args:
         polarization: te or tm.
@@ -641,7 +620,7 @@ def grating_coupler_elliptical_tm(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_elliptical_trenches(
     polarization: str = "te",
     taper_length: float = 16.6,
@@ -652,12 +631,19 @@ def grating_coupler_elliptical_trenches(
     grating_line_width: float = 0.343,
     neff: float = 2.638,
     ncladding: float = 1.443,
-    layer_trench: LayerSpec = "SHALLOW_ETCH",
+    layer_trench: tuple[int, int] | str | LayerValue = "SHALLOW_ETCH",
     p_start: int = 26,
     n_periods: int = 30,
     end_straight_length: float = 0.2,
-    taper: ComponentSpec = "taper",
-    cross_section: CrossSectionSpec = "strip",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns Grating coupler with defined trenches.
 
@@ -689,6 +675,12 @@ def grating_coupler_elliptical_trenches(
                 _|-|_|-|_|-|___
         WG  o1  ______________|
     ```
+
+    Notes:
+        An elliptical grating etched as trenches: `n_periods` elliptical
+        trenches on `layer_trench` over a wide `taper` fanning out at
+        `taper_angle`. `taper` is the taper component that fans the grating into
+        the waveguide.
     """
     return _components.grating_coupler_elliptical_trenches(
         polarization=polarization,
@@ -709,12 +701,25 @@ def grating_coupler_elliptical_trenches(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_elliptical_uniform(
     n_periods: int = 20,
     period: float = 0.75,
     fill_factor: float = 0.5,
-    **kwargs: Any,
+    taper_length: float = 16.6,
+    taper_angle: float = 60.0,
+    wavelength: float = 1.554,
+    fiber_angle: float = 15.0,
+    nclad: float = 1.443,
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB150",
+    layer_grating: tuple[int, int] | str | LayerValue = "",
+    taper_to_slab_offset: float = -3.0,
+    spiked: bool = True,
+    bias_gap: float = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Grating coupler with parametrization based on Lumerical FDTD simulation.
 
@@ -722,50 +727,51 @@ def grating_coupler_elliptical_uniform(
     it depends on fiber_angle (degrees), neff, and nclad
 
     Args:
-        n_periods: number of grating periods.
-        period: grating pitch in um.
-        fill_factor: ratio of grating width vs gap.
-
-    Keyword Args:
-        taper_length: taper length from input.
-        taper_angle: grating flare angle.
-        wavelength: grating transmission central wavelength (um).
-        fiber_angle: fibre angle in degrees determines ellipticity.
-        neff: tooth effective index to compute ellipticity.
-        nclad: cladding effective index to compute ellipticity.
-        layer_slab: Optional slab.
-        taper_to_slab_offset: where 0 is at the start of the taper.
-        polarization: te or tm.
-        spiked: grating teeth have spikes to avoid drc errors..
-        bias_gap: etch gap (um).
-            Positive bias increases gap and reduces width to keep period constant.
-        cross_section: cross_section spec for waveguide port.
-        kwargs: cross_section settings.
-
-                      fiber
-
-                   /  /  /  /
-                  /  /  /  /
-
-    ```text
-                _|-|_|-|_|-|___ layer
-                   layer_slab |
-            o1  ______________|
-    ```
+        n_periods: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        period: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        fill_factor: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        taper_length: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        taper_angle: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        wavelength: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        fiber_angle: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        nclad: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        layer_slab: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        layer_grating: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        taper_to_slab_offset: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        spiked: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        bias_gap: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
+        cross_section: see :func:`gdsfactory.components.grating_couplers.grating_coupler_elliptical_arbitrary.grating_coupler_elliptical_uniform` for details.
     """
     return _components.grating_coupler_elliptical_uniform(
         n_periods=n_periods,
         period=period,
         fill_factor=fill_factor,
-        **kwargs,
+        taper_length=taper_length,
+        taper_angle=taper_angle,
+        wavelength=wavelength,
+        fiber_angle=fiber_angle,
+        nclad=nclad,
+        layer_slab=layer_slab,
+        layer_grating=layer_grating,
+        taper_to_slab_offset=taper_to_slab_offset,
+        spiked=spiked,
+        bias_gap=bias_gap,
+        cross_section=cross_section,
     )
 
 
-@gf.cell(tags=["grating_couplers"])
+@gf.cell
 def grating_coupler_loss(
     pitch: float = 127.0,
-    grating_coupler: ComponentSpec = "grating_coupler_elliptical_trenches",
-    cross_section: CrossSectionSpec = "strip",
+    grating_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "grating_coupler_elliptical_trenches",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
     port_name: str = "o1",
     rotation: float = -90,
     nfibers: int = 10,
@@ -785,6 +791,10 @@ def grating_coupler_loss(
         rotation: degrees.
         nfibers: number of fibers to connect.
         grating_coupler_spacing: um.
+
+    Notes:
+        A de-embedding structure: each odd channel is joined to the first by a
+        route between its two grating couplers.
     """
     return _components.grating_coupler_loss(
         pitch=pitch,
@@ -797,7 +807,7 @@ def grating_coupler_loss(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_rectangular(
     n_periods: int = 20,
     period: float = 0.75,
@@ -806,13 +816,20 @@ def grating_coupler_rectangular(
     length_taper: float = 150.0,
     polarization: str = "te",
     wavelength: float = 1.55,
-    taper: ComponentSpec = "taper",
-    layer_slab: LayerSpec | None = "SLAB150",
-    layer_grating: LayerSpec | None = None,
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
+    layer_slab: tuple[int, int] | str | LayerValue = "SLAB150",
+    layer_grating: tuple[int, int] | str | LayerValue | None = None,
     fiber_angle: float = 15,
     slab_xmin: float = -1.0,
     slab_offset: float = 1.0,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Grating coupler with rectangular shapes (not elliptical).
 
@@ -863,6 +880,16 @@ def grating_coupler_rectangular(
                  <-->
                 taper_length
     ```
+
+    Notes:
+        A straight grating: a `taper` from the waveguide to `width_grating`,
+        then `n_periods` teeth of `period * fill_factor` on `layer_grating` (the
+        core layer by default), over a slab `slab_offset` larger on each side (none
+        when `layer_slab` is empty). `o1` is the waveguide; `o2`, the fibre port,
+        sits midway along the grating. `polarization`, `wavelength` and
+        `fiber_angle` are recorded as info. `slab_xmin` is accepted for
+        compatibility but, as in gdsfactory9, the slab starts at `length_taper -
+        slab_offset` when `layer_slab` is given.
     """
     return _components.grating_coupler_rectangular(
         n_periods=n_periods,
@@ -882,20 +909,23 @@ def grating_coupler_rectangular(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_rectangular_arbitrary(
-    gaps: Floats = (0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2),
-    widths: Floats = (0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5),
+    gaps: tuple[float, ...] = (0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2),
+    widths: tuple[float, ...] = (0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5),
     width_grating: float = 11.0,
     length_taper: float = 150.0,
     polarization: str = "te",
     wavelength: float = 1.55,
-    layer_grating: LayerSpec | None = None,
-    layer_slab: LayerSpec | None = None,
+    layer_grating: tuple[int, int] | str | LayerValue | None = None,
+    layer_slab: tuple[int, int] | str | LayerValue | None = None,
     slab_xmin: float = -1.0,
     slab_offset: float = 1.0,
     fiber_angle: float = 15,
-    cross_section: CrossSectionSpec = "strip",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Grating coupler uniform with rectangular shape (not elliptical).
 
@@ -909,9 +939,7 @@ def grating_coupler_rectangular_arbitrary(
         length_taper: taper length (um).
         polarization: 'te' or 'tm'.
         wavelength: in um.
-        layer_grating: Optional layer for grating. \
-                by default None uses cross_section.layer. \
-                if different from cross_section.layer expands taper.
+        layer_grating: Optional layer for grating. \ by default None uses cross_section.layer. \ if different from cross_section.layer expands taper.
         layer_slab: layer that protects the slab under the grating.
         slab_xmin: where 0 is at the start of the taper.
         slab_offset: from edge of grating to edge of the slab.
@@ -945,6 +973,16 @@ def grating_coupler_rectangular_arbitrary(
                  <-->
                 taper_length
     ```
+
+    Notes:
+        A grating coupler with an arbitrary list of tooth `gaps` and `widths`:
+        a taper to `width_grating` then one straight tooth per pair, on
+        `layer_grating` (the cross-section core by default), over a slab
+        `slab_offset` larger on each side (none when `layer_slab` is empty). `o1`
+        is the waveguide; `o2`, the fibre port, sits midway along the grating.
+        `polarization`, `wavelength` and `fiber_angle` are recorded as info.
+        `slab_xmin` is accepted for compatibility but, as in gdsfactory9, the slab
+        starts at `length_taper - slab_offset` when `layer_slab` is given.
     """
     return _components.grating_coupler_rectangular_arbitrary(
         gaps=gaps,
@@ -962,28 +1000,32 @@ def grating_coupler_rectangular_arbitrary(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_te(
     polarization: str = "te",
     taper_length: float = 16.6,
-    taper_angle: float = 35,
+    taper_angle: float = 35.0,
     trenches_extra_angle: float = 9.0,
     wavelength: float = 1.53,
     fiber_angle: float = 15.0,
     grating_line_width: float = 0.343,
     neff: float = 2.638,
     ncladding: float = 1.443,
-    layer_trench: LayerSpec = "SHALLOW_ETCH",
+    layer_trench: tuple[int, int] | str | LayerValue = "SHALLOW_ETCH",
     p_start: int = 26,
     n_periods: int = 30,
     end_straight_length: float = 0.2,
-    taper: ComponentSpec = "taper",
-    cross_section: CrossSectionSpec = "strip",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Returns Grating coupler with defined trenches.
-
-    Some foundries define the grating coupler by a shallow etch step (trenches)
-    Others define the slab that they keep (see grating_coupler_elliptical)
+    r"""`grating_coupler_elliptical_trenches` for TE, fanning out at 35 degrees.
 
     Args:
         polarization: 'te' or 'tm'.
@@ -1030,7 +1072,7 @@ def grating_coupler_te(
     )
 
 
-@gf.cell(tags=["grating_couplers"], schematic_function=grating_coupler_schematic)
+@gf.cell
 def grating_coupler_tm(
     polarization: str = "tm",
     taper_length: float = 16.6,
@@ -1041,17 +1083,21 @@ def grating_coupler_tm(
     grating_line_width: float = 0.6,
     neff: float = 1.8,
     ncladding: float = 1.443,
-    layer_trench: LayerSpec = "SHALLOW_ETCH",
+    layer_trench: tuple[int, int] | str | LayerValue = "SHALLOW_ETCH",
     p_start: int = 26,
     n_periods: int = 30,
     end_straight_length: float = 0.2,
-    taper: ComponentSpec = "taper",
-    cross_section: CrossSectionSpec = "strip",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Returns Grating coupler with defined trenches.
-
-    Some foundries define the grating coupler by a shallow etch step (trenches)
-    Others define the slab that they keep (see grating_coupler_elliptical)
+    r"""`grating_coupler_elliptical_trenches` for TM: wider lines and a lower effective index.
 
     Args:
         polarization: 'te' or 'tm'.
@@ -1098,16 +1144,26 @@ def grating_coupler_tm(
     )
 
 
-@gf.cell(tags=["grating_couplers"])
+@gf.cell
 def grating_coupler_tree(
     n: int = 4,
     straight_spacing: float = 4.0,
-    grating_coupler: ComponentSpec = "grating_coupler_elliptical_te",
+    grating_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "grating_coupler_elliptical_te",
     with_loopback: bool = False,
-    bend: ComponentSpec = "bend_euler",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
     fanout_length: float = 0.0,
-    cross_section: CrossSectionSpec = "strip",
-    **kwargs: Any,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Array of straights connected with grating couplers.
 
@@ -1121,7 +1177,10 @@ def grating_coupler_tree(
         bend: bend spec.
         fanout_length: in um.
         cross_section: cross_section function.
-        kwargs: additional arguments.
+
+    Notes:
+        An array of straights with a `graing_coupler` at each end: a
+        `straight_array` given a south fiber array.
     """
     return _components.grating_coupler_tree(
         n=n,
@@ -1131,7 +1190,6 @@ def grating_coupler_tree(
         bend=bend,
         fanout_length=fanout_length,
         cross_section=cross_section,
-        **kwargs,
     )
 
 

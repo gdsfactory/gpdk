@@ -1,16 +1,14 @@
 instances:
-  triangle:
-    component: triangle
-    info: {}
+  triangle_X10_X0_Y20_Y0_LWG_0_-3000_M:
+    component: gpdk.cells.shapes.triangle
     settings:
       layer: WG
       x: 10
       xtop: 0
       y: 20
       ybot: 0
-  triangle2:
-    component: triangle
-    info: {}
+  triangle_X10_X0_Y20_Y0_LWG_0_0:
+    component: gpdk.cells.shapes.triangle
     settings:
       layer: WG
       x: 10
@@ -19,14 +17,11 @@ instances:
       ybot: 0
 nets: []
 placements:
-  triangle:
+  triangle_X10_X0_Y20_Y0_LWG_0_-3000_M:
     mirror: true
-    rotation: 0
-    x: 0
-    y: -3
-  triangle2:
-    mirror: false
-    rotation: 0
     x: 0
     y: 0
+  triangle_X10_X0_Y20_Y0_LWG_0_0:
+    x: 0
+    y: 0.16
 ports: {}

@@ -1,67 +1,117 @@
+connections:
+  ring_single_G0p2_R10_LX_d10c6837_56000_0,o1: straight_L15_N2_CSstrip_fe58362b_8000_0,o2
+  ring_single_G0p2_R5_LX1_1828c98a_0_0,o2: straight_L15_N2_CSstrip_fe58362b_8000_0,o1
 instances:
-  ring_single:
-    component: ring_single
-    info:
-      radius: 10
+  ring_single_G0p2_R10_LX_d10c6837_56000_0:
+    component: gpdk.cells.rings.ring_single
     settings:
       bend: bend_euler
       coupler_ring: coupler_ring
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       gap: 0.2
-      length_extension: null
+      length_extension: 0
       length_x: 20
       length_y: 0.6
       radius: 10
       straight: straight
-  ring_single2:
-    component: ring_single
-    info:
-      radius: 5
+  ring_single_G0p2_R5_LX1_1828c98a_0_0:
+    component: gpdk.cells.rings.ring_single
     settings:
       bend: bend_euler
       coupler_ring: coupler_ring
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       gap: 0.2
-      length_extension: null
+      length_extension: 0
       length_x: 10
       length_y: 0.6
       radius: 5
       straight: straight
-  straight:
-    component: straight
-    info:
-      length: 15
-      route_info_length: 15
-      route_info_strip_length: 15
-      route_info_type: strip
-      route_info_weight: 15
-      width: 0.5
+  straight_L15_N2_CSstrip_fe58362b_8000_0:
+    component: gpdk.cells.waveguides.straight
     settings:
-      cross_section: strip
+      cross_section:
+        definition: gdsfactory.cross_section.presets.strip
+        kind: cross_section
+        params:
+          bbox_layers: null
+          bbox_offsets: null
+          cladding_centers: null
+          cladding_layers: null
+          cladding_offsets: null
+          cladding_simplify: null
+          components_along_path: null
+          domain: optical
+          kcl: null
+          layer: WG
+          name: null
+          offset: 0
+          port_type: null
+          port_types: null
+          radius: 10
+          radius_min: 3.5
+          sections: null
+          width: 0.5
       length: 15
       npoints: 2
+      port_type: null
       width: null
 nets:
-- p1: ring_single2,o2
-  p2: straight,o1
-- p1: ring_single,o1
-  p2: straight,o2
+- p1: ring_single_G0p2_R10_LX_d10c6837_56000_0,o1
+  p2: straight_L15_N2_CSstrip_fe58362b_8000_0,o2
+- p1: ring_single_G0p2_R5_LX1_1828c98a_0_0,o2
+  p2: straight_L15_N2_CSstrip_fe58362b_8000_0,o1
 placements:
-  ring_single:
-    mirror: false
-    rotation: 0
-    x: 56
+  ring_single_G0p2_R10_LX_d10c6837_56000_0:
+    x: 0.4
     y: 0
-  ring_single2:
-    mirror: false
-    rotation: 0
+  ring_single_G0p2_R5_LX1_1828c98a_0_0:
     x: 0
     y: 0
-  straight:
-    mirror: false
-    rotation: 0
-    x: 8
+  straight_L15_N2_CSstrip_fe58362b_8000_0:
+    x: 0.2
     y: 0
 ports:
-  o1: ring_single2,o1
-  o2: ring_single,o2
+  o1: ring_single_G0p2_R5_LX1_1828c98a_0_0,o1
+  o2: ring_single_G0p2_R10_LX_d10c6837_56000_0,o2

@@ -7,7 +7,7 @@ routes (R0-R3, R1-R4, R2-R5) to sub-micron accuracy.
 
 import gdsfactory as gf
 
-import gpdk
+import gpdk  # noqa: F401  (importing it declares the PDK's cells; no activation step)
 from gpdk._optional import require_module
 
 _SCALE = 2.0
@@ -23,7 +23,6 @@ def _ensure_configured() -> None:
     jax = require_module("jax", extra="routing")
     if _CONFIGURED:
         return
-    gpdk.PDK.activate()
     jax.config.update("jax_enable_x64", False)  # gpdk import enables x64 via SAX/klujax
     pld.config.BACKEND = "hlo"
     _CONFIGURED = True

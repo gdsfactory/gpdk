@@ -1,10 +1,10 @@
-info:
-  length: 33.274
-name: bend_euler_s_RNone_P0p5_WAFTrue_NNone_ASNone_LNone_WNon_ad37c71b
+info: {}
+name: bend_euler_s_R10_P0p5_W_d9a2b556
 settings:
   allow_min_radius_violation: false
-  cross_section: strip
+  npoints: 0
   p: 0.5
   port1: o1
   port2: o2
+  radius: 10.0
   with_arc_floorplan: true

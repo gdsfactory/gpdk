@@ -1,7 +1,6 @@
 info: {}
-name: octagon_S8_SL10_LWG_PWNone_PTplacement
+name: octagon_SL10_PW0_LWG
 settings:
   layer: WG
-  port_type: placement
-  side_length: 10
-  sides: 8
+  port_width: 0.0
+  side_length: 10.0

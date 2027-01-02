@@ -1,13 +1,10 @@
-info:
-  length: 20
-  width1: 2
-  width2: 20
-name: free_propagation_region_W2_W20_L20_WW0p5_I1_O10_CSstrip
+info: {}
+name: free_propagation_region_38a057ad
 settings:
   cross_section: strip
   inputs: 1
-  length: 20
+  length: 20.0
   outputs: 10
   wg_width: 0.5
-  width1: 2
-  width2: 20
+  width1: 2.0
+  width2: 20.0

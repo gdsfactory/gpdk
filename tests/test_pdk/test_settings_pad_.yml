@@ -4,10 +4,10 @@ info:
   - 100
   xsize: 100
   ysize: 100
-name: pad_S100_100_LMTOP_BLNone_BONone_PI0_PO0_PO180_90_0_m90_PTpad
+name: pad_S100_100_LMTOP_PO0__fd0881f6
 settings:
   layer: MTOP
-  port_inclusion: 0
+  port_inclusion: 0.0
   port_orientation: 0
   port_orientations:
   - 180
@@ -16,5 +16,5 @@ settings:
   - -90
   port_type: pad
   size:
-  - 100
-  - 100
+  - 100.0
+  - 100.0

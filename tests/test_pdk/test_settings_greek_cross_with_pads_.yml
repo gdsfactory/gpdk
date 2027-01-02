@@ -1,9 +1,12 @@
 info: {}
-name: greek_cross_with_pads_Ppad_PP150_GCCgreek_cross_PVvia_s_f660b0c5
+name: greek_cross_with_pads_P_1ee9e89f
 settings:
-  cross_section: metal1
+  cross_section:
+    cross_section: metal_routing
+    settings:
+      layer: M1
   greek_cross_component: greek_cross
   pad: pad
-  pad_pitch: 150
+  pad_pitch: 150.0
   pad_port_name: e4
   pad_via: via_stack_m1_mtop

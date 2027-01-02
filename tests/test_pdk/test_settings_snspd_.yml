@@ -1,18 +1,13 @@
-info:
-  area: 80
-  num_squares: 750
-  xsize: 10
-  ysize: 8
-name: snspd_WW0p2_WP0p6_S10_8_NSNone_TR4_TSSFalse_L1_0_PTelectrical
+info: {}
+name: snspd_WW0p2_WP0p6_S10_8_cfea5969
 settings:
-  layer:
-  - 1
-  - 0
+  layer: WG
+  num_squares: 0
   port_type: electrical
   size:
-  - 10
-  - 8
+  - 10.0
+  - 8.0
   terminals_same_side: false
-  turn_ratio: 4
+  turn_ratio: 4.0
   wire_pitch: 0.6
   wire_width: 0.2

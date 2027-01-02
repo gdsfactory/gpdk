@@ -11,11 +11,11 @@ from gdsfactory import components as _components
 from gdsfactory.typings import *  # noqa: F403
 
 
-@gf.cell(tags=["superconductors"])
+@gf.cell
 def hline(
     length: float = 10.0,
     width: float = 0.5,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "optical",
 ) -> gf.Component:
     r"""Creates a horizontal straight line component with ports on east and west sides.
@@ -28,8 +28,7 @@ def hline(
         length: Length of the line in microns. Must be positive.
         width: Width of the line in microns. Must be positive.
         layer: Layer specification for the line (default: "WG"). Can be a string or a tuple of (layer, datatype).
-        port_type: Type of port to create (default: "optical"). Common values are "optical" for photonic circuits
-            or "electrical" for superconducting circuits.
+        port_type: Type of port to create (default: "optical"). Common values are "optical" for photonic circuits or "electrical" for superconducting circuits.
 
     Returns:
         Component: A gdsfactory Component object containing:
@@ -42,6 +41,10 @@ def hline(
         - Port "o1" is at x=0 with orientation 180° (west)
         - Port "o2" is at x=length with orientation 0° (east)
         - If length or width is 0 or negative, no polygon is created but ports are still added
+
+    Notes:
+        A horizontal line `length` long from the origin, ports `o1` west and
+        `o2` east.
     """
     return _components.hline(
         length=length,
@@ -51,12 +54,12 @@ def hline(
     )
 
 
-@gf.cell(tags=["superconductors"])
+@gf.cell
 def optimal_90deg(
-    width: float = 100,
+    width: float = 100.0,
     num_pts: int = 15,
-    length_adjust: float = 1,
-    layer: LayerSpec = (1, 0),
+    length_adjust: float = 1.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns optimally-rounded 90 degree bend that is sharp on the outer corner.
 
@@ -70,6 +73,10 @@ def optimal_90deg(
         Optimal structure from <https://doi.org/10.1103/PhysRevB.84.174510>
         Clem, J., & Berggren, K. (2011). Geometry-dependent critical currents in
         superconducting nanocircuits. Physical Review B, 84(17), 1-27.
+
+    Notes:
+        A 90-degree bend of `width` whose inner corner follows the optimal
+        curve, ports `e1` north and `e2` east.
     """
     return _components.optimal_90deg(
         width=width,
@@ -79,14 +86,14 @@ def optimal_90deg(
     )
 
 
-@gf.cell(tags=["superconductors"])
+@gf.cell
 def optimal_hairpin(
     width: float = 0.2,
     pitch: float = 0.6,
-    length: float = 10,
-    turn_ratio: float = 4,
+    length: float = 10.0,
+    turn_ratio: float = 4.0,
     num_pts: int = 50,
-    layer: LayerSpec = (1, 0),
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Returns an optimally-rounded hairpin geometry, with a 180 degree turn.
 
@@ -96,9 +103,7 @@ def optimal_hairpin(
         width: Width of the hairpin leads.
         pitch: Distance between the two hairpin leads. Must be greater than width.
         length: Length of the hairpin from the connectors to the opposite end of the curve.
-        turn_ratio: int or float
-            Specifies how much of the hairpin is dedicated to the 180 degree turn.
-            A turn_ratio of 10 will result in 20% of the hairpin being comprised of the turn.
+        turn_ratio: int or float Specifies how much of the hairpin is dedicated to the 180 degree turn. A turn_ratio of 10 will result in 20% of the hairpin being comprised of the turn.
         num_pts: Number of points constituting the 180 degree turn.
         layer: Specific layer(s) to put polygon geometry on.
 
@@ -108,6 +113,10 @@ def optimal_hairpin(
         Optimal structure from <https://doi.org/10.1103/PhysRevB.84.174510>
         Clem, J., & Berggren, K. (2011). Geometry-dependent critical currents in
         superconducting nanocircuits. Physical Review B, 84(17), 1-27.
+
+    Notes:
+        A hairpin of two `width` wires `pitch` apart, `length` long, whose turn
+        follows the optimal curve; ports `e1` and `e2` at the open ends.
     """
     return _components.optimal_hairpin(
         width=width,
@@ -119,7 +128,7 @@ def optimal_hairpin(
     )
 
 
-@gf.cell(tags=["superconductors"])
+@gf.cell
 def optimal_step(
     start_width: float = 10,
     end_width: float = 22,
@@ -127,7 +136,7 @@ def optimal_step(
     width_tol: float = 0.001,
     anticrowding_factor: float = 1.2,
     symmetric: bool = False,
-    layer: LayerSpec = (1, 0),
+    layer: tuple[int, int] | str | LayerValue = (1, 0),
 ) -> gf.Component:
     r"""Returns an optimally-rounded step geometry.
 
@@ -136,16 +145,19 @@ def optimal_step(
         end_width: Width of the connector on the right end of the step.
         num_pts: number of points comprising the entire step geometry.
         width_tol: Point at which to terminate the calculation of the optimal step
-        anticrowding_factor: Factor to reduce current crowding by elongating
-            the structure and reducing the curvature
-        symmetric: If True, adds a mirrored copy of the step across the x-axis to the
-            geometry and adjusts the width of the ports.
+        anticrowding_factor: Factor to reduce current crowding by elongating the structure and reducing the curvature
+        symmetric: If True, adds a mirrored copy of the step across the x-axis to the geometry and adjusts the width of the ports.
         layer: layer spec to put polygon geometry on.
 
     based on phidl.geometry
     Optimal structure from <https://doi.org/10.1103/PhysRevB.84.174510>
     Clem, J., & Berggren, K. (2011). Geometry-dependent critical currents in
     superconducting nanocircuits. Physical Review B, 84(17), 1-27.
+
+    Notes:
+        An optimally-rounded step from `start_width` to `end_width` (Clem &
+        Berggren): the parametric curve of the current-crowding-free transition,
+        with its endpoints found by inverting the curve.
     """
     return _components.optimal_step(
         start_width=start_width,
@@ -158,15 +170,15 @@ def optimal_step(
     )
 
 
-@gf.cell(tags=["superconductors"])
+@gf.cell
 def snspd(
     wire_width: float = 0.2,
     wire_pitch: float = 0.6,
-    size: Size = (10, 8),
-    num_squares: int | None = None,
-    turn_ratio: float = 4,
+    size: tuple[float, float] = (10.0, 8.0),
+    num_squares: int | None = 0,
+    turn_ratio: float = 4.0,
     terminals_same_side: bool = False,
-    layer: LayerSpec = (1, 0),
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates an optimally-rounded SNSPD.
@@ -174,18 +186,18 @@ def snspd(
     Args:
         wire_width: Width of the wire.
         wire_pitch: Distance between two adjacent wires. Must be greater than `width`.
-        size: Float2
-            (width, height) of the rectangle formed by the outer boundary of the
-            SNSPD.
-        num_squares: int | None = None
-            Total number of squares inside the SNSPD length.
-        turn_ratio: float
-            Specifies how much of the SNSPD width is dedicated to the 180 degree
-            turn. A `turn_ratio` of 10 will result in 20% of the width being
-            comprised of the turn.
+        size: Float2 (width, height) of the rectangle formed by the outer boundary of the SNSPD.
+        num_squares: int | None = None Total number of squares inside the SNSPD length.
+        turn_ratio: float Specifies how much of the SNSPD width is dedicated to the 180 degree turn. A `turn_ratio` of 10 will result in 20% of the width being comprised of the turn.
         terminals_same_side: If True, both ports will be located on the same side of the SNSPD.
         layer: layer spec to put polygon geometry on.
         port_type: type of port to add to the component.
+
+    Notes:
+        A superconducting nanowire single-photon detector: a meander of
+        `optimal_hairpin`s filling `size`, between two leads `e1` and `e2`.
+        `num_squares` is gdsfactory9's, which only matters when a size is missing;
+        here both sizes are given, so it is ignored.
     """
     return _components.snspd(
         wire_width=wire_width,
@@ -199,15 +211,15 @@ def snspd(
     )
 
 
-@gf.cell(tags=["superconductors"])
+@gf.cell
 def ytron_round(
-    rho: float = 1,
-    arm_lengths: tuple[float, float] = (500, 300),
-    source_length: float = 500,
-    arm_widths: tuple[float, float] = (200, 200),
+    rho: float = 1.0,
+    arm_lengths: tuple[float, float] = (500.0, 300.0),
+    source_length: float = 500.0,
+    arm_widths: tuple[float, float] = (200.0, 200.0),
     theta: float = 2.5,
-    theta_resolution: float = 10,
-    layer: LayerSpec = "WG",
+    theta_resolution: float = 10.0,
+    layer: tuple[int, int] | str | LayerValue = "WG",
 ) -> gf.Component:
     r"""Ytron structure for superconducting nanowires.
 
@@ -226,6 +238,11 @@ def ytron_round(
 
     Returns:
         Component containing a yTron geometry.
+
+    Notes:
+        A yTron: two arms meeting at a round junction of radius `rho` above a
+        source; ports `left`, `right` and `source`. `arm_lengths`/`arm_widths` are
+        `(left, right)`.
     """
     return _components.ytron_round(
         rho=rho,

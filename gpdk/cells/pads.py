@@ -6,23 +6,22 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    pad_schematic,
-)
 
-
-@gf.cell(tags=["pads"])
+@gf.cell
 def bump_pad(
     size: float = 36.244,
-    layer: LayerSpec = "MTOP",
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
     port_width: float = 10.0,
-    port_layer: LayerSpec = "M2",
-    port_type: str = "pad",
+    port_layer: tuple[int, int] | str | LayerValue = "M2",
     add_via: bool = True,
+    port_type: str = "pad",
 ) -> gf.Component:
     r"""Returns rectangular pad with ports.
 
@@ -31,33 +30,39 @@ def bump_pad(
         layer: bump pad layer.
         port_width: width of the port for electrical routing.
         port_layer: layer of the port for electrical routing.
-        port_type: port type for pad port.
         add_via: whether to add a via stack.
+        port_type: port type for pad port.
+
+    Notes:
+        A bump pad: an `octagon` with four `via_stack`s on its edges, their
+        `e1`..`e4` ports re-exported on `port_layer` (gdsfactory9's `bump_pad`).
+        Without `add_via`, the octagon's own `o1`/`o3`/`o5`/`o7` ports become
+        `e1`..`e4`.
     """
     return _components.bump_pad(
         size=size,
         layer=layer,
         port_width=port_width,
         port_layer=port_layer,
-        port_type=port_type,
         add_via=add_via,
+        port_type=port_type,
     )
 
 
-@gf.cell(tags=["pads"])
+@gf.cell
 def bump_pad_grid(
     columns: int = 6,
     rows: int = 6,
     column_pitch: float = 121.89,
     row_pitch: float = 132.66,
     offset: float = 66.33,
-    port_width: float = 10,
-    port_layer: LayerSpec = "M2",
+    port_width: float = 10.0,
+    port_layer: tuple[int, int] | str | LayerValue = "M2",
     size: float = 36.244,
-    layer: LayerSpec = "MTOP",
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
+    add_via: bool = True,
     auto_rename_ports: bool = False,
     skip_pads: list[tuple[int, int]] | None = None,
-    add_via: bool = True,
 ) -> gf.Component:
     r"""Returns 2D array of bump pads.
 
@@ -71,9 +76,15 @@ def bump_pad_grid(
         port_layer: layer of the port for electrical routing.
         size: pad size.
         layer: bump pad layer.
+        add_via: whether to add a via stack.
         auto_rename_ports: True to auto rename ports.
         skip_pads: list of (col, row) tuples to skip.
-        add_via: whether to add a via stack.
+
+    Notes:
+        A `columns` x `rows` grid of `bump_pad`s, odd columns raised by
+        `offset`; each pad's ports are prefixed `e{row}_{col}_` (gdsfactory9's
+        `bump_pad_grid`). With `auto_rename_ports`, they are renumbered
+        clockwise as `e1`... as gdsfactory9's `Component.auto_rename_ports` does.
     """
     return _components.bump_pad_grid(
         columns=columns,
@@ -85,65 +96,73 @@ def bump_pad_grid(
         port_layer=port_layer,
         size=size,
         layer=layer,
+        add_via=add_via,
         auto_rename_ports=auto_rename_ports,
         skip_pads=skip_pads,
-        add_via=add_via,
     )
 
 
-@gf.cell(tags=["pads"], schematic_function=pad_schematic)
+@gf.cell
 def pad(
-    size: Size | str = (100.0, 100.0),
-    layer: LayerSpec = "MTOP",
-    bbox_layers: tuple[LayerSpec, ...] | None = None,
-    bbox_offsets: tuple[float, ...] | None = None,
-    port_inclusion: float = 0,
-    port_orientation: AngleInDegrees | None = 0,
-    port_orientations: Ints | None = (180, 90, 0, -90),
+    size: tuple[float, float] = (100.0, 100.0),
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
+    port_orientation: float = 0,
     port_type: str = "pad",
+    port_orientations: collections.abc.Sequence[int] = (180, 90, 0, -90),
+    bbox_layers: tuple[tuple[int, int] | str | LayerValue, ...] | None = None,
+    bbox_offsets: tuple[float, ...] | None = None,
+    port_inclusion: float = 0.0,
 ) -> gf.Component:
     r"""Returns rectangular pad with ports.
 
     Args:
         size: x, y size.
         layer: pad layer.
-        bbox_layers: list of layers.
-        bbox_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size.
-        port_inclusion: from edge.
         port_orientation: in degrees for the center port.
-        port_orientations: list of port_orientations to add. None does not add ports.
         port_type: port type for pad port.
+        port_orientations: list of port_orientations to add. None does not add ports.
+        bbox_layers: list of layers.
+        bbox_offsets: Optional offsets for each layer with respect to size. positive grows, negative shrinks the size.
+        port_inclusion: from edge.
+
+    Notes:
+        A pad centred on the origin: the `compass` ports (each `port_inclusion`
+        in from its edge) and a `pad` port at the centre facing
+        `port_orientation`.
     """
     return _components.pad(
         size=size,
         layer=layer,
+        port_orientation=port_orientation,
+        port_type=port_type,
+        port_orientations=port_orientations,
         bbox_layers=bbox_layers,
         bbox_offsets=bbox_offsets,
         port_inclusion=port_inclusion,
-        port_orientation=port_orientation,
-        port_orientations=port_orientations,
-        port_type=port_type,
     )
 
 
-@gf.cell(tags=["pads"], schematic_function=pad_schematic)
+@gf.cell
 def pad_array(
-    pad: ComponentSpec = "pad",
     columns: int = 6,
     rows: int = 1,
     column_pitch: float = 150.0,
     row_pitch: float = 150.0,
-    port_orientation: AngleInDegrees = 0,
-    size: Float2 | None = None,
-    layer: LayerSpec | None = "MTOP",
+    port_orientation: float = 0,
+    size: tuple[float, float] | None = None,
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = None,
     centered_ports: bool = False,
     auto_rename_ports: bool = False,
 ) -> gf.Component:
     r"""Returns 2D array of pads.
 
     Args:
-        pad: pad element.
         columns: number of columns.
         rows: number of rows.
         column_pitch: x pitch.
@@ -151,11 +170,17 @@ def pad_array(
         port_orientation: port orientation in deg. None for low speed DC ports.
         size: pad size.
         layer: pad layer.
+        pad: pad element.
         centered_ports: True add ports to center. False add ports to the edge.
         auto_rename_ports: True to auto rename ports.
+
+    Notes:
+        A grid of pads, one port per pad on its `port_orientation` edge, named
+        `e<row><column>` from 1. `pad`, when given, is the cell each entry places
+        (gdsfactory9's). `centered_ports` puts each port at its element's centre;
+        `auto_rename_ports` renumbers them `e1`....
     """
     return _components.pad_array(
-        pad=pad,
         columns=columns,
         rows=rows,
         column_pitch=column_pitch,
@@ -163,185 +188,145 @@ def pad_array(
         port_orientation=port_orientation,
         size=size,
         layer=layer,
+        pad=pad,
         centered_ports=centered_ports,
         auto_rename_ports=auto_rename_ports,
     )
 
 
-@gf.cell(tags=["pads"], schematic_function=pad_schematic)
+@gf.cell
 def pad_array0(
-    pad: ComponentSpec = "pad",
     columns: int = 1,
     rows: int = 3,
     column_pitch: float = 150.0,
     row_pitch: float = 150.0,
-    port_orientation: AngleInDegrees = 0,
-    size: Float2 | None = None,
-    layer: LayerSpec | None = "MTOP",
-    centered_ports: bool = False,
-    auto_rename_ports: bool = False,
+    size: tuple[float, float] = (100.0, 100.0),
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
 ) -> gf.Component:
-    r"""Returns 2D array of pads.
+    r"""A one-column `pad_array` whose pads face east.
 
     Args:
-        pad: pad element.
         columns: number of columns.
         rows: number of rows.
         column_pitch: x pitch.
         row_pitch: y pitch.
-        port_orientation: port orientation in deg. None for low speed DC ports.
-        size: pad size.
+        size: size in x and y.
         layer: pad layer.
-        centered_ports: True add ports to center. False add ports to the edge.
-        auto_rename_ports: True to auto rename ports.
     """
     return _components.pad_array0(
-        pad=pad,
         columns=columns,
         rows=rows,
         column_pitch=column_pitch,
         row_pitch=row_pitch,
-        port_orientation=port_orientation,
         size=size,
         layer=layer,
-        centered_ports=centered_ports,
-        auto_rename_ports=auto_rename_ports,
     )
 
 
-@gf.cell(tags=["pads"], schematic_function=pad_schematic)
+@gf.cell
 def pad_array180(
-    pad: ComponentSpec = "pad",
     columns: int = 1,
     rows: int = 3,
     column_pitch: float = 150.0,
     row_pitch: float = 150.0,
-    port_orientation: AngleInDegrees = 180,
-    size: Float2 | None = None,
-    layer: LayerSpec | None = "MTOP",
-    centered_ports: bool = False,
-    auto_rename_ports: bool = False,
+    size: tuple[float, float] = (100.0, 100.0),
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
 ) -> gf.Component:
-    r"""Returns 2D array of pads.
+    r"""A `pad_array` whose pads face west.
 
     Args:
-        pad: pad element.
         columns: number of columns.
         rows: number of rows.
         column_pitch: x pitch.
         row_pitch: y pitch.
-        port_orientation: port orientation in deg. None for low speed DC ports.
-        size: pad size.
+        size: size in x and y.
         layer: pad layer.
-        centered_ports: True add ports to center. False add ports to the edge.
-        auto_rename_ports: True to auto rename ports.
     """
     return _components.pad_array180(
-        pad=pad,
         columns=columns,
         rows=rows,
         column_pitch=column_pitch,
         row_pitch=row_pitch,
-        port_orientation=port_orientation,
         size=size,
         layer=layer,
-        centered_ports=centered_ports,
-        auto_rename_ports=auto_rename_ports,
     )
 
 
-@gf.cell(tags=["pads"], schematic_function=pad_schematic)
+@gf.cell
 def pad_array270(
-    pad: ComponentSpec = "pad",
     columns: int = 6,
     rows: int = 1,
     column_pitch: float = 150.0,
     row_pitch: float = 150.0,
-    port_orientation: AngleInDegrees = 270,
-    size: Float2 | None = None,
-    layer: LayerSpec | None = "MTOP",
-    centered_ports: bool = False,
-    auto_rename_ports: bool = False,
+    size: tuple[float, float] = (100.0, 100.0),
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
 ) -> gf.Component:
-    r"""Returns 2D array of pads.
+    r"""A `pad_array` whose pads face south.
 
     Args:
-        pad: pad element.
         columns: number of columns.
         rows: number of rows.
         column_pitch: x pitch.
         row_pitch: y pitch.
-        port_orientation: port orientation in deg. None for low speed DC ports.
-        size: pad size.
+        size: size in x and y.
         layer: pad layer.
-        centered_ports: True add ports to center. False add ports to the edge.
-        auto_rename_ports: True to auto rename ports.
     """
     return _components.pad_array270(
-        pad=pad,
         columns=columns,
         rows=rows,
         column_pitch=column_pitch,
         row_pitch=row_pitch,
-        port_orientation=port_orientation,
         size=size,
         layer=layer,
-        centered_ports=centered_ports,
-        auto_rename_ports=auto_rename_ports,
     )
 
 
-@gf.cell(tags=["pads"], schematic_function=pad_schematic)
+@gf.cell
 def pad_array90(
-    pad: ComponentSpec = "pad",
     columns: int = 6,
     rows: int = 1,
     column_pitch: float = 150.0,
     row_pitch: float = 150.0,
-    port_orientation: AngleInDegrees = 90,
-    size: Float2 | None = None,
-    layer: LayerSpec | None = "MTOP",
-    centered_ports: bool = False,
-    auto_rename_ports: bool = False,
+    size: tuple[float, float] = (100.0, 100.0),
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
 ) -> gf.Component:
-    r"""Returns 2D array of pads.
+    r"""A `pad_array` whose pads face north.
 
     Args:
-        pad: pad element.
         columns: number of columns.
         rows: number of rows.
         column_pitch: x pitch.
         row_pitch: y pitch.
-        port_orientation: port orientation in deg. None for low speed DC ports.
-        size: pad size.
+        size: size in x and y.
         layer: pad layer.
-        centered_ports: True add ports to center. False add ports to the edge.
-        auto_rename_ports: True to auto rename ports.
     """
     return _components.pad_array90(
-        pad=pad,
         columns=columns,
         rows=rows,
         column_pitch=column_pitch,
         row_pitch=row_pitch,
-        port_orientation=port_orientation,
         size=size,
         layer=layer,
-        centered_ports=centered_ports,
-        auto_rename_ports=auto_rename_ports,
     )
 
 
-@gf.cell(tags=["pads"])
+@gf.cell
 def pad_gs(
-    length: float = 100,
-    cross_section: str = "gs",
+    length: float = 100.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "gs",
 ) -> gf.Component:
     r"""Returns a ground-signal pad.
 
     Args:
         length: length of the GS transmission line, in um.
         cross_section: GS cross_section spec.
+
+    Notes:
+        A ground-signal line `length` long: a straight on the `gs` profile,
+        ports `e1` west and `e2` east.
     """
     return _components.pad_gs(
         length=length,
@@ -349,16 +334,23 @@ def pad_gs(
     )
 
 
-@gf.cell(tags=["pads"], schematic_function=pad_schematic)
+@gf.cell
 def pad_gsg(
-    length: float = 100,
-    cross_section: str = "gsg",
+    length: float = 100.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "gsg",
 ) -> gf.Component:
     r"""Returns a ground-signal-ground pad with electrical pins.
 
     Args:
         length: length of the GSG transmission line, in um.
         cross_section: GSG cross_section spec.
+
+    Notes:
+        A ground-signal-ground line `length` long: a straight on the `gsg`
+        profile, ports `e1` west and `e2` east.
     """
     return _components.pad_gsg(
         length=length,
@@ -366,23 +358,25 @@ def pad_gsg(
     )
 
 
-@gf.cell(tags=["pads"])
+@gf.cell
 def pad_gsg_open(
-    size: Float2 = (22, 7),
-    layer_metal: LayerSpec = "MTOP",
+    size: tuple[float, float] = (22.0, 7.0),
+    layer_metal: tuple[int, int] | str | LayerValue = "MTOP",
     metal_spacing: float = 5.0,
-    short: bool = False,
-    pad: ComponentSpec = "pad",
-    pad_pitch: float = 150,
-    route_xsize: float = 50,
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
+    pad_pitch: float = 150.0,
+    route_xsize: float = 50.0,
 ) -> gf.Component:
-    r"""Returns high speed GSG pads for calibrating the RF probes.
+    r"""`pad_gsg_short` with the ground connection open.
 
     Args:
         size: for the short.
         layer_metal: for the short.
         metal_spacing: in um.
-        short: if False returns an open.
         pad: function for pad.
         pad_pitch: in um.
         route_xsize: in um.
@@ -391,22 +385,25 @@ def pad_gsg_open(
         size=size,
         layer_metal=layer_metal,
         metal_spacing=metal_spacing,
-        short=short,
         pad=pad,
         pad_pitch=pad_pitch,
         route_xsize=route_xsize,
     )
 
 
-@gf.cell(tags=["pads"])
+@gf.cell
 def pad_gsg_short(
-    size: Float2 = (22, 7),
-    layer_metal: LayerSpec = "MTOP",
+    size: tuple[float, float] = (22.0, 7.0),
+    layer_metal: tuple[int, int] | str | LayerValue = "MTOP",
     metal_spacing: float = 5.0,
     short: bool = True,
-    pad: ComponentSpec = "pad",
-    pad_pitch: float = 150,
-    route_xsize: float = 50,
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
+    pad_pitch: float = 150.0,
+    route_xsize: float = 50.0,
 ) -> gf.Component:
     r"""Returns high speed GSG pads for calibrating the RF probes.
 
@@ -418,6 +415,10 @@ def pad_gsg_short(
         pad: function for pad.
         pad_pitch: in um.
         route_xsize: in um.
+
+    Notes:
+        A ground-signal-ground pad for RF-probe calibration: two (three, when
+        open) metal runs under a pad column, each wired with `route_quad`.
     """
     return _components.pad_gsg_short(
         size=size,
@@ -430,85 +431,43 @@ def pad_gsg_short(
     )
 
 
-@gf.cell(tags=["pads"], schematic_function=pad_schematic)
-def pad_rectangular(
-    size: Size | str = "pad_size",
-    layer: LayerSpec = "MTOP",
-    bbox_layers: tuple[LayerSpec, ...] | None = None,
-    bbox_offsets: tuple[float, ...] | None = None,
-    port_inclusion: float = 0,
-    port_orientation: AngleInDegrees | None = 0,
-    port_orientations: Ints | None = (180, 90, 0, -90),
-    port_type: str = "pad",
-) -> gf.Component:
-    r"""Returns rectangular pad with ports.
-
-    Args:
-        size: x, y size.
-        layer: pad layer.
-        bbox_layers: list of layers.
-        bbox_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size.
-        port_inclusion: from edge.
-        port_orientation: in degrees for the center port.
-        port_orientations: list of port_orientations to add. None does not add ports.
-        port_type: port type for pad port.
-    """
-    return _components.pad_rectangular(
-        size=size,
-        layer=layer,
-        bbox_layers=bbox_layers,
-        bbox_offsets=bbox_offsets,
-        port_inclusion=port_inclusion,
-        port_orientation=port_orientation,
-        port_orientations=port_orientations,
-        port_type=port_type,
-    )
+@gf.cell
+def pad_rectangular() -> gf.Component:
+    r"""An 80x80 `pad`: the generic PDK's `pad_size`, which gdsfactory9's `pad_rectangular` reads from the PDK."""
+    return _components.pad_rectangular()
 
 
-@gf.cell(tags=["pads"], schematic_function=pad_schematic)
+@gf.cell
 def pad_small(
-    size: Size | str = (80, 80),
-    layer: LayerSpec = "MTOP",
-    bbox_layers: tuple[LayerSpec, ...] | None = None,
-    bbox_offsets: tuple[float, ...] | None = None,
-    port_inclusion: float = 0,
-    port_orientation: AngleInDegrees | None = 0,
-    port_orientations: Ints | None = (180, 90, 0, -90),
-    port_type: str = "pad",
+    size: tuple[float, float] = (80.0, 80.0),
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
+    port_orientation: float = 0,
 ) -> gf.Component:
-    r"""Returns rectangular pad with ports.
+    r"""An 80 um `pad`.
 
     Args:
-        size: x, y size.
+        size: size in x and y.
         layer: pad layer.
-        bbox_layers: list of layers.
-        bbox_offsets: Optional offsets for each layer with respect to size.
-            positive grows, negative shrinks the size.
-        port_inclusion: from edge.
         port_orientation: in degrees for the center port.
-        port_orientations: list of port_orientations to add. None does not add ports.
-        port_type: port type for pad port.
     """
     return _components.pad_small(
         size=size,
         layer=layer,
-        bbox_layers=bbox_layers,
-        bbox_offsets=bbox_offsets,
-        port_inclusion=port_inclusion,
         port_orientation=port_orientation,
-        port_orientations=port_orientations,
-        port_type=port_type,
     )
 
 
-@gf.cell(tags=["pads"])
+@gf.cell
 def pads_shorted(
-    pad: ComponentSpec = "pad",
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
     columns: int = 8,
     pad_pitch: float = 150.0,
-    layer_metal: LayerSpec = "MTOP",
-    metal_width: float = 10,
+    layer_metal: tuple[int, int] | str | LayerValue = "MTOP",
+    metal_width: float = 10.0,
 ) -> gf.Component:
     r"""Returns a 1D array of shorted_pads.
 
@@ -518,6 +477,10 @@ def pads_shorted(
         pad_pitch: in um
         layer_metal: for the short.
         metal_width: for the short.
+
+    Notes:
+        A row of `columns` `pad`s centred on the origin, shorted by a
+        `metal_width` bar along their centres.
     """
     return _components.pads_shorted(
         pad=pad,
@@ -528,17 +491,17 @@ def pads_shorted(
     )
 
 
-@gf.cell(tags=["pads"])
+@gf.cell
 def rectangle_with_slits(
-    size: Size = (100.0, 200.0),
-    layer: LayerSpec = "WG",
-    layer_slit: LayerSpec | None = None,
+    size: tuple[float, float] = (100.0, 200.0),
+    layer: tuple[int, int] | str | LayerValue = "WG",
+    layer_slit: tuple[int, int] | str | LayerValue | None = None,
     centered: bool = False,
     port_type: str | None = None,
-    slit_size: Size = (1.0, 1.0),
-    slit_column_pitch: float = 20,
-    slit_row_pitch: float = 20,
-    slit_enclosure: float = 10,
+    slit_size: tuple[float, float] = (1.0, 1.0),
+    slit_column_pitch: float = 20.0,
+    slit_row_pitch: float = 20.0,
+    slit_enclosure: float = 10.0,
 ) -> gf.Component:
     r"""Returns a rectangle with slits.
 
@@ -576,6 +539,12 @@ def rectangle_with_slits(
         |___________________________________|
                         size[0]
     ```
+
+    Notes:
+        A rectangle with a grid of slits. `layer_slit` unset cuts the slits out
+        of the rectangle (`gdsfactory.boolean`); given, the slits are drawn on it
+        instead. `port_type` is the type of the `rectangle` child's ports, which are
+        added when given (`o1`…/`e1`…, as gdsfactory9).
     """
     return _components.rectangle_with_slits(
         size=size,

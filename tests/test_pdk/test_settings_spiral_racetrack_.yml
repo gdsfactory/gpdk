@@ -1,12 +1,13 @@
 info:
-  length: 1081.925
-name: spiral_racetrack_MRNone_SL20_S2_2_3_3_2_2_Sstraight_Bbe_05d4c3d3
+  length: 1081.924
+name: spiral_racetrack_SL20_M_6462661f
 settings:
   allow_min_radius_violation: false
   bend: bend_euler
   bend_s: bend_s
   cross_section: strip
   extra_90_deg_bend: false
+  min_radius: 10.0
   spacings:
   - 2
   - 2
@@ -15,4 +16,4 @@ settings:
   - 2
   - 2
   straight: straight
-  straight_length: 20
+  straight_length: 20.0

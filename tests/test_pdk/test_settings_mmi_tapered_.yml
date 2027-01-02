@@ -1,15 +1,21 @@
 info: {}
-name: mmi_tapered_I1_O2_WNone_WTI2_LTI1_WTONone_LTONone_WT1_L_4008b5a7
+name: mmi_tapered_I1_O2_W0_WT_0fa98b5b
 settings:
   cross_section: strip
   gap_input_tapers: 0.25
   gap_output_tapers: 0.25
   inputs: 1
   length_mmi: 5.5
-  length_taper: 10
-  length_taper_in: 1
+  length_taper: 10.0
+  length_taper_end: 0.0
+  length_taper_in: 1.0
+  length_taper_out: 0.0
+  length_taper_start: 0.0
   outputs: 2
   taper: taper
-  width_mmi: 5
-  width_taper: 1
-  width_taper_in: 2
+  width: 0.0
+  width_mmi: 5.0
+  width_mmi_inner: 0.0
+  width_taper: 1.0
+  width_taper_in: 2.0
+  width_taper_out: 0.0

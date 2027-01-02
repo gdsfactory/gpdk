@@ -1,7 +1,7 @@
 info: {}
-name: via_stack_corner45_extended_Cvia_stack_corner45_VSvia_s_dddb75cc
+name: via_stack_corner45_exte_51cf0209
 settings:
   corner: via_stack_corner45
-  length: 10
+  length: 10.0
   via_stack: via_stack
-  width: 3
+  width: 3.0

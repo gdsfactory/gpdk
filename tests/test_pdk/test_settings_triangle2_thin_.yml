@@ -1,4 +1,9 @@
 info: {}
-name: triangle2_thin_S3
+name: triangle2_thin_S3_X2_X0_1f772f6a
 settings:
-  spacing: 3
+  layer: WG
+  spacing: 3.0
+  x: 2.0
+  xtop: 0.2
+  y: 5.0
+  ybot: 0.0

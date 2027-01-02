@@ -1,8 +1,8 @@
 info: {}
-name: pads_shorted_Ppad_C8_PP150_LMMTOP_MW10
+name: pads_shorted_Ppad_C8_PP_a47d3338
 settings:
   columns: 8
   layer_metal: MTOP
-  metal_width: 10
+  metal_width: 10.0
   pad: pad
-  pad_pitch: 150
+  pad_pitch: 150.0

@@ -32,6 +32,20 @@ jobs:
         with:
           python-version: '3.12'
           cache-dependency-path: pyproject.toml
+      - name: Check that the tested gdsfactory build is published
+        run: |
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+
+          packages = tomllib.loads(Path("uv.lock").read_text())["package"]
+          gdsfactory = next(package for package in packages if package["name"] == "gdsfactory")
+          if "registry" not in gdsfactory["source"]:
+              raise SystemExit(
+                  "Publishing requires a released gdsfactory build. "
+                  "Update the dependency and lockfile to a compatible PyPI version first."
+              )
+          PY
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           pattern: gpdk-va-models-*

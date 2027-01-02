@@ -11,7 +11,7 @@ from gdsfactory import components as _components
 from gdsfactory.typings import *  # noqa: F403
 
 
-@gf.cell(tags=["microfluidics"])
+@gf.cell
 def arrow_junction(
     main_width: float = 1.0,
     branch_width: float = 1.0,
@@ -20,7 +20,7 @@ def arrow_junction(
     branch_angle: float = 35.0,
     reservoir_radius: float = 0.0,
     n_reservoir_points: int = 64,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = "optical",
 ) -> gf.Component:
     r"""Returns a microfluidic arrow (Y) junction.
@@ -39,6 +39,10 @@ def arrow_junction(
         n_reservoir_points: number of polygon points for reservoir circles.
         layer: layer spec.
         port_type: None, optical, or electrical.
+
+    Notes:
+        An arrow: a main channel east of the origin and two branches back
+        west from it at `branch_angle` up and down.
     """
     return _components.arrow_junction(
         main_width=main_width,
@@ -53,7 +57,7 @@ def arrow_junction(
     )
 
 
-@gf.cell(tags=["microfluidics"])
+@gf.cell
 def h_junction(
     main_width: float = 1.0,
     branch_width: float = 1.0,
@@ -61,7 +65,7 @@ def h_junction(
     branch_length: float = 10.0,
     reservoir_radius: float = 0.0,
     n_reservoir_points: int = 64,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = "optical",
 ) -> gf.Component:
     r"""Returns a microfluidic H-junction.
@@ -79,6 +83,9 @@ def h_junction(
         n_reservoir_points: number of polygon points for reservoir circles.
         layer: layer spec.
         port_type: None, optical, or electrical.
+
+    Notes:
+        A cross: a main channel with branches up and down from its middle.
     """
     return _components.h_junction(
         main_width=main_width,
@@ -92,7 +99,7 @@ def h_junction(
     )
 
 
-@gf.cell(tags=["microfluidics"])
+@gf.cell
 def meander_channel(
     channel_width: float = 1.0,
     n_turns: int = 5,
@@ -100,7 +107,7 @@ def meander_channel(
     straight_length: float = 20.0,
     reservoir_length: float = 5.0,
     reservoir_height: float = 5.0,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = "optical",
 ) -> gf.Component:
     r"""Returns a microfluidic meander (serpentine) channel.
@@ -120,6 +127,10 @@ def meander_channel(
         reservoir_height: height of the reservoirs at inlet/outlet.
         layer: layer spec.
         port_type: None, optical, or electrical.
+
+    Notes:
+        A channel meandering up in `n_turns` runs of `straight_length`, with a
+        rectangular reservoir at each end.
     """
     return _components.meander_channel(
         channel_width=channel_width,
@@ -133,7 +144,7 @@ def meander_channel(
     )
 
 
-@gf.cell(tags=["microfluidics"])
+@gf.cell
 def t_junction(
     main_width: float = 1.0,
     branch_width: float = 1.0,
@@ -141,7 +152,7 @@ def t_junction(
     branch_length: float = 10.0,
     reservoir_radius: float = 0.0,
     n_reservoir_points: int = 64,
-    layer: LayerSpec = "WG",
+    layer: tuple[int, int] | str | LayerValue = "WG",
     port_type: str | None = "optical",
 ) -> gf.Component:
     r"""Returns a microfluidic T-junction.
@@ -159,6 +170,9 @@ def t_junction(
         n_reservoir_points: number of polygon points for reservoir circles.
         layer: layer spec.
         port_type: None, optical, or electrical.
+
+    Notes:
+        A T: a main channel with one branch up from its middle.
     """
     return _components.t_junction(
         main_width=main_width,

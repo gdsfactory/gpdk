@@ -1,19 +1,30 @@
 instances:
-  taper_section:
-    component: taper_section
-    info: {}
+  taper_meander_section_X_e57eb844_0_0:
+    component: gpdk.cells.tapers.taper_meander_section
     settings:
       layer: WG
       num_pts: 50
-      x_end: '1001'
-      x_start: '1'
+      w_taper:
+      - 1
+      - 5
+      - 10
+      - 5
+      - 2
+      - 1
+      x_end: 1001
+      x_start: 1
+      x_taper:
+      - 1
+      - 10
+      - 20
+      - 30
+      - 40
+      - 50
 nets: []
 placements:
-  taper_section:
-    mirror: false
-    rotation: 0
+  taper_meander_section_X_e57eb844_0_0:
     x: 0
     y: 0
 ports:
-  o1: taper_section,o1
-  o2: taper_section,o2
+  o1: taper_meander_section_X_e57eb844_0_0,o1
+  o2: taper_meander_section_X_e57eb844_0_0,o2

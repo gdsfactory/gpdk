@@ -1,12 +1,9 @@
 instances:
-  rectangle:
-    component: rectangle
-    info: {}
+  rectangle_S100_5_LSLAB1_fe21fca9_-100000_2500:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
-      layer:
-      - 2
-      - 0
+      layer: SLAB150
       port_orientations:
       - 180
       - 90
@@ -16,14 +13,11 @@ instances:
       size:
       - 100
       - 5
-  rectangle2:
-    component: rectangle
-    info: {}
+  rectangle_S2500_10_LWG__08efd109_0_0:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
-      layer:
-      - 1
-      - 0
+      layer: WG
       port_orientations:
       - 180
       - 90
@@ -33,14 +27,11 @@ instances:
       size:
       - 2500
       - 10
-  rectangle3:
-    component: rectangle
-    info: {}
+  rectangle_S2562_6_LWG_C_bb74b044_-6000_-6000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
-      layer:
-      - 1
-      - 0
+      layer: WG
       port_orientations:
       - 180
       - 90
@@ -50,14 +41,11 @@ instances:
       size:
       - 2562
       - 6
-  rectangle4:
-    component: rectangle
-    info: {}
+  rectangle_S2562_6_LWG_C_bb74b044_-6000_10000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
-      layer:
-      - 1
-      - 0
+      layer: WG
       port_orientations:
       - 180
       - 90
@@ -67,14 +55,11 @@ instances:
       size:
       - 2562
       - 6
-  rectangle5:
-    component: rectangle
-    info: {}
+  rectangle_S50_22_LWG_CF_f9f2ebf2_2500000_-6000:
+    component: gdsfactory.components.shapes.rectangle.rectangle
     settings:
       centered: false
-      layer:
-      - 1
-      - 0
+      layer: WG
       port_orientations:
       - 180
       - 90
@@ -86,29 +71,19 @@ instances:
       - 22
 nets: []
 placements:
-  rectangle:
-    mirror: false
-    rotation: 0
-    x: -100
-    y: 2.5
-  rectangle2:
-    mirror: false
-    rotation: 0
+  rectangle_S100_5_LSLAB1_fe21fca9_-100000_2500:
     x: 0
     y: 0
-  rectangle3:
-    mirror: false
-    rotation: 0
-    x: -6
-    y: -6
-  rectangle4:
-    mirror: false
-    rotation: 0
-    x: -6
-    y: 10
-  rectangle5:
-    mirror: false
-    rotation: 0
-    x: 2500
-    y: -6
+  rectangle_S2500_10_LWG__08efd109_0_0:
+    x: 0.4
+    y: 0
+  rectangle_S2562_6_LWG_C_bb74b044_-6000_-6000:
+    x: 0.2
+    y: 0
+  rectangle_S2562_6_LWG_C_bb74b044_-6000_10000:
+    x: 0.2
+    y: 0.16
+  rectangle_S50_22_LWG_CF_f9f2ebf2_2500000_-6000:
+    x: 0.6
+    y: 0
 ports: {}

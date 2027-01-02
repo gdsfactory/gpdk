@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from functools import partial
+from typing import TYPE_CHECKING
+
 import gdsfactory as gf
 from gdsfactory.gpdk import LAYER
 from gdsfactory.typings import LayerSpec
@@ -10,6 +13,7 @@ from gpdk.cells import (
     mmi1x2,
     mmi2x2,
     straight,
+    taper,
 )
 from gpdk.cells.detectors import ge_detector_straight_si_contacts
 from gpdk.cells.filters import dbr_tapered
@@ -18,12 +22,138 @@ from gpdk.cells.grating_couplers import (
     grating_coupler_elliptical,
 )
 from gpdk.cells.mmis import mmi2x2_with_sbend
-from gpdk.cells.mzis import mzi1x2_2x2, mzi2x2_2x2, mzi2x2_2x2_phase_shifter
-from gpdk.cells.mzis import mzm as _mzm
+from gpdk.cells.mzis import mzi as _mzi
 from gpdk.cells.pads import bump_pad_grid
-from gpdk.cells.shapes import octagon
+from gpdk.samples._placement import (
+    Tf,
+    auto_taper,
+    backbone_x,
+    comp_box,
+    finish_steps,
+    inst_box,
+    place_apart,
+    set_transform,
+    straights_length,
+    transform,
+    union,
+)
 
-to_um = gf.kcl.to_um
+if TYPE_CHECKING:
+    from gdsfactory.routing.route_bundle import Route
+
+# gdsfactory 9 took the bend radius of every bend, router and MZI arm from
+# ``cross_section.strip(radius=50)``. A gdsfactory 10 cross-section has no radius
+# (``radius=`` is dropped), bends default to 10 um and routers choose their own, so the
+# radius is passed explicitly: to ``bend_euler`` and ``route_bundle`` here, and to the
+# MZI cells below, which are the gdsfactory 10 core ``mzi*`` cells re-built through
+# ``mzi(bend=...)`` because the GPDK wrappers have no ``bend`` or ``radius`` argument.
+BEND_RADIUS = 50.0
+
+
+def _bend() -> partial[gf.Component]:
+    return partial(bend_euler, radius=BEND_RADIUS)
+
+
+@gf.cell
+def mzi1x2_2x2_r50(
+    delta_length: float = 10.0,
+    length_y: float = 2.0,
+    length_x: float = 0.1,
+    cross_section: gf.typings.CrossSectionSpec = "strip",
+) -> gf.Component:
+    """``mzi1x2_2x2`` with radius-50 bends (the core cell's body, with ``bend=``)."""
+    c = gf.Component()
+    mzi = c << _mzi(
+        delta_length=delta_length,
+        length_y=length_y,
+        length_x=length_x,
+        combiner="mmi2x2",
+        port_e1_combiner="o3",
+        port_e0_combiner="o4",
+        cross_section=cross_section,
+        bend=_bend(),
+    )
+    c.add_ports(mzi.ports)
+    return c
+
+
+@gf.cell
+def mzi2x2_2x2_r50(
+    delta_length: float = 10.0,
+    length_y: float = 2.0,
+    cross_section: gf.typings.CrossSectionSpec = "strip",
+) -> gf.Component:
+    """``mzi2x2_2x2`` with radius-50 bends (the core cell's body, with ``bend=``)."""
+    c = gf.Component()
+    mzi = c << _mzi(
+        delta_length=delta_length,
+        length_y=length_y,
+        length_x=-1.0,
+        splitter="mmi2x2",
+        combiner="mmi2x2",
+        with_splitter=True,
+        port_e1_splitter="o3",
+        port_e0_splitter="o4",
+        port_e1_combiner="o3",
+        port_e0_combiner="o4",
+        cross_section=cross_section,
+        bend=_bend(),
+    )
+    c.add_ports(mzi.ports)
+    return c
+
+
+@gf.cell
+def mzi2x2_2x2_phase_shifter_r50(
+    delta_length: float = 10.0,
+    length_y: float = 2.0,
+    length_x: float = 200.0,
+    cross_section: gf.typings.CrossSectionSpec = "strip",
+) -> gf.Component:
+    """``mzi2x2_2x2_phase_shifter`` with radius-50 bends (the core cell's body, with ``bend=``).
+
+    The core cell also records eight named pins; they are metadata, not shapes, and the
+    samples do not read them, so they are not copied.
+    """
+    c = gf.Component()
+    mzi = c << _mzi(
+        delta_length=delta_length,
+        length_y=length_y,
+        length_x=length_x,
+        splitter="mmi2x2",
+        combiner="mmi2x2",
+        port_e1_splitter="o3",
+        port_e0_splitter="o4",
+        port_e1_combiner="o3",
+        port_e0_combiner="o4",
+        straight_x_top="straight_heater_metal",
+        cross_section=cross_section,
+        bend=_bend(),
+    )
+    c.add_ports(mzi.ports)
+    return c
+
+
+@gf.cell
+def mzm_r50(
+    delta_length: float = 10.0,
+    length_y: float = 2.0,
+    length_x: float = 200.0,
+    cross_section: gf.typings.CrossSectionSpec = "strip",
+) -> gf.Component:
+    """``mzm`` with radius-50 bends (the core cell's body, with ``bend=``)."""
+    c = gf.Component()
+    mzi = c << _mzi(
+        delta_length=delta_length,
+        length_y=length_y,
+        length_x=length_x,
+        straight_x_top="straight_pin",
+        straight_x_bot="straight_pin",
+        cross_section=cross_section,
+        bend=_bend(),
+    )
+    c.add_ports(mzi.ports)
+    return c
 
 
 @gf.cell
@@ -44,9 +174,11 @@ def det_two_ports() -> gf.Component:
     det2.name = "DET_2"
     det1.movey(-15)
     det2.movey(15)
-    c.add_port(port=det1.ports["o1"])
-    c.add_port(port=det2.ports["o1"])
-    c.auto_rename_ports()
+    # gdsfactory 9 called ``c.auto_rename_ports()`` here; ``Component.auto_rename_ports``
+    # is gone. The two optical ports face west, so the clockwise naming is bottom to top
+    # (same result as ``gf.port.auto_rename_ports`` in gdsfactory 10).
+    c.add_port(port=det1.ports["o1"], name="o1")
+    c.add_port(port=det2.ports["o1"], name="o2")
     c.add_port(port=det1.ports["bot"], name="bot_1")
     c.add_port(port=det2.ports["bot"], name="bot_2")
     c.add_port(port=det1.ports["top"], name="top_1")
@@ -56,42 +188,69 @@ def det_two_ports() -> gf.Component:
 
 
 @gf.cell
-def transceiver_mzi(fill: bool = True) -> gf.Component:
+def transceiver_mzi(fill: bool = False, pads: bool = True) -> gf.Component:
+    """Transceiver with MZM modulators and an MZI wavelength filter bank.
+
+    ``fill=True`` (the gdsfactory 9 default) added M3 octagon fill with
+    ``kfactory.utils.fill_tiled``, which gdsfactory 10 does not have; it raises
+    ``NotImplementedError`` until the replacement is decided (open question Q15).
+    ``pads`` (new; in gdsfactory 9 they were part of ``fill``) adds the bump pads and
+    the electrical routing.
+    """
+    # What the gdsfactory 9 fill did, for whoever replaces it: after the layout was built,
+    # ``kf.utils.fill_tiled`` filled the whole bounding box with ``octagon(layer=LAYER.M3,
+    # side_length=30)`` on a 250 um grid (row_step (250, 0), col_step (0, 250)), in tiles
+    # of 1000 x 1000 um with a 50 um border, keeping 100 um clear of M1 and M2 and 10 um
+    # clear of WG.
+    if fill:
+        raise NotImplementedError(
+            "M3 fill used kfactory.utils.fill_tiled, which has no gdsfactory 10 "
+            "equivalent yet (docs/adr/0002-gdsfactory-10.md, Q15)"
+        )
     c = gf.Component()
 
-    xs = cross_section.strip(radius=50)
-    bend = bend_euler(cross_section=xs)
+    # gdsfactory 10 cross-sections have no bend radius: ``BEND_RADIUS`` is passed to the
+    # bends and routers below.
+    xs = cross_section.strip()
+    bend = bend_euler(cross_section=xs, radius=BEND_RADIUS)
     br = abs(bend.ports["o1"].dx - bend.ports["o2"].dx)
 
     def route_bundle(
-        ports1: list[gf.kf.Port | gf.Port],
-        ports2: list[gf.kf.Port | gf.Port],
+        ports1: list[gf.Port],
+        ports2: list[gf.Port],
         steps: list[dict[str, float]] | None = None,
-        bboxes: list[gf.kdb.Box] | None = None,
+        bboxes: list[tuple[float, float, float, float]] | None = None,
         end_straight_length: float = 0,
         start_straight_length: float = 0,
         separation: float = 9,
         sort_ports: bool = False,
-    ) -> list[gf.kf.routing.generic.ManhattanRoute]:
+    ) -> list[Route]:
+        start = [auto_taper(c, p, xs, taper) for p in ports1]
+        end = [auto_taper(c, p, xs, taper) for p in ports2]
         return gf.routing.route_bundle(
             c,
-            ports1,
-            ports2,
+            start,
+            end,
             straight=straight,
-            bboxes=bboxes,
+            bboxes=bboxes or (),
             separation=separation,
             end_straight_length=end_straight_length,
             start_straight_length=start_straight_length,
             sort_ports=sort_ports,
-            steps=steps,
+            steps=(
+                finish_steps(steps, end[0], end_straight_length, BEND_RADIUS)
+                if len(end) == 1
+                else steps
+            ),
+            radius=BEND_RADIUS,
             cross_section=xs,
         )
 
     def route_elec(
-        ports1: list[gf.kf.Port | gf.Port],
-        ports2: list[gf.kf.Port | gf.Port],
+        ports1: list[gf.Port],
+        ports2: list[gf.Port],
         steps: list[dict[str, float]] | None = None,
-        bboxes: list[gf.kdb.Box] | None = None,
+        bboxes: list[tuple[float, float, float, float]] | None = None,
         end_straight_length: float = 0,
         start_straight_length: float = 0,
         separation: float = 9,
@@ -99,7 +258,10 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
         start_angles: int | list[int] | None = None,
         end_angles: int | list[int] | None = None,
         layer: LayerSpec = LAYER.M3,
-    ) -> list[gf.kf.routing.generic.ManhattanRoute]:
+    ) -> list[Route]:
+        # gdsfactory 10 electrical routes are mitered wires: there is no bend radius
+        # (``radius=13/20/30`` of gdsfactory 9) and no ``allow_width_mismatch``.
+        bboxes = bboxes or []
         if layer == LAYER.M1:
             return gf.routing.route_bundle_electrical(
                 c,
@@ -114,8 +276,6 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                 end_angles=end_angles,
                 start_angles=start_angles,
                 auto_taper=False,
-                allow_width_mismatch=True,
-                radius=13,
                 cross_section=cross_section.metal1(layer=LAYER.M1),
             )
         elif layer == LAYER.M2:
@@ -132,8 +292,6 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                 end_angles=end_angles,
                 start_angles=start_angles,
                 auto_taper=False,
-                allow_width_mismatch=True,
-                radius=20,
                 cross_section=cross_section.metal2(layer=LAYER.M2),
             )
         else:
@@ -150,48 +308,44 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                 end_angles=end_angles,
                 start_angles=start_angles,
                 auto_taper=False,
-                allow_width_mismatch=True,
-                radius=30,
                 cross_section=cross_section.metal3(layer=LAYER.M3),
             )
 
-    eams: list[gf.ComponentReference] = []
-    srcs: list[gf.ComponentReference] = []
-    mzm_pins: list[gf.ComponentReference] = []
-    src_det_pins: list[gf.ComponentReference] = []
-    mzm_det_pins: list[gf.ComponentReference] = []
-    br_det_pins: list[gf.ComponentReference] = []
-    ps_te_pins: list[gf.ComponentReference] = []
-    ps_tm_pins: list[gf.ComponentReference] = []
-    d_pd_pins: list[gf.ComponentReference] = []
-    m_pd_pins: list[gf.ComponentReference] = []
-    ecc_mpd_pins: list[gf.ComponentReference] = []
-    lb_mpd_pins: list[gf.ComponentReference] = []
-    mpd_fine_pins: list[gf.ComponentReference] = []
+    eams: list[gf.Instance] = []
+    srcs: list[gf.Instance] = []
+    mzm_pins: list[gf.Instance] = []
+    src_det_pins: list[gf.Instance] = []
+    mzm_det_pins: list[gf.Instance] = []
+    br_det_pins: list[gf.Instance] = []
+    ps_te_pins: list[gf.Instance] = []
+    ps_tm_pins: list[gf.Instance] = []
+    d_pd_pins: list[gf.Instance] = []
+    m_pd_pins: list[gf.Instance] = []
+    ecc_mpd_pins: list[gf.Instance] = []
+    lb_mpd_pins: list[gf.Instance] = []
+    mpd_fine_pins: list[gf.Instance] = []
 
     amzi_pos = [(-400, -100), (350, 100), (-400, 400), (350, 600)]
 
     for i in range(4):
-        mzm = c << _mzm(cross_section=xs, length_x=0.5e3)
+        mzm = c << mzm_r50(cross_section=xs, length_x=0.5e3)
         mzm.name = f"MZM_{i}"
-        mzm.transform(gf.kdb.DTrans(rot=2, mirrx=True, x=4500, y=-1600 + i * 930))
+        transform(mzm, Tf(rot=2, mirrx=True, x=4500, y=-1600 + i * 930))
         eams.append(mzm)
         mzm_pins.append([p for p in mzm.ports if p.port_type == "electrical"])
         src = c << grating_coupler_elliptical()
         src.name = f"SRC_{i}"
         src.move((2400, -2000 + i * 920))
         srcs.append(src)
-        arc = c << bend_euler(cross_section=xs, angle=180)
+        arc = c << bend_euler(cross_section=xs, angle=180, radius=BEND_RADIUS)
         arc.connect("o2", src, "o1")
         src_tap = c << mmi2x2()
         src_tap.name = f"SRC_TAP_{i}"
         src_tap.connect("o1", arc, "o1")
         src_det = c << flat_det()
         src_det.name = f"SRC_DET_{i}"
-        trl_bb = src.dbbox()
-        src_det.transform(
-            gf.kdb.DTrans(rot=2, x=trl_bb.right - 300, y=trl_bb.bottom - 10)
-        )
+        trl_bb = inst_box(src)
+        transform(src_det, Tf(rot=2, x=trl_bb.right - 300, y=trl_bb.bottom - 10))
         src_det_pins.append([src_det.ports["bot"], src_det.ports["top"]])
 
         route_bundle(
@@ -206,21 +360,21 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
         route_bundle(
             ports1=[mzm.ports["o2"], mzm.ports["o1"]],
             ports2=[mzm_tap.ports["o4"], src_tap.ports["o3"]],
-            bboxes=[mzm.bbox()],
+            bboxes=[tuple(inst_box(mzm))],
         )
         mzm_det = c << flat_det()
         mzm_det.name = f"MZM_DET_{i}"
-        mzm_det.transform(gf.kdb.DTrans(rot=2, x=mzm_tap.dx - 370, y=mzm_tap.dy - 210))
+        transform(mzm_det, Tf(rot=2, x=mzm_tap.dx - 370, y=mzm_tap.dy - 210))
         mzm_det_pins.append([mzm_det.ports["bot"], mzm_det.ports["top"]])
         route_bundle(
             [mzm_tap.ports["o1"]],
             [mzm_det.ports["o1"]],
         )
 
-        mzi_1 = c << mzi1x2_2x2(delta_length=60, length_y=40, cross_section=xs)
+        mzi_1 = c << mzi1x2_2x2_r50(delta_length=60, length_y=40, cross_section=xs)
         mzi_1.name = f"MZI1_{i}"
         x, y = amzi_pos[i]
-        mzi_1.transform(gf.kdb.DTrans(rot=2, mirrx=True, x=-4000 + x, y=-2000 + y))
+        transform(mzi_1, Tf(rot=2, mirrx=True, x=-4000 + x, y=-2000 + y))
 
         route_bundle(
             [mzm_tap.ports["o2"]],
@@ -248,7 +402,7 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
         br_det.move((1100, -1400 + i * 930))
         br_det_pins.append([br_det.ports["bot"], br_det.ports["top"]])
 
-        amzi_bb = mzi_1.dbbox()
+        amzi_bb = inst_box(mzi_1)
         if not i % 2:
             route_bundle(
                 [tap1.ports["o1"]],
@@ -257,7 +411,7 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                     {"x": -5386 + i * 36, "dy": -br},
                     {"y": amzi_bb.top + 20},
                     {"x": amzi_bb.right + 10},
-                    {"y": amzi_bb.center().y + 30},
+                    {"y": amzi_bb.center_y + 30},
                     # {"x": amzi_bb.right + 20},
                     {"x": -3541 + i * 18},
                     {"y": -2411 + i * 18},
@@ -271,7 +425,7 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                 [br_det.ports["o1"]],
                 steps=[
                     {"x": -5386 + i * 36, "dy": -br},
-                    {"y": amzi_bb.center().y + 30},
+                    {"y": amzi_bb.center_y + 30},
                     {"x": amzi_bb.left - 10},
                     {"y": amzi_bb.top + 10},
                     # {"x": amzi_bb.right + 20},
@@ -284,10 +438,10 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
 
         tx_gca = c << grating_coupler_array(n=2)
         tx_gca.name = f"TX_GCA_{i}"
-        tx_gca.transform(gf.kdb.DTrans(1, True, x=-4500, y=-750 + i * 200))
+        transform(tx_gca, Tf(1, True, x=-4500, y=-750 + i * 200))
         rx_gca = c << grating_coupler_array(n=2)
         rx_gca.name = f"RX_GCA_{i}"
-        rx_gca.transform(gf.kdb.DTrans(1, True, x=-4500, y=650 - i * 200))
+        transform(rx_gca, Tf(1, True, x=-4500, y=650 - i * 200))
 
         route_bundle(
             [tap1.ports["o4"]],
@@ -299,16 +453,16 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
         dbr_te.name = f"DBR_TE_{i}"
         dbr_tm = c << dbr_tapered()
         dbr_tm.name = f"DBR_TM_{i}"
-        dbr_tm.dmirror_y(0)  # Mirror about x-axis (equivalent to DTrans.M0)
-        soa_te_bbox = dbr_te.dbbox()
-        soa_tm_bbox = dbr_tm.dbbox()
+        transform(dbr_tm, Tf(mirrx=True))  # Mirror about x-axis (DTrans.M0)
+        soa_te_bbox = inst_box(dbr_te)
+        soa_tm_bbox = inst_box(dbr_tm)
 
         dbr_te.move((150 - soa_te_bbox.left, 1225 - i * 1050 - soa_te_bbox.bottom))
         dbr_tm.move((150 - soa_tm_bbox.left, 925 - i * 1050 - soa_tm_bbox.bottom))
-        ps_te = c << mzi2x2_2x2_phase_shifter(cross_section=xs)
+        ps_te = c << mzi2x2_2x2_phase_shifter_r50(cross_section=xs)
         ps_te.name = f"PS_TE_{i}"
         ps_te.move((-2430, dbr_te.ports["o1"].dy - ps_te.ports["o4"].dy))
-        ps_tm = c << mzi2x2_2x2_phase_shifter(cross_section=xs)
+        ps_tm = c << mzi2x2_2x2_phase_shifter_r50(cross_section=xs)
         ps_tm.name = f"PS_TM_{i}"
         ps_tm.move((-2430, dbr_tm.ports["o1"].dy - ps_tm.ports["o3"].dy))
         ps_te_pins.append([p for p in ps_te.ports if p.port_type == "electrical"])
@@ -324,13 +478,8 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
         dpd2 = c << flat_det()
         dpd1.name = f"DET_TE_{i}"
         dpd2.name = f"DET_TM_{i}"
-        dpd1.transform(
-            gf.kdb.DTrans(rot=1, mirrx=True, x=dbr_te.dx - 585 + i * 600, y=2500)
-        )
-        dpd2.transform(
-            gf.kdb.DTrans(rot=1, mirrx=True, x=dbr_tm.dx - 555 + i * 600, y=2500)
-        )
-        dpd1.dbbox() + dpd2.dbbox()
+        transform(dpd1, Tf(rot=1, mirrx=True, x=dbr_te.dx - 585 + i * 600, y=2500))
+        transform(dpd2, Tf(rot=1, mirrx=True, x=dbr_tm.dx - 555 + i * 600, y=2500))
         dpd_te_route, dpd_tm_route = route_bundle(
             [dbr_te.ports["o2"], dbr_tm.ports["o2"]],
             [dpd1.ports["o1"], dpd2.ports["o1"]],
@@ -346,11 +495,10 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
         mpd_det.name = f"RXSW_MPD_{i}"
         x = dbr_te.dx
         if i < 3:
-            mpd_det.transform(gf.kdb.DTrans(rot=1, x=x - 640 - (3 - i) * 175, y=2500))
+            transform(mpd_det, Tf(rot=1, x=x - 640 - (3 - i) * 175, y=2500))
         else:
-            mpd_det.transform(
-                gf.kdb.DTrans(rot=1, mirrx=True, x=dbr_te.dx + 1500, y=2500)
-            )
+            transform(mpd_det, Tf(rot=1, mirrx=True, x=dbr_te.dx + 1500, y=2500))
+        mpd_bb = inst_box(mpd_det)
         d_pd_pins.append([dpd1.ports["bot"], dpd1.ports["top"]])
         d_pd_pins.append([dpd2.ports["bot"], dpd2.ports["top"]])
         m_pd_pins.append(
@@ -380,7 +528,7 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                     [
                         {"y": 2597},
                         {"x": x - 656},
-                        {"y": mpd_det.dbbox().bottom - 9},
+                        {"y": mpd_bb.bottom - 9},
                     ]
                 )
             case 1:
@@ -390,7 +538,7 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                         {"x": x - 200},
                         {"y": 2570},
                         {"x": x - 629},
-                        {"y": mpd_det.dbbox().bottom - 36},
+                        {"y": mpd_bb.bottom - 36},
                     ]
                 )
             case 0:
@@ -408,7 +556,7 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                         {"x": x + 782},
                         {"y": 2606},
                         {"x": x - 665},
-                        {"y": mpd_det.dbbox().bottom},
+                        {"y": mpd_bb.bottom},
                     ]
                 )
             case 1:
@@ -416,7 +564,7 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                     [
                         {"y": 2579},
                         {"x": x - 638},
-                        {"y": mpd_det.dbbox().bottom - 27},
+                        {"y": mpd_bb.bottom - 27},
                     ]
                 )
             case 0:
@@ -426,7 +574,7 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                         {"x": x - 218},
                         {"y": 2552},
                         {"x": x - 611},
-                        {"y": mpd_det.dbbox().bottom - 54},
+                        {"y": mpd_bb.bottom - 54},
                     ]
                 )
 
@@ -444,8 +592,8 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
         route_diff = (
             abs(ps_tm.ports["o1"].dy - rx_gca.ports["o0"].dy)
             - abs(ps_te.ports["o2"].dy - rx_gca.ports["o1"].dy)
-            + to_um(dpd_tm_route.length_straights)
-            - to_um(dpd_te_route.length_straights)
+            + straights_length(dpd_tm_route)
+            - straights_length(dpd_te_route)
             + 20
         )
         rd2 = route_diff / 2
@@ -484,38 +632,46 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
             steps=steps_te,
             end_straight_length=dte + (3 - i) * 54,
         )
+        # Lengths in um (gdsfactory 9 printed database units).
+        len_te = straights_length(route_te[0]) + straights_length(dpd_te_route)
+        len_tm = straights_length(route_tm[0]) + straights_length(dpd_tm_route)
         print(
             f"{route_diff=}\n",
-            f"{route_te[0].length_straights=}\n",
-            f"{dpd_te_route.length_straights=}\n",
-            f"{route_tm[0].length_straights=}\n",
-            f"{dpd_tm_route.length_straights=}\n",
-            f"route_te = {route_te[0].length_straights + dpd_te_route.length_straights}\n",
-            f"route_tm = {route_tm[0].length_straights + dpd_tm_route.length_straights}\n",
-            f"{(route_te[0].length_straights + dpd_te_route.length_straights) - (route_tm[0].length_straights + dpd_tm_route.length_straights)=}",
+            f"route_te[0] straights = {straights_length(route_te[0])}\n",
+            f"dpd_te_route straights = {straights_length(dpd_te_route)}\n",
+            f"route_tm[0] straights = {straights_length(route_tm[0])}\n",
+            f"dpd_tm_route straights = {straights_length(dpd_tm_route)}\n",
+            f"route_te = {len_te}\n",
+            f"route_tm = {len_tm}\n",
+            f"route_te - route_tm = {len_te - len_tm}",
         )
 
         fine_tap = c << mmi2x2()
         fine_tap.name = f"LB_FINE_TAP_{i}"
         lb_spl = c << mmi1x2()
         lb_spl.name = f"LB_SPL_{i}"
-        sw_bb = ps_te.dbbox(LAYER.WG)
-        ft_bb = fine_tap.dbbox(LAYER.WG)
-        coarse_amzi = c << mzi2x2_2x2(cross_section=xs)
+        sw_bb = inst_box(ps_te, LAYER.WG)
+        ft_bb = inst_box(fine_tap, LAYER.WG)
+        coarse_amzi = c << mzi2x2_2x2_r50(cross_section=xs)
         coarse_amzi.name = f"COARSE_AMZI_{i}"
-        coarse_amzi.transform(
-            gf.kdb.DTrans(x=-460, y=260) * ps_te.dtrans * gf.kdb.DTrans.M0
+        transform(
+            coarse_amzi, Tf(x=-460, y=260) * Tf.of_instance(ps_te) * Tf(mirrx=True)
         )
         if i != 0:
-            fine_tap.transform(
-                gf.kdb.DTrans(sw_bb.p2 - ft_bb.p1 + gf.kdb.DVector(800, 285 + 8.125))
+            transform(
+                fine_tap,
+                Tf(
+                    x=sw_bb.right - ft_bb.left + 800,
+                    y=sw_bb.top - ft_bb.bottom + 285 + 8.125,
+                ),
             )
-            lb_spl.dcplx_trans = (
-                coarse_amzi.ports["o1"].dcplx_trans
-                * gf.kdb.DCplxTrans(mirrx=True, rot=180, x=70)
-                * lb_spl.ports["o3"].dcplx_trans.inverted()
+            set_transform(
+                lb_spl,
+                Tf.of_port(coarse_amzi.ports["o1"])
+                * Tf(rot=2, mirrx=True, x=70)
+                * Tf.of_port(lb_spl.ports["o3"]).inverted(),
             )
-            coarse_bb = coarse_amzi.dbbox()
+            coarse_bb = inst_box(coarse_amzi)
             route_bundle(
                 [lb_spl.ports["o2"]],
                 [fine_tap.ports["o2"]],
@@ -523,9 +679,10 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
             )
             mpd_fine = c << flat_det()
             mpd_fine.name = f"LB_FINE_MPD_{i}"
-            mpd_fine.transform(gf.kdb.DTrans.R180)
-            mpd_fine.transform(fine_tap.dtrans)
-            mpd_fine.transform(gf.kdb.DTrans(u=gf.kdb.DVector(100, -150)))
+            # R180, then the placement of fine_tap, then a shift by (100, -150)
+            transform(
+                mpd_fine, Tf(x=100, y=-150) * Tf.of_instance(fine_tap) * Tf(rot=2)
+            )
             route_bundle(
                 [fine_tap.ports["o4"]],
                 [mpd_fine.ports["o1"]],
@@ -537,16 +694,14 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
             mpd_fine_pins.append([mpd_fine.ports["bot"], mpd_fine.ports["top"]])
 
         else:
-            fine_tap.transform(gf.kdb.DTrans(rot=1, x=tx_gca.ports["o1"].dx, y=1111))
-            lb_spl.transform(
-                gf.kdb.DTrans(u=(rx_gca.dbbox().p2 + gf.kdb.DVector(-500, 100)).to_v())
-            )
+            transform(fine_tap, Tf(rot=1, x=tx_gca.ports["o1"].dx, y=1111))
+            rx_top_right = inst_box(rx_gca)
+            transform(lb_spl, Tf(x=rx_top_right.right - 500, y=rx_top_right.top + 100))
             mpd_fine = c << flat_det()
             mpd_fine.name = f"LB_FINE_MPD_{i}"
-            mpd_fine.transform(
-                gf.kdb.DTrans(
-                    rot=1, x=-2300, y=mpd_det.dbbox().top - mpd_fine.dbbox().right
-                )
+            transform(
+                mpd_fine,
+                Tf(rot=1, x=-2300, y=mpd_bb.top - inst_box(mpd_fine).right),
             )
             mpd_fine_pins.append([mpd_fine.ports["bot"], mpd_fine.ports["top"]])
             route_bundle(
@@ -562,8 +717,8 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                 [mzi_1.ports["o3"]],
                 [lb_spl.ports["o1"]],
                 steps=[
-                    {"x": c.dbbox().left - 9, "dy": br},
-                    {"y": tap1.dbbox().top + 9},
+                    {"x": comp_box(c).left - 9, "dy": br},
+                    {"y": inst_box(tap1).top + 9},
                 ],
             )
             route_bundle(
@@ -572,10 +727,12 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                 start_straight_length=500,
             )
 
-        lb_sw = c << mzi1x2_2x2(cross_section=xs)
+        lb_sw = c << mzi1x2_2x2_r50(cross_section=xs)
         lb_sw.name = f"LB_SW_{i}"
-        lb_sw.transform(
-            gf.kdb.DTrans(x=370, y=-130) * coarse_amzi.dtrans * gf.kdb.DTrans.M90
+        # DTrans.M90 mirrors at the y-axis: a mirror at the x-axis and a half turn
+        transform(
+            lb_sw,
+            Tf(x=370, y=-130) * Tf.of_instance(coarse_amzi) * Tf(rot=2, mirrx=True),
         )
         route_bundle(
             [coarse_amzi.ports["o3"]],
@@ -583,31 +740,32 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
         )
         lbin_spl = c << mmi1x2()
         lbin_spl.name = f"LBIN_SPL_{i}"
-        lbin_spl.connect("o1", lb_sw.ports["o3"])
 
         # comment out for error in connectivity
-        lbin_spl.movex(-100)
+        place_apart(lbin_spl, "o1", lb_sw.ports["o3"], x=-100)
         route_bundle([lbin_spl.ports["o1"]], [lb_sw.ports["o3"]])
         # comment out
 
         ecc_mpd = c << flat_det()
         ecc_mpd.name = f"ECC_MPD_{i}"
-        ecc_mpd.transform(
-            # gf.kdb.DCpTrans(u=(fine_tap.dbbox().p1 + gf.kdb.DVector(x=0, y=-885)))
-            dbr_tm.ports["o1"].dcplx_trans
-            * gf.kdb.DCplxTrans(x=-100, y=-121.002)
-            * ecc_mpd.ports["o1"].dcplx_trans.inverted()
+        transform(
+            ecc_mpd,
+            Tf.of_port(dbr_tm.ports["o1"])
+            * Tf(x=-100, y=-121.002)
+            * Tf.of_port(ecc_mpd.ports["o1"]).inverted(),
         )
         ecc_mpd_pins.append([ecc_mpd.ports["bot"], ecc_mpd.ports["top"]])
+        tx_bb = inst_box(tx_gca)
+        rx_bb = inst_box(rx_gca)
         steps = [
             {"dx": br + 0.001 + i * 27, "dy": br + 0.001},
-            {"y": tx_gca.dbbox().bottom - 9},
-            {"x": tx_gca.dbbox().left - (4 - i) * 18},
-            {"y": rx_gca.dbbox().bottom - 9},
+            {"y": tx_bb.bottom - 9},
+            {"x": tx_bb.left - (4 - i) * 18},
+            {"y": rx_bb.bottom - 9},
             (
-                {"x": to_um(route_tm[0].backbone[-2].x) - 18}
+                {"x": backbone_x(route_tm[0], -2) - 18}
                 if i > 0
-                else {"x": to_um(route_tm[0].backbone[-2].x) + 18}
+                else {"x": backbone_x(route_tm[0], -2) + 18}
             ),
             {"y": ecc_mpd.ports["o1"].dy},
             {"dx": 10},
@@ -618,19 +776,18 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
             steps=steps,
             end_straight_length=1600,
         )
-        rx_bb = rx_gca.dbbox()
         lb_tm = route_bundle(
             [lbin_spl.ports["o3"]],
             [ps_tm.ports["o1"]],
             steps=[
                 {"dx": -2 * br, "dy": 2 * br},
                 {
-                    "x": to_um(route_te[0].backbone[-2].x) + (9 if i > 0 else -9),
+                    "x": backbone_x(route_te[0], -2) + (9 if i > 0 else -9),
                 },
                 {"y": rx_bb.top + 9},
                 {"x": rx_bb.left - 18},
                 {"y": rx_bb.bottom - 5},
-                {"x": to_um(route_tm[0].backbone[-2].x) - (9 if i > 0 else -9)},
+                {"x": backbone_x(route_tm[0], -2) - (9 if i > 0 else -9)},
                 {"y": ps_tm.ports["o2"].dy - 2 * br - 10},
                 {"dx": 2 * br},
                 {"dy": 2 * br},
@@ -644,7 +801,7 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
             3255.977 if i != 0 else 4455.977
         )  # base length of the TM that is relevant,
         # this can be calculated by having the base path length `lb_tm.length_straights` to be subtracted from the lb_te length
-        route_diff = c.kcl.to_um(lb_tm.length_straights) - base_te_length - 40
+        route_diff = straights_length(lb_tm) - base_te_length - 40
 
         lb_te = route_bundle(
             [lbin_spl.ports["o2"]],
@@ -668,22 +825,23 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                 {"dx": -br},
             ],
         )[0]
-        print(f"{lb_te.n_bend90=} {lb_te.length_straights=}")
-        print(f"{lb_tm.n_bend90=} {lb_tm.length_straights=}")
-        print(f"{lb_tm.length_straights - lb_te.length_straights=}")
+        print(f"{lb_te.n_bend90=} lb_te straights = {straights_length(lb_te)}")
+        print(f"{lb_tm.n_bend90=} lb_tm straights = {straights_length(lb_tm)}")
+        print(
+            f"lb_tm - lb_te straights = {straights_length(lb_tm) - straights_length(lb_te)}"
+        )
 
         if i > 0:
             lb_coarse_mpd = c << flat_det()
             lb_coarse_mpd.name = f"LB_COARSE_MPD_{i}"
-            lb_coarse_mpd.connect("o1", coarse_amzi, "o4", allow_width_mismatch=True)
-            lb_coarse_mpd.movex(1250)
+            place_apart(lb_coarse_mpd, "o1", coarse_amzi.ports["o4"], x=1250)
             route_bundle(
                 [coarse_amzi.ports["o4"]],
                 [lb_coarse_mpd.ports["o1"]],
             )
             lb_sw_mpd = c << flat_det()
             lb_sw_mpd.name = f"LB_SW_MPD_{i}"
-            lb_sw_mpd.dtrans = gf.kdb.DTrans(y=-31) * lb_coarse_mpd.dtrans
+            set_transform(lb_sw_mpd, Tf(y=-31) * Tf.of_instance(lb_coarse_mpd))
             lb_mpd_pins.append([lb_coarse_mpd.ports["bot"], lb_coarse_mpd.ports["top"]])
             lb_mpd_pins.append([lb_sw_mpd.ports["bot"], lb_sw_mpd.ports["top"]])
             route_bundle(
@@ -703,10 +861,10 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
                     {"x": -5409 + i * 36, "dy": br},
                     {"y": tap1.ports["o1"].dy + 9},
                     {"x": -4182.393 - 256.606 + i * 27},
-                    {"y": tx_gca.dbbox().bottom - 18},
+                    {"y": tx_bb.bottom - 18},
                     {"x": -4809 + 241.805 - (3 - i) * 18},
-                    {"y": rx_gca.dbbox().top + 18},
-                    {"x": to_um(route_te[0].backbone[-2].x) + (18 if i > 0 else 0)},
+                    {"y": rx_bb.top + 18},
+                    {"x": backbone_x(route_te[0], -2) + (18 if i > 0 else 0)},
                     {"y": lb_spl.ports["o1"].dy},
                     {"dx": br},
                 ],
@@ -714,12 +872,12 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
         else:
             lb_coarse_mpd = c << flat_det()
             lb_coarse_mpd.name = f"LB_COARSE_MPD_{i}"
-            lb_coarse_mpd.dtrans = mpd_fine.dtrans * gf.kdb.DTrans(y=-150, x=0)
+            set_transform(lb_coarse_mpd, Tf.of_instance(mpd_fine) * Tf(y=-150, x=0))
             route_bundle([coarse_amzi.ports["o4"]], [lb_coarse_mpd.ports["o1"]])
 
             lb_sw_mpd = c << flat_det()
             lb_sw_mpd.name = f"LB_SW_MPD_{i}"
-            lb_sw_mpd.dtrans = mpd_fine.dtrans * gf.kdb.DTrans(y=-300, x=0)
+            set_transform(lb_sw_mpd, Tf.of_instance(mpd_fine) * Tf(y=-300, x=0))
 
             lb_mpd_pins.append([lb_coarse_mpd.ports["bot"], lb_coarse_mpd.ports["top"]])
             lb_mpd_pins.append([lb_sw_mpd.ports["bot"], lb_sw_mpd.ports["top"]])
@@ -767,7 +925,7 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
             power_comb_gc2.ports["o1"],
         ],
         separation=0.75,
-        bboxes=[power_comb_gc1.bbox() + power_comb_gc2.bbox()],
+        bboxes=[tuple(union(inst_box(power_comb_gc1), inst_box(power_comb_gc2)))],
         sort_ports=True,
     )
     route_bundle(
@@ -816,22 +974,10 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
         ],
     )
 
-    if fill:
-        gf.kf.utils.fill_tiled(
-            c=c,
-            fill_cell=octagon(layer=LAYER.M3, side_length=30),
-            fill_regions=[(gf.kdb.Region(c.bbox()), 0)],
-            exclude_layers=[
-                (get_layer_info(LAYER.M1), 100),
-                (get_layer_info(LAYER.M2), 100),
-                (get_layer_info(LAYER.WG), 10),
-            ],
-            row_step=gf.kdb.DVector(250, 0),
-            col_step=gf.kdb.DVector(0, 250),
-            tile_size=(1000, 1000),
-            tile_border=(50, 50),
-            n_threads=1,
-        )
+    if pads:
+        # gdsfactory 9 ran the bump pads and the electrical routing below under the same
+        # ``fill=True`` as the M3 octagon fill; they are now under ``pads`` (default True)
+        # so that the default build keeps them while the fill stays off.
 
         # add bump fills
         bump_fill = c << bump_pad_grid(
@@ -1240,7 +1386,3 @@ def transceiver_mzi(fill: bool = True) -> gf.Component:
             )
 
     return c
-
-
-def get_layer_info(layer: gf.LayerEnum) -> gf.kdb.LayerInfo:
-    return gf.kcl.layout.get_info(layer)

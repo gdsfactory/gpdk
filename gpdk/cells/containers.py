@@ -6,85 +6,71 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
+import gdsfactory.component_functions.containers.add_fiber_array_optical_south_electrical_north
+import gdsfactory.component_functions.containers.extension
+
+# ruff: noqa: B006
 from gdsfactory import components as _components
-from gdsfactory.components.containers.add_termination import (
-    _terminator_function as _default__terminator_function,
-)
 from gdsfactory.typings import *  # noqa: F403
-from kfactory.conf import CheckInstances
 
 
-@gf.cell(tags=["containers"])
+@gf.cell
 def add_fiber_array_optical_south_electrical_north(
-    component: ComponentSpec = "straight_heater_metal",
-    pad: ComponentSpec = "pad",
-    grating_coupler: ComponentSpec = "grating_coupler_te",
-    cross_section_metal: CrossSectionSpec = "metal_routing",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight_heater_metal",
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
+    grating_coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "grating_coupler_te",
+    cross_section_metal: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "metal_routing",
     with_loopback: bool = True,
     pad_pitch: float = 100.0,
     pitch: float = 127.0,
     pad_gc_spacing: float = 250.0,
-    electrical_port_names: list[str] | None = None,
-    electrical_port_orientation: AngleInDegrees | None = 90,
-    npads: int | None = None,
+    electrical_port_names: tuple[str, ...] | list[str] | None = (),
+    electrical_port_orientation: float = 90.0,
+    npads: int | None = 0,
     port_types_grating_couplers: list[str] | None = None,
     auto_taper_pads: bool = True,
-    **kwargs: Any,
+    **kwargs: Unpack[
+        gdsfactory.component_functions.containers.add_fiber_array_optical_south_electrical_north.AddFiberArrayOpticalSouthElectricalNorthOptions
+    ],
 ) -> gf.Component:
     r"""Returns a fiber array with Optical gratings on South and Electrical pads on North.
 
     This a test configuration for DC pads.
 
     Args:
-        component: component spec to add fiber and pads.
-        pad: pad spec.
-        grating_coupler: grating coupler function.
-        cross_section_metal: metal cross section.
-        with_loopback: whether to add a loopback port.
-        pad_pitch: spacing between pads.
-        pitch: spacing between grating couplers.
-        pad_gc_spacing: spacing between pads and grating couplers.
-        electrical_port_names: list of electrical port names. Defaults to all.
-        electrical_port_orientation: orientation of electrical ports. Defaults to 90.
-        npads: number of pads. Defaults to one per electrical_port_names.
-        port_types_grating_couplers: port types for grating couplers. Defaults to vertical TE, TM, and dual.
-        auto_taper_pads: whether to add a taper to the pads.
-        kwargs: additional arguments.
-
-    Keyword Args:
-        layer_label: layer for settings label.
-        measurement: measurement name.
-        measurement_settings: measurement settings.
-        analysis: analysis name.
-        doe: Design of Experiment.
-        anchor: anchor point for the label. Defaults to south-west "sw".             Valid options are: "n", "s", "e", "w", "ne", "nw", "se", "sw", "c".
-        gc_port_name: grating coupler input port name.
-        gc_port_labels: grating coupler list of labels.
-        component_name: optional for the label.
-        select_ports: function to select ports.
-        cross_section: cross_section function.
-        get_input_labels_function: function to get input labels. None skips labels.
-        layer_label: optional layer for grating coupler label.
-        bend: bend spec.
-        straight: straight spec.
-        taper: taper spec.
-        get_input_label_text_loopback_function: function to get input label test.
-        get_input_label_text_function: for labels.
-        fanout_length: if None, automatic calculation of fanout length.
-        max_y0_optical: in um.
-        with_loopback: True, adds loopback structures.
-        straight_separation: from edge to edge.
-        list_port_labels: None, adds TM labels to port indices in this list.
-        connected_port_list_ids: names of ports only for type 0 optical routing.
-        nb_optical_ports_lines: number of grating coupler lines.
-        force_manhattan: False
-        excluded_ports: list of port names to exclude when adding gratings.
-        grating_indices: list of grating coupler indices.
-        routing_straight: function to route.
-        routing_method: route_bundle.
-        gc_rotation: fiber coupler rotation in degrees. Defaults to -90.
-        input_port_indexes: to connect.
+        component: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        pad: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        grating_coupler: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        cross_section_metal: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        with_loopback: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        pad_pitch: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        pitch: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        pad_gc_spacing: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        electrical_port_names: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        electrical_port_orientation: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        npads: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        port_types_grating_couplers: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        auto_taper_pads: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
+        **kwargs: see :func:`gdsfactory.components.containers.add_fiber_array_optical_south_electrical_north.add_fiber_array_optical_south_electrical_north` for details.
     """
     return _components.add_fiber_array_optical_south_electrical_north(
         component=component,
@@ -104,12 +90,20 @@ def add_fiber_array_optical_south_electrical_north(
     )
 
 
-@gf.cell(tags=["containers"])
+@gf.cell
 def add_termination(
-    component: ComponentSpec = "straight",
-    port_names: tuple[str, ...] | None = None,
-    terminator: ComponentSpec = _default__terminator_function,
-    terminator_port_name: str | None = None,
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    port_names: tuple[str, ...] | None = (),
+    terminator: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper_terminator",
+    terminator_port_name: str | None = "",
 ) -> gf.Component:
     r"""Returns component with terminator on some ports.
 
@@ -118,6 +112,10 @@ def add_termination(
         port_names: ports to add terminator.
         terminator: factory for the terminator.
         terminator_port_name: for the terminator to connect to the component ports.
+
+    Notes:
+        A copy of `component` with `terminator` on the named ports (all by
+        default), as gdsfactory9's `add_termination`.
     """
     return _components.add_termination(
         component=component,
@@ -127,17 +125,25 @@ def add_termination(
     )
 
 
-@gf.cell(tags=["containers"])
+@gf.cell
 def add_trenches(
-    component: ComponentSpec = "coupler",
-    layer_component: LayerSpec = "WG",
-    layer_trench: LayerSpec = "DEEP_ETCH",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler",
+    layer_component: tuple[int, int] | str | LayerValue = "WG",
+    layer_trench: tuple[int, int] | str | LayerValue = "DEEP_ETCH",
     width_trench: float = 2.0,
-    cross_section: CrossSectionSpec | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
     top: float | None = None,
     bot: float | None = None,
-    right: float | None = 0,
-    left: float | None = 0,
+    right: float | None = 0.0,
+    left: float | None = 0.0,
 ) -> gf.Component:
     r"""Return inverted component with trenches.
 
@@ -151,6 +157,16 @@ def add_trenches(
         bot: width of the trench on the bottom. If None uses width_trench.
         right: width of the trench on the right. If None uses width_trench.
         left: width of the trench on the left. If None uses width_trench.
+
+    Notes:
+        `component` inverted: a `bbox` grown by the trench widths on
+        `layer_trench` minus the component on `layer_component`. gdsfactory9's
+        component default is `coupler`; here it is a component-reference
+        parameter, flattened before the boolean. A `top`/`bot` of None means
+        `width_trench`. `cross_section` is accepted and **deprecated**: gdsfactory9
+        uses it only for `cross_section.add_bbox(c)` (a slab rectangle around the
+        cell), which gdsfactory10 does not model — a profile's slab is a swept section
+        (the divergence record).
     """
     return _components.add_trenches(
         component=component,
@@ -165,58 +181,35 @@ def add_trenches(
     )
 
 
-@gf.cell(tags=["containers"])
-def add_trenches90(
-    component: ComponentSpec = "bend_euler",
-    layer_component: LayerSpec = "WG",
-    layer_trench: LayerSpec = "DEEP_ETCH",
-    width_trench: float = 2.0,
-    cross_section: CrossSectionSpec | None = None,
-    top: float | None = 0,
-    bot: float | None = None,
-    right: float | None = None,
-    left: float | None = 0,
-) -> gf.Component:
-    r"""Return inverted component with trenches.
-
-    Args:
-        component: component to add to the trenches.
-        layer_component: layer of the component to invert.
-        layer_trench: layer of the trenches.
-        width_trench: width of the trenches.
-        cross_section: spec (CrossSection, string or dict).
-        top: width of the trench on the top. If None uses width_trench.
-        bot: width of the trench on the bottom. If None uses width_trench.
-        right: width of the trench on the right. If None uses width_trench.
-        left: width of the trench on the left. If None uses width_trench.
-    """
-    return _components.add_trenches90(
-        component=component,
-        layer_component=layer_component,
-        layer_trench=layer_trench,
-        width_trench=width_trench,
-        cross_section=cross_section,
-        top=top,
-        bot=bot,
-        right=right,
-        left=left,
-    )
+@gf.cell
+def add_trenches90() -> gf.Component:
+    r"""`add_trenches` on a `bend_euler` with no trench top or left and a full right trench (gdsfactory9's alias)."""
+    return _components.add_trenches90()
 
 
-@gf.cell(tags=["containers"])
+@gf.cell
 def array(
-    component: ComponentSpec = "pad",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad",
     columns: int = 6,
     rows: int = 1,
-    column_pitch: float = 150,
-    row_pitch: float = 150,
+    column_pitch: float = 150.0,
+    row_pitch: float = 150.0,
     add_ports: bool = True,
-    size: Size | None = None,
     centered: bool = False,
-    post_process: PostProcesses | None = None,
+    size: tuple[float, float] | None = None,
     auto_rename_ports: bool = False,
+    post_process: collections.abc.Sequence[collections.abc.Callable[..., None]]
+    | None = None,
 ) -> gf.Component:
-    r"""Returns an array of components.
+    r"""Returns a Component containing a regular array of references.
+
+    For an editable array, use `Component.add_ref()` and change the reference's
+    `na` (columns) and `nb` (rows). See
+    [Resizing an existing array](https://gdsfactory.github.io/gdsfactory/notebooks/01_references/#resizing-an-existing-array).
 
     Args:
         component: to replicate.
@@ -224,10 +217,10 @@ def array(
         rows: in y.
         column_pitch: pitch between columns.
         row_pitch: pitch between rows.
-        auto_rename_ports: True to auto rename ports.
         add_ports: add ports from component into the array.
-        size: Optional x, y size. Overrides columns and rows.
         centered: center the array around the origin.
+        size: Optional x, y size. Overrides columns and rows.
+        auto_rename_ports: True to auto rename ports.
         post_process: function to apply to the array after creation.
 
     Raises:
@@ -249,6 +242,11 @@ def array(
         |   |      |   |     |   |      |   |
         |___|      |___|     |___|      |___|
     ```
+
+    Notes:
+        A `columns` x `rows` array of `component` at the pitches, its ports
+        promoted `{name}_{row}_{col}` (gdsfactory9's `array`). gdsfactory9's `size=(x,
+        y)` picks `columns`/`rows` from the pitches.
     """
     return _components.array(
         component=component,
@@ -257,16 +255,20 @@ def array(
         column_pitch=column_pitch,
         row_pitch=row_pitch,
         add_ports=add_ports,
-        size=size,
         centered=centered,
-        post_process=post_process,
+        size=size,
         auto_rename_ports=auto_rename_ports,
+        post_process=post_process,
     )
 
 
-@gf.cell(tags=["containers"])
+@gf.cell
 def array_hexagonal(
-    component: ComponentSpec = "circle",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "circle",
     columns: int = 10,
     rows: int = 10,
     pitch: float = 25.0,
@@ -285,6 +287,11 @@ def array_hexagonal(
         pitch: spacing between adjacent elements.
         centered: center the array around the origin.
         add_ports: add ports from each element.
+
+    Notes:
+        A hexagonal close-packed array of `component`: even rows plain, odd rows
+        offset by `pitch/2`, rows `pitch*sqrt(3)/2` apart. gdsfactory9's default
+        component is `circle`; here it is a component-reference parameter.
     """
     return _components.array_hexagonal(
         component=component,
@@ -296,9 +303,13 @@ def array_hexagonal(
     )
 
 
-@gf.cell(tags=["containers"], check_instances=CheckInstances.IGNORE)
+@gf.cell
 def array_polar(
-    component: ComponentSpec = "C",
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "C",
     n_items: int = 6,
     radius: float = 50.0,
     start_angle: float = 0.0,
@@ -318,6 +329,12 @@ def array_polar(
         end_angle: ending angle in degrees.
         rotate_items: if True, rotate each item to point radially outward.
         add_ports: add ports from each element.
+
+    Notes:
+        `n_items` copies of `component` around a circle of `radius`, each turned
+        to point outward (`rotate_items`), with `component`'s ports promoted
+        (`add_ports`). gdsfactory9's default component is `C`; here it is a
+        component-reference parameter.
     """
     return _components.array_polar(
         component=component,
@@ -333,52 +350,32 @@ def array_polar(
 @gf.cell
 def component_sequence(
     sequence: str,
-    symbol_to_component: dict[str, tuple[Component, str, str]],
+    symbol_to_component: collections.abc.Mapping[
+        str,
+        tuple[
+            str
+            | collections.abc.Callable[..., Component]
+            | dict[str, object]
+            | functools.partial[Component]
+            | Component,
+            str,
+            str,
+        ],
+    ],
     ports_map: dict[str, tuple[str, str]] | None = None,
     port_name1: str = "o1",
     port_name2: str = "o2",
-    start_orientation: AngleInDegrees = 0.0,
-    **kwargs: Any,
+    start_orientation: float = 0.0,
 ) -> gf.Component:
-    r"""Returns component from ASCII sequence.
-
-    if you prefix a symbol with ! it mirrors the component
+    r"""A cascade of the components a sequence string spells, connected in order.
 
     Args:
-        sequence: a string or a list of symbols.
-        symbol_to_component: maps symbols to (component, input, output).
-        ports_map: (optional) extra port mapping using the convention.
-            {port_name: (alias_name, port_name)}
-        port_name1: input port_name.
-        port_name2: output port_name.
-        start_orientation: in degrees.
-        **kwargs: additional keyword arguments passed to the connect method.
-
-    Returns:
-        component: containing the sequence of sub-components
-            instantiated and connected together in the sequence order.
-
-    Example:
-        ```python
-        import gdsfactory as gf
-
-        bend180 = gf.components.bend_circular180()
-        wg_pin = gf.components.straight_pin(length=40)
-        wg = gf.components.straight()
-
-        # Define a map between symbols and (component, input port, output port)
-        symbol_to_component = {
-        "A": (bend180, 'o1', 'o2'),
-        "B": (bend180, 'o2', 'o1'),
-        "H": (wg_pin, 'o1', 'o2'),
-        "-": (wg, 'o1', 'o2'),
-        }
-
-        # Each character in the sequence represents a component
-        s = "AB-H-H-H-H-BA"
-        c = gf.components.component_sequence(sequence=s, symbol_to_component=symbol_to_component)
-        c.plot()
-    ```
+        sequence: see :func:`gdsfactory.components.containers.component_sequence.component_sequence` for details.
+        symbol_to_component: see :func:`gdsfactory.components.containers.component_sequence.component_sequence` for details.
+        ports_map: see :func:`gdsfactory.components.containers.component_sequence.component_sequence` for details.
+        port_name1: see :func:`gdsfactory.components.containers.component_sequence.component_sequence` for details.
+        port_name2: see :func:`gdsfactory.components.containers.component_sequence.component_sequence` for details.
+        start_orientation: see :func:`gdsfactory.components.containers.component_sequence.component_sequence` for details.
     """
     return _components.component_sequence(
         sequence=sequence,
@@ -387,16 +384,21 @@ def component_sequence(
         port_name1=port_name1,
         port_name2=port_name2,
         start_orientation=start_orientation,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["containers"])
+@gf.cell
 def copy_layers(
-    factory: ComponentSpec = "cross",
-    layers: LayerSpecs = ((1, 0), (2, 0)),
+    factory: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "cross",
+    layers: collections.abc.Sequence[tuple[int, int] | str | LayerValue] = (
+        (1, 0),
+        (2, 0),
+    ),
     flatten: bool = False,
-    **kwargs: Any,
 ) -> gf.Component:
     r"""Returns a component with the geometry copied in different layers.
 
@@ -404,31 +406,55 @@ def copy_layers(
         factory: component spec.
         layers: iterable of layers.
         flatten: flatten the result.
-        kwargs: keyword arguments passed to the component.
+
+    Notes:
+        `factory` copied onto each of `layers` (default `(1, 0)`, `(2, 0)`);
+        `flatten` bakes the copies in.
     """
     return _components.copy_layers(
         factory=factory,
         layers=layers,
         flatten=flatten,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["containers"])
+@gf.cell
 def extend_ports(
-    component: ComponentSpec = "mmi1x2",
-    port_names: PortNames | None = None,
+    component: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi1x2",
     length: float = 5.0,
-    extension: ComponentSpec | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    extension: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = None,
+    port_names: collections.abc.Sequence[str] | None = None,
+    extension_port_names: Annotated[
+        list[str] | None,
+        MirrorCategory(
+            category="removed",
+            detail="Connect a custom extension and expose its contacts with add_port.",
+            recommendation="",
+        ),
+    ] = None,
+    auto_taper: bool = True,
+    centered: bool = False,
+    allow_width_mismatch: bool = False,
     port1: str | None = None,
     port2: str | None = None,
-    port_type: str = "optical",
-    centered: bool = False,
-    cross_section: CrossSectionSpec | None = None,
-    extension_port_names: list[str] | None = None,
-    allow_width_mismatch: bool = False,
-    auto_taper: bool = True,
-    **kwargs: Any,
+    port_type: str | None = "optical",
+    **kwargs: Unpack[
+        gdsfactory.component_functions.containers.extension.ExtendPortsOptions
+    ],
 ) -> gf.Component:
     r"""Returns a new component with some ports extended.
 
@@ -436,54 +462,51 @@ def extend_ports(
     defaults to port cross_section of each port to extend.
 
     Args:
-        component: component to extend ports.
-        port_names: list of ports names to extend, if None it extends all ports.
-        length: extension length, added after any automatic taper, so the total
-            extension is taper_length + length when a taper is inserted.
-        extension: function to extend ports (defaults to a straight).
-        port1: extension input port name.
-        port2: extension output port name.
-        port_type: type of the ports to extend.
-        centered: if True centers rectangle at (0, 0).
-        cross_section: extension cross_section, defaults to port cross_section
-            if port has no cross_section it creates one using width and layer.
-        extension_port_names: extension port names add to the new component.
-        allow_width_mismatch: allow width mismatches.
-        auto_taper: if True adds automatic tapers.
-        kwargs: cross_section settings.
-
-    Keyword Args:
-        layer: port GDS layer.
-        prefix: port name prefix.
-        orientation: in degrees.
-        width: port width.
-        layers_excluded: List of layers to exclude.
-        port_type: optical, electrical, ....
-        clockwise: if True, sort ports clockwise, False: counter-clockwise.
+        component: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        length: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        cross_section: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        extension: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        port_names: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        extension_port_names: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        auto_taper: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        centered: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        allow_width_mismatch: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        port1: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        port2: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        port_type: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
+        **kwargs: see :func:`gdsfactory.components.containers.extension.extend_ports` for details.
     """
     return _components.extend_ports(
         component=component,
-        port_names=port_names,
         length=length,
+        cross_section=cross_section,
         extension=extension,
+        port_names=port_names,
+        extension_port_names=extension_port_names,
+        auto_taper=auto_taper,
+        centered=centered,
+        allow_width_mismatch=allow_width_mismatch,
         port1=port1,
         port2=port2,
         port_type=port_type,
-        centered=centered,
-        cross_section=cross_section,
-        extension_port_names=extension_port_names,
-        allow_width_mismatch=allow_width_mismatch,
-        auto_taper=auto_taper,
         **kwargs,
     )
 
 
-@gf.cell(tags=["containers"])
+@gf.cell
 def extend_ports_list(
-    component_spec: ComponentSpec,
-    extension: ComponentSpec,
-    extension_port_name: str | None = None,
-    ignore_ports: Strs | None = None,
+    component_spec: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi1x2",
+    extension: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    extension_port_name: str | None = "",
+    ignore_ports: collections.abc.Sequence[str] = (),
 ) -> gf.Component:
     r"""Returns a component with an extension attached to a list of ports.
 
@@ -492,6 +515,13 @@ def extend_ports_list(
         extension: function for extension.
         extension_port_name: to connect extension.
         ignore_ports: list of port names to ignore.
+
+    Notes:
+        A copy of `extension` on each port of `component_spec`, its
+        `extension_port_name` (the first port) connected to the port. Every port of
+        each copy except `ignore_ports` is promoted, named in gdsfactory9's
+        `auto_rename_ports` order. gdsfactory9 takes the two components as specs;
+        here they are component-reference parameters.
     """
     return _components.extend_ports_list(
         component_spec=component_spec,
@@ -501,82 +531,58 @@ def extend_ports_list(
     )
 
 
-@gf.cell(tags=["containers"])
-def pack_doe(
-    doe: ComponentSpec | None = None,
-    settings: Mapping[str, Sequence[kf.typings.MetaData]] | None = None,
-    do_permutations: bool = False,
-    function: CellSpec | None = None,
-    **kwargs: Any,
-) -> gf.Component:
-    r"""Packs a component DOE (Design of Experiment) using pack.
-
-    Args:
-        doe: function to return Components.
-        settings: component settings.
-        do_permutations: for each setting.
-        function: to apply (add padding, grating couplers).
-        kwargs: for pack.
-
-    Keyword Args:
-        spacing: Minimum distance between adjacent shapes.
-        aspect_ratio: (width, height) ratio of the rectangular bin.
-        max_size: Limits the size into which the shapes will be packed.
-        sort_by_area: Pre-sorts the shapes by area.
-        density: Values closer to 1 pack tighter but require more computation.
-        precision: Desired precision for rounding vertex coordinates.
-        text: Optional function to add text labels.
-        text_prefix: for labels. For example. 'A' for 'A1', 'A2'...
-        text_offsets: relative to component size info anchor. Defaults to center.
-        text_anchors: relative to component (ce cw nc ne nw sc se sw center cc).
-        name_prefix: for each packed component (avoids the Unnamed cells warning).
-            Note that the suffix contains a uuid so the name will not be deterministic.
-        rotation: for each component in degrees.
-        h_mirror: horizontal mirror in y axis (x, 1) (1, 0). This is the most common.
-        v_mirror: vertical mirror using x axis (1, y) (0, y).
-    """
-    return _components.pack_doe(
-        doe=doe,
-        settings=settings,
-        do_permutations=do_permutations,
-        function=function,
-        **kwargs,
-    )
-
-
-@gf.cell(tags=["containers"])
+@gf.cell
 def pack_doe_grid(
-    doe: ComponentSpec | None = None,
-    settings: Mapping[str, Sequence[kf.typings.MetaData]] | None = None,
+    doe: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = "straight",
+    settings: collections.abc.Mapping[str, collections.abc.Sequence[object]] = {
+        "length": (5.0,)
+    },
     do_permutations: bool = False,
-    function: CellSpec | None = None,
+    function: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component] = "",
     with_text: bool = False,
-    **kwargs: Any,
+    spacing: tuple[float, float] = (5.0, 5.0),
+    shape: tuple[int, int] | tuple[()] = (),
+    align_x: str = "center",
+    align_y: str = "center",
+    rotation: int = 0,
+    mirror: bool = False,
+    text: str = "text_rectangular",
+    text_prefix: str = "",
+    text_offsets: collections.abc.Sequence[tuple[float, float]] = (),
+    text_anchors: collections.abc.Sequence[str] = (),
+    text_mirror: bool = False,
+    text_rotation: int = 0,
+    labels: collections.abc.Sequence[str] = (),
 ) -> gf.Component:
     r"""Packs a component DOE (Design of Experiment) using grid.
 
     Args:
-        doe: function to return Components.
-        settings: component settings.
-        do_permutations: for each setting.
-        function: to apply to component (add padding, grating couplers).
-        with_text: includes text label.
-        kwargs: for grid.
-
-    Keyword Args:
-        spacing: between adjacent elements on the grid, can be a tuple for
-        different distances in height and width.
-        separation: If True, guarantees elements are separated with fixed spacing
-        if False, elements are spaced evenly along a grid.
-        shape: x, y shape of the grid (see np.reshape).
-        If no shape and the list is 1D, if np.reshape were run with (1, -1).
-        align_x: {'x', 'xmin', 'xmax'} for x (column) alignment along.
-        align_y: {'y', 'ymin', 'ymax'} for y (row) alignment along.
-        edge_x: {'x', 'xmin', 'xmax'} for x (column) (ignored if separation = True).
-        edge_y: {'y', 'ymin', 'ymax'} for y (row) (ignored if separation = True).
-        rotation: for each component in degrees.
-        h_mirror: horizontal mirror y axis (x, 1) (1, 0). most common mirror.
-        v_mirror: vertical mirror using x axis (1, y) (0, y).
+        doe: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        settings: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        do_permutations: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        function: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        with_text: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        spacing: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        shape: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        align_x: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        align_y: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        rotation: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        mirror: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        text: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        text_prefix: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        text_offsets: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        text_anchors: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        text_mirror: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        text_rotation: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
+        labels: see :func:`gdsfactory.components.containers.pack_doe.pack_doe_grid` for details.
     """
     return _components.pack_doe_grid(
         doe=doe,
@@ -584,21 +590,41 @@ def pack_doe_grid(
         do_permutations=do_permutations,
         function=function,
         with_text=with_text,
-        **kwargs,
+        spacing=spacing,
+        shape=shape,
+        align_x=align_x,
+        align_y=align_y,
+        rotation=rotation,
+        mirror=mirror,
+        text=text,
+        text_prefix=text_prefix,
+        text_offsets=text_offsets,
+        text_anchors=text_anchors,
+        text_mirror=text_mirror,
+        text_rotation=text_rotation,
+        labels=labels,
     )
 
 
-@gf.cell(tags=["containers"])
+@gf.cell
 def splitter_chain(
-    splitter: ComponentSpec = "mmi1x2",
     columns: int = 3,
-    bend: ComponentSpec = "bend_s",
+    splitter: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi1x2",
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_s",
 ) -> gf.Component:
     r"""Chain of splitters.
 
     Args:
-        splitter: splitter to chain.
         columns: number of splitters to chain.
+        splitter: splitter to chain.
         bend: bend to connect splitters.
 
     ```text
@@ -614,22 +640,38 @@ def splitter_chain(
       o1 _|
           |__o3
     ```
+
+    Notes:
+        A chain of `columns` `splitter`s, each fed by a `bend` from the upper
+        output of the one before. Ports: `o1` the first input, then each splitter's
+        lower output, then the last one's upper output.
     """
     return _components.splitter_chain(
-        splitter=splitter,
         columns=columns,
+        splitter=splitter,
         bend=bend,
     )
 
 
-@gf.cell(tags=["containers"])
+@gf.cell
 def splitter_tree(
-    coupler: ComponentSpec = "mmi1x2",
+    coupler: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi1x2",
     noutputs: int = 4,
-    spacing: Spacing = (90.0, 50.0),
-    bend_s: ComponentSpec | None = "bend_s",
-    bend_s_xsize: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
+    spacing: tuple[float, float] = (90.0, 50.0),
+    bend_s: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_s",
+    bend_s_xsize: float | None = 0.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Tree of power splitters.
 
@@ -647,6 +689,11 @@ def splitter_tree(
          |__        dy
 
           dx
+
+    Notes:
+        A binary tree of `coupler`s, `noutputs` wide, each pair in a column
+        joined from the one before by a `route_bundle`; the last column ends in
+        `bend_s` S-bends.
     """
     return _components.splitter_tree(
         coupler=coupler,
@@ -658,25 +705,11 @@ def splitter_tree(
     )
 
 
-@gf.cell(tags=["containers"])
-def switch_tree(
-    coupler: ComponentSpec = "mmi1x2",
-    noutputs: int = 4,
-    spacing: Spacing = (500, 100),
-    bend_s: ComponentSpec | None = "bend_s",
-    bend_s_xsize: float | None = None,
-    cross_section: CrossSectionSpec = "strip",
-) -> gf.Component:
-    r"""Tree of power splitters.
+@gf.cell
+def switch_tree() -> gf.Component:
+    r"""gdsfactory9's `switch_tree`: a `splitter_tree` of `mzi1x2_2x2_heater`s at a 500/100 spacing.
 
     Args:
-        coupler: coupler factory.
-        noutputs: number of outputs.
-        spacing: x, y spacing between couplers.
-        bend_s: Sbend function for termination.
-        bend_s_xsize: xsize for the sbend.
-        cross_section: cross_section.
-
              __|
           __|  |__
         _|  |__
@@ -684,14 +717,7 @@ def switch_tree(
 
           dx
     """
-    return _components.switch_tree(
-        coupler=coupler,
-        noutputs=noutputs,
-        spacing=spacing,
-        bend_s=bend_s,
-        bend_s_xsize=bend_s_xsize,
-        cross_section=cross_section,
-    )
+    return _components.switch_tree()
 
 
 __all__ = [
@@ -706,7 +732,6 @@ __all__ = [
     "copy_layers",
     "extend_ports",
     "extend_ports_list",
-    "pack_doe",
     "pack_doe_grid",
     "splitter_chain",
     "splitter_tree",

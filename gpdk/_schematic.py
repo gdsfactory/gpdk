@@ -1,21 +1,24 @@
 """Cell metadata annotations for gpdk cells.
 
-Registers kfactory factory-metadata providers (``gf.kcl.metadata_for``) for
-every gpdk cell that has a SAX model in ``gpdk_py_models``: a Mosaic *device
-type* (symbol), classification *tags*, a list of *ports* whose declared
-``side`` matches the cell's real GDS port orientation (left=180, right=0,
-top=90, bottom=270) and whose order is clockwise-from-left within each side,
-and the SAX model link.
+Collects metadata providers for every gpdk cell that has a SAX model in
+``gpdk_py_models``: a Mosaic *device type* (symbol), classification *tags*, a
+list of *ports* whose declared ``side`` matches the cell's real GDS port
+orientation (left=180, right=0, top=90, bottom=270) and whose order is
+clockwise-from-left within each side, and the SAX model link.
 
-Targeted metadata registration requires the cell factories to exist, so this
-module imports ``gpdk.cells`` first and must not be imported *by* the
+The providers are kept in ``CELL_METADATA`` (fully-qualified factory name to
+provider), filled by the local ``_register`` decorator. gdsfactory 9 registered
+them with ``gf.kcl.metadata_for``; gdsfactory 10 keeps that name only as a shim
+that warns and cannot be read back, so nothing in gdsfactory 10 carries this
+data yet (docs/adr/0002-gdsfactory-10.md, item 12; open question Q4). The
+metadata itself is unchanged.
+
+The module imports ``gpdk.cells`` first and must not be imported *by* the
 component modules (``gpdk/__init__`` imports it last).
 
 Targets are **fully-qualified** factory names (``<module>.<function>``), not
-bare cell names. gpdk cells use plain ``@gf.cell``, so they register under
-short, unmangled names, and a bare target raises ``ValueError: Ambiguous
-factory name ...`` as soon as anything else registers that same short name in
-``gf.kcl``. A FQN resolves to exactly one definition site and cannot collide.
+bare cell names, so a target resolves to exactly one definition site and cannot
+collide with a same-named cell elsewhere.
 
 Each provider ignores the cell's call ``**kwargs`` and always emits the same
 fixed metadata: it is a snapshot of the cell built with its *default*
@@ -29,17 +32,16 @@ default-argument build.
 SAX model links (``metadata.models``) point at ``gpdk_py_models``: SAX binds
 ports by name (both the schematic-circuit and layout paths) and
 ``sax.circuit`` resolves models by cell name, so each linked cell has a model
-in ``PDK.models`` keyed by the cell name whose SDict port keys are the cell's
-own port names. ``straight_heater_metal`` also has a model but is a
-``functools.partial`` of ``straight_heater_metal_undercut`` (no registered
-factory of its own), so only the base cell is annotated.
+in ``gpdk_py_models.get_models()`` keyed by the cell name whose SDict port keys
+are the cell's own port names (gdsfactory 10 has no ``Pdk.models``).
+``straight_heater_metal`` also has a model but is a ``functools.partial`` of
+``straight_heater_metal_undercut`` (no registered factory of its own), so only
+the base cell is annotated.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
-
-import gdsfactory as gf
 
 import gpdk.cells  # noqa: F401  # cells must be registered before annotating
 
@@ -51,21 +53,49 @@ _SIDE_ORIENTATION = {
     "bottom": 270,
 }
 
-# port "kind" -> cross-section hint for the port stub. Kinds without an entry
-# (e.g. the vertical fiber ports of grating couplers) get no hint.
+# port "kind" -> cross-section hint for the port stub. A port declaration can override
+# it with its own "cross_section" key (None for no hint), which the vertical fibre
+# ports of the grating couplers do: they are "optical" but not a strip waveguide.
 _PORT_CROSS_SECTION = {
     "optical": "strip",
     "electrical": "metal_routing",
 }
 
-# valid port kinds: the gdsfactory port_type values used by gpdk cells
-_PORT_KINDS = {"optical", "electrical", "vertical_te", "vertical_tm"}
+# valid port kinds: the gdsfactory 10 port domains used by gpdk cells. The vertical
+# fibre ports ("vertical_te" before) are "optical". On gdsfactory 10 some core cells
+# report the domain "unspecified" for ports declared "optical" here; the check in
+# tests/test_schematics.py keeps them as strict xfails (docs/adr/0002-gdsfactory-10.md,
+# item 11).
+_PORT_KINDS = {"optical", "electrical"}
+
+# the vertical fibre port of a grating coupler: optical, with no strip stub hint
+_FIBRE_PORT = {"kind": "optical", "cross_section": None}
 
 # dotted path of the SAX models module referenced by sax_model() entries
 _MODULE = "gpdk_py_models"
 
 # dotted path of the circulax active models module
 _ACTIVE_MODULE = "gpdk_py_models.active"
+
+# fully-qualified factory name -> provider of that cell's metadata dict
+CELL_METADATA: dict[str, Callable[[], dict]] = {}
+
+
+def _register(target: str, provider: Callable[[], dict] | None = None):
+    """Register the metadata provider of the cell ``target``.
+
+    Used as ``@_register("gpdk.cells.waveguides.straight")`` on a function, or called
+    with the provider as the second argument. Stands in for gdsfactory 9's
+    ``gf.kcl.metadata_for``; a target registers once.
+    """
+
+    def register(func: Callable[[], dict]) -> Callable[[], dict]:
+        if target in CELL_METADATA:
+            raise ValueError(f"metadata for {target!r} is registered twice")
+        CELL_METADATA[target] = func
+        return func
+
+    return register if provider is None else register(provider)
 
 
 def _port_specs(ports: list[dict]) -> list[dict]:
@@ -94,7 +124,8 @@ def _port_specs(ports: list[dict]) -> list[dict]:
             "orientation": _SIDE_ORIENTATION[side],
             "order": order,
         }
-        cross_section = _PORT_CROSS_SECTION.get(kind)
+        # an explicit "cross_section" overrides the hint of the kind; None gives no hint
+        cross_section = port.get("cross_section", _PORT_CROSS_SECTION.get(kind))
         if cross_section is not None:
             spec["cross_section"] = cross_section
         specs.append(spec)
@@ -149,7 +180,7 @@ def circulax_model(
 # ---------------------------------------------------------------------------
 
 
-@gf.kcl.metadata_for("gpdk.cells.waveguides.straight")
+@_register("gpdk.cells.waveguides.straight")
 def straight_metadata() -> dict:
     return {
         "device_type": "straight",
@@ -166,7 +197,7 @@ def straight_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.bends.bend_euler")
+@_register("gpdk.cells.bends.bend_euler")
 def bend_euler_metadata() -> dict:
     return {
         "device_type": "bend",
@@ -183,7 +214,7 @@ def bend_euler_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.bends.bend_s")
+@_register("gpdk.cells.bends.bend_s")
 def bend_s_metadata() -> dict:
     return {
         "device_type": "sbend",
@@ -200,7 +231,7 @@ def bend_s_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.waveguides.wire_corner")
+@_register("gpdk.cells.waveguides.wire_corner")
 def wire_corner_metadata() -> dict:
     return {
         "device_type": "ckt",
@@ -215,7 +246,7 @@ def wire_corner_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.tapers.taper")
+@_register("gpdk.cells.tapers.taper")
 def taper_metadata() -> dict:
     return {
         "device_type": "taper",
@@ -232,7 +263,7 @@ def taper_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.tapers.taper_strip_to_ridge")
+@_register("gpdk.cells.tapers.taper_strip_to_ridge")
 def taper_strip_to_ridge_metadata() -> dict:
     return {
         "device_type": "transition",
@@ -254,7 +285,7 @@ def taper_strip_to_ridge_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.mmis.mmi1x2")
+@_register("gpdk.cells.mmis.mmi1x2")
 def mmi1x2_metadata() -> dict:
     return {
         "device_type": "mmi-1x2",
@@ -270,7 +301,7 @@ def mmi1x2_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.mmis.mmi2x2")
+@_register("gpdk.cells.mmis.mmi2x2")
 def mmi2x2_metadata() -> dict:
     return {
         "device_type": "mmi-2x2",
@@ -287,7 +318,7 @@ def mmi2x2_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.couplers.coupler")
+@_register("gpdk.cells.couplers.coupler")
 def coupler_metadata() -> dict:
     return {
         "device_type": "coupler",
@@ -311,7 +342,7 @@ def coupler_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.couplers.coupler_ring")
+@_register("gpdk.cells.couplers.coupler_ring")
 def coupler_ring_metadata() -> dict:
     return {
         "device_type": "coupler-ring",
@@ -335,7 +366,7 @@ def coupler_ring_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.waveguides.crossing")
+@_register("gpdk.cells.waveguides.crossing")
 def crossing_metadata() -> dict:
     return {
         "device_type": "crossing",
@@ -352,7 +383,7 @@ def crossing_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.grating_couplers.grating_coupler_elliptical")
+@_register("gpdk.cells.grating_couplers.grating_coupler_elliptical")
 def grating_coupler_elliptical_metadata() -> dict:
     return {
         "device_type": "grating-coupler",
@@ -360,14 +391,14 @@ def grating_coupler_elliptical_metadata() -> dict:
         "ports": _port_specs(
             [
                 {"name": "o1", "side": "left", "kind": "optical"},
-                {"name": "o2", "side": "right", "kind": "vertical_te"},
+                {"name": "o2", "side": "right", **_FIBRE_PORT},
             ]
         ),
         "models": [sax_model("grating_coupler_elliptical", _MODULE, ["o1", "o2"])],
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.grating_couplers.grating_coupler_rectangular")
+@_register("gpdk.cells.grating_couplers.grating_coupler_rectangular")
 def grating_coupler_rectangular_metadata() -> dict:
     return {
         "device_type": "grating-coupler",
@@ -375,14 +406,14 @@ def grating_coupler_rectangular_metadata() -> dict:
         "ports": _port_specs(
             [
                 {"name": "o1", "side": "left", "kind": "optical"},
-                {"name": "o2", "side": "right", "kind": "vertical_te"},
+                {"name": "o2", "side": "right", **_FIBRE_PORT},
             ]
         ),
         "models": [sax_model("grating_coupler_rectangular", _MODULE, ["o1", "o2"])],
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.waveguides.straight_heater_metal_undercut")
+@_register("gpdk.cells.waveguides.straight_heater_metal_undercut")
 def straight_heater_metal_undercut_metadata() -> dict:
     # 2 optical ports plus two 4-sided electrical via stacks (l_* at the
     # input, r_* at the output); same-side ports all sit at the same
@@ -438,7 +469,7 @@ def straight_heater_metal_undercut_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.detectors.ge_detector_straight_si_contacts")
+@_register("gpdk.cells.detectors.ge_detector_straight_si_contacts")
 def ge_detector_straight_si_contacts_metadata() -> dict:
     return {
         "device_type": "photodiode",
@@ -465,7 +496,7 @@ def ge_detector_straight_si_contacts_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.rings.ring_single_pn")
+@_register("gpdk.cells.rings.ring_single_pn")
 def ring_single_pn_metadata() -> dict:
     return {
         "device_type": "ring-single",
@@ -497,7 +528,7 @@ def ring_single_pn_metadata() -> dict:
     }
 
 
-@gf.kcl.metadata_for("gpdk.cells.rings.ring_double_pn")
+@_register("gpdk.cells.rings.ring_double_pn")
 def ring_double_pn_metadata() -> dict:
     return {
         "device_type": "ring-double",
@@ -580,7 +611,7 @@ _CROSSING = [
 
 _GRATING_TE = [
     {"name": "o1", "side": "left", "kind": "optical"},
-    {"name": "o2", "side": "right", "kind": "vertical_te"},
+    {"name": "o2", "side": "right", **_FIBRE_PORT},
 ]
 
 _TERMINATOR = [
@@ -646,4 +677,4 @@ def _symbol_only_provider(
 
 
 for _target, _device_type, _tags, _ports in _SYMBOL_ONLY:
-    gf.kcl.metadata_for(_target, _symbol_only_provider(_device_type, _tags, _ports))
+    _register(_target, _symbol_only_provider(_device_type, _tags, _ports))

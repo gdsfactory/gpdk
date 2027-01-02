@@ -1,9 +1,9 @@
 info: {}
-name: rect_taper_RW1_RL10_TL5_TW4_LWG_PToptical
+name: rect_taper_RW1_RL10_TL5_40172085
 settings:
   layer: WG
   port_type: optical
-  rect_length: 10
-  rect_width: 1
-  taper_length: 5
-  taper_width: 4
+  rect_length: 10.0
+  rect_width: 1.0
+  taper_length: 5.0
+  taper_width: 4.0

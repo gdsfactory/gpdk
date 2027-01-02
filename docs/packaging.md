@@ -1,5 +1,13 @@
 # Installation and release boundaries
 
+The gdsfactory 10 port tests a commit newer than the published `10.0.0rc3`.
+Publishing GPDK requires switching the lockfile to a compatible PyPI build of
+gdsfactory and passing the layout and model checks with that build.
+
+CI tests cell export with the core dependencies and runs the layout and model
+suite with KLayout. The GDSFactory+ test jobs and hosted DRC require a
+GDSFactory+ release that supports gdsfactory 10.
+
 The root project builds `gpdk-core`; `packages/gpdk` builds the backward
 compatible full aggregate. Both carry version 0.0.5, aligned exactly with
 `gpdk-py-models` and optional `gpdk-va-models`. No Python implementation file is

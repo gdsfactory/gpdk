@@ -1,7 +1,9 @@
+connections:
+  compass_S50_10_LHEATER__b146a920_0_0,e1: via_stack_heater_mtop_S50_50_-50000_0,e3
+  compass_S50_10_LHEATER__b146a920_0_0,e3: via_stack_heater_mtop_S50_50_50000_0,e1
 instances:
-  compass:
-    component: compass
-    info: {}
+  compass_S50_10_LHEATER__b146a920_0_0:
+    component: gdsfactory.components.shapes.compass.compass
     settings:
       auto_rename_ports: true
       layer: HEATER
@@ -15,77 +17,33 @@ instances:
       size:
       - 50
       - 10
-  via_stack_heater_mtop:
-    component: via_stack_heater_mtop
-    info:
-      xsize: 50
-      ysize: 50
+  via_stack_heater_mtop_S50_50_-50000_0:
+    component: gpdk.cells.vias.via_stack_heater_mtop
     settings:
-      correct_size: false
-      layer_offsets: null
-      layer_to_port_orientations: null
-      layers:
-      - HEATER
-      - M2
-      - MTOP
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
       size:
       - 50
       - 50
-      slot_horizontal: false
-      slot_vertical: false
-      vias:
-      - null
-      - via1
-      - via2
-  via_stack_heater_mtop2:
-    component: via_stack_heater_mtop
-    info:
-      xsize: 50
-      ysize: 50
+  via_stack_heater_mtop_S50_50_50000_0:
+    component: gpdk.cells.vias.via_stack_heater_mtop
     settings:
-      correct_size: false
-      layer_offsets: null
-      layer_to_port_orientations: null
-      layers:
-      - HEATER
-      - M2
-      - MTOP
-      port_orientations:
-      - 180
-      - 90
-      - 0
-      - -90
       size:
       - 50
       - 50
-      slot_horizontal: false
-      slot_vertical: false
-      vias:
-      - null
-      - via1
-      - via2
-nets: []
+nets:
+- p1: compass_S50_10_LHEATER__b146a920_0_0,e1
+  p2: via_stack_heater_mtop_S50_50_-50000_0,e3
+- p1: compass_S50_10_LHEATER__b146a920_0_0,e3
+  p2: via_stack_heater_mtop_S50_50_50000_0,e1
 placements:
-  compass:
-    mirror: false
-    rotation: 0
+  compass_S50_10_LHEATER__b146a920_0_0:
+    x: 0.2
+    y: 0
+  via_stack_heater_mtop_S50_50_-50000_0:
     x: 0
     y: 0
-  via_stack_heater_mtop:
-    mirror: false
-    rotation: 0
-    x: -50
-    y: 0
-  via_stack_heater_mtop2:
-    mirror: false
-    rotation: 0
-    x: 50
+  via_stack_heater_mtop_S50_50_50000_0:
+    x: 0.4
     y: 0
 ports:
-  pad1: via_stack_heater_mtop,e4
-  pad2: via_stack_heater_mtop2,e4
+  pad1: via_stack_heater_mtop_S50_50_-50000_0,e4
+  pad2: via_stack_heater_mtop_S50_50_50000_0,e4

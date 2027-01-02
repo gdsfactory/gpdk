@@ -1,8 +1,32 @@
 info:
   doe_names:
-  - straight_L5_N2_CSstrip_WNone
+  - straight_L5_N2_CSstrip__5e4b71a2
   doe_settings:
   - length: 5
-name: pack_doe_DNone_SNone_DPFalse_FNone
+name: pack_doe_Dstraight_SNon_b9e6d663
 settings:
+  add_ports_prefix: true
+  add_ports_suffix: false
+  aspect_ratio:
+  - 1.0
+  - 1.0
+  density: 1.1
   do_permutations: false
+  doe: straight
+  h_mirror: false
+  max_size:
+  - null
+  - null
+  precision: 0.01
+  rotation: 0
+  sort_by_area: true
+  spacing: 10.0
+  text_anchors:
+  - cc
+  text_mirror: false
+  text_offsets:
+  - - 0
+    - 0
+  text_prefix: ''
+  text_rotation: 0
+  v_mirror: false

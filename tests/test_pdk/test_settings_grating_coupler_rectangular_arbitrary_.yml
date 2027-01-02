@@ -2,7 +2,7 @@ info:
   fiber_angle: 15
   polarization: te
   wavelength: 1.55
-name: grating_coupler_rectangular_arbitrary_G0p2_0p2_0p2_0p2__484ead2a
+name: grating_coupler_rectang_451325b8
 settings:
   cross_section: strip
   fiber_angle: 15
@@ -17,12 +17,12 @@ settings:
   - 0.2
   - 0.2
   - 0.2
-  length_taper: 150
+  length_taper: 150.0
   polarization: te
-  slab_offset: 1
-  slab_xmin: -1
+  slab_offset: 1.0
+  slab_xmin: -1.0
   wavelength: 1.55
-  width_grating: 11
+  width_grating: 11.0
   widths:
   - 0.5
   - 0.5

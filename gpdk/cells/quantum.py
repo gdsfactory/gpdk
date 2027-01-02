@@ -11,14 +11,14 @@ from gdsfactory import components as _components
 from gdsfactory.typings import *  # noqa: F403
 
 
-@gf.cell(tags=["quantum"])
+@gf.cell
 def coupler_capacitive(
     pad_width: float = 20.0,
     pad_height: float = 50.0,
     gap: float = 2.0,
     feed_width: float = 10.0,
     feed_length: float = 30.0,
-    layer_metal: LayerSpec = (1, 0),
+    layer_metal: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates a capacitive coupler for quantum circuits.
@@ -47,6 +47,9 @@ def coupler_capacitive(
 
     Returns:
         Component: A gdsfactory component with the capacitive coupler geometry.
+
+    Notes:
+        A parallel-plate coupler: two pads `gap` apart, each fed by a line.
     """
     return _components.coupler_capacitive(
         pad_width=pad_width,
@@ -59,7 +62,7 @@ def coupler_capacitive(
     )
 
 
-@gf.cell(tags=["quantum"])
+@gf.cell
 def coupler_interdigital(
     fingers: int = 6,
     finger_length: float = 30.0,
@@ -68,7 +71,7 @@ def coupler_interdigital(
     finger_gap_horizontal: float = 3.0,
     feed_width: float = 10.0,
     feed_length: float = 30.0,
-    layer_metal: LayerSpec = (1, 0),
+    layer_metal: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates an interdigital capacitive coupler.
@@ -109,6 +112,10 @@ def coupler_interdigital(
          │        │█████████████        █│        │
          └────────┘█                    █└────────┘
     ```
+
+    Notes:
+        An interdigital coupler: `fingers` fingers alternately offset between
+        two bars, each bar fed by a line.
     """
     return _components.coupler_interdigital(
         fingers=fingers,
@@ -123,7 +130,7 @@ def coupler_interdigital(
     )
 
 
-@gf.cell(tags=["quantum"])
+@gf.cell
 def coupler_tunable(
     pad_width: float = 30.0,
     pad_height: float = 40.0,
@@ -133,15 +140,14 @@ def coupler_tunable(
     tuning_gap: float = 1.0,
     feed_width: float = 10.0,
     feed_length: float = 30.0,
-    layer_metal: LayerSpec = (1, 0),
-    layer_tuning: LayerSpec = (3, 0),
+    layer_metal: tuple[int, int] | str | LayerValue = "WG",
+    layer_tuning: tuple[int, int] | str | LayerValue = "SLAB90",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates a tunable capacitive coupler with voltage control.
 
     A tunable coupler includes additional electrodes that can be voltage-biased
     to change the coupling strength dynamically.
-
 
     Args:
         pad_width: Width of main coupling pads in μm.
@@ -182,6 +188,10 @@ def coupler_tunable(
                         |_______|
                     (connected to feed)
     ```
+
+    Notes:
+        A `coupler_capacitive` with a tuning pad above and below the gap, each
+        fed (`tuning_top`, `tuning_bottom`).
     """
     return _components.coupler_tunable(
         pad_width=pad_width,
@@ -198,7 +208,7 @@ def coupler_tunable(
     )
 
 
-@gf.cell(tags=["quantum"])
+@gf.cell
 def flux_qubit(
     loop_width: float = 50.0,
     loop_height: float = 50.0,
@@ -207,9 +217,9 @@ def flux_qubit(
     alpha_junction_width: float = 0.12,
     alpha_junction_height: float = 0.25,
     wire_width: float = 2.0,
-    layer_metal: LayerSpec = (1, 0),
-    layer_junction: LayerSpec = (2, 0),
-    layer_alpha_junction: LayerSpec = (3, 0),
+    layer_metal: tuple[int, int] | str | LayerValue = (1, 0),
+    layer_junction: tuple[int, int] | str | LayerValue = (2, 0),
+    layer_alpha_junction: tuple[int, int] | str | LayerValue = (3, 0),
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates a flux qubit (persistent current qubit).
@@ -233,6 +243,11 @@ def flux_qubit(
 
     Returns:
         Component: A gdsfactory component with the flux qubit geometry.
+
+    Notes:
+        A flux qubit: a superconducting loop (a boolean ring) with three
+        Josephson junctions and two flux-control lines. gdsfactory9 flattens the
+        ring; here `gdsfactory.boolean` builds it directly.
     """
     return _components.flux_qubit(
         loop_width=loop_width,
@@ -249,7 +264,7 @@ def flux_qubit(
     )
 
 
-@gf.cell(tags=["quantum"])
+@gf.cell
 def flux_qubit_asymmetric(
     loop_width: float = 60.0,
     loop_height: float = 40.0,
@@ -259,9 +274,9 @@ def flux_qubit_asymmetric(
     alpha_junction_height: float = 0.25,
     wire_width: float = 2.0,
     asymmetry_angle: float = 15.0,
-    layer_metal: LayerSpec = (1, 0),
-    layer_junction: LayerSpec = (2, 0),
-    layer_alpha_junction: LayerSpec = (3, 0),
+    layer_metal: tuple[int, int] | str | LayerValue = (1, 0),
+    layer_junction: tuple[int, int] | str | LayerValue = (2, 0),
+    layer_alpha_junction: tuple[int, int] | str | LayerValue = (3, 0),
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates an asymmetric flux qubit for reduced flux noise sensitivity.
@@ -285,6 +300,11 @@ def flux_qubit_asymmetric(
 
     Returns:
         Component: A gdsfactory component with the asymmetric flux qubit geometry.
+
+    Notes:
+        An asymmetric flux qubit: a slanted superconducting loop with three
+        Josephson junctions and two leads. gdsfactory9 flattens it; here
+        `gdsfactory.boolean` builds the loop and its junction gaps directly.
     """
     return _components.flux_qubit_asymmetric(
         loop_width=loop_width,
@@ -302,7 +322,7 @@ def flux_qubit_asymmetric(
     )
 
 
-@gf.cell(tags=["quantum"])
+@gf.cell
 def resonator_cpw(
     length: float = 1000.0,
     width: float = 10.0,
@@ -311,8 +331,8 @@ def resonator_cpw(
     meander_width: float = 200.0,
     coupling_gap: float = 5.0,
     coupling_length: float = 100.0,
-    layer_metal: LayerSpec = (1, 0),
-    layer_gap: LayerSpec = (2, 0),
+    layer_metal: tuple[int, int] | str | LayerValue = "WG",
+    layer_gap: tuple[int, int] | str | LayerValue = "SLAB150",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates a half-wave coplanar waveguide (CPW) resonator.
@@ -324,15 +344,11 @@ def resonator_cpw(
     feedline or qubit can be tuned independently of the resonator impedance.
 
     Args:
-        length: Target length of the meandered section in μm. The number of
-            meander turns is rounded to fit; the length actually drawn is
-            reported in ``component.info["length"]``.
+        length: Target length of the meandered section in μm. The number of meander turns is rounded to fit; the length actually drawn is reported in ``component.info["length"]``.
         width: Width of the center conductor in μm.
         gap: Slot width on each side of the center conductor in μm.
-        meander_pitch: Pitch between meander runs in μm. Sets the bend radius to
-            ``meander_pitch / 2``.
-        meander_width: Span of each meander run in μm. Must exceed
-            ``meander_pitch``.
+        meander_pitch: Pitch between meander runs in μm. Sets the bend radius to ``meander_pitch / 2``.
+        meander_width: Span of each meander run in μm. Must exceed ``meander_pitch``.
         coupling_gap: Slot width in the coupling arms in μm.
         coupling_length: Length of each coupling arm in μm.
         layer_metal: Layer for the metal center conductor.
@@ -341,6 +357,11 @@ def resonator_cpw(
 
     Returns:
         Component: A gdsfactory component with the CPW resonator geometry.
+
+    Notes:
+        A coplanar-waveguide resonator about `length` long: a meander of
+        straights and half turns, with a coupling arm of `coupling_gap` at each
+        end; ports `input` and `output`.
     """
     return _components.resonator_cpw(
         length=length,
@@ -356,7 +377,7 @@ def resonator_cpw(
     )
 
 
-@gf.cell(tags=["quantum"])
+@gf.cell
 def resonator_lumped(
     capacitor_fingers: int = 4,
     capacitor_finger_length: float = 20.0,
@@ -367,7 +388,7 @@ def resonator_lumped(
     inductor_radius: float = 20.0,
     inductor_run: float = 60.0,
     coupling_gap: float = 5.0,
-    layer_metal: LayerSpec = (1, 0),
+    layer_metal: tuple[int, int] | str | LayerValue = (1, 0),
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates a lumped element resonator: an interdigital capacitor in series with a meander inductor.
@@ -391,6 +412,11 @@ def resonator_lumped(
 
     Returns:
         Component: A gdsfactory component with the lumped resonator geometry.
+
+    Notes:
+        A lumped-element resonator: an interdigital capacitor in series with a
+        meander inductor, galvanically connected. Ports `input` (the capacitor's
+        outer terminal) and `output` (the inductor's).
     """
     return _components.resonator_lumped(
         capacitor_fingers=capacitor_fingers,
@@ -407,7 +433,7 @@ def resonator_lumped(
     )
 
 
-@gf.cell(tags=["quantum"])
+@gf.cell
 def resonator_quarter_wave(
     length: float = 2500.0,
     width: float = 10.0,
@@ -415,8 +441,8 @@ def resonator_quarter_wave(
     short_stub_length: float = 50.0,
     coupling_gap: float = 5.0,
     coupling_length: float = 100.0,
-    layer_metal: LayerSpec = (1, 0),
-    layer_gap: LayerSpec = (2, 0),
+    layer_metal: tuple[int, int] | str | LayerValue = "WG",
+    layer_gap: tuple[int, int] | str | LayerValue = "SLAB150",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates a quarter-wave coplanar waveguide resonator.
@@ -437,6 +463,11 @@ def resonator_quarter_wave(
 
     Returns:
         Component: A gdsfactory component with the quarter-wave resonator geometry.
+
+    Notes:
+        A quarter-wave resonator: a `length` line shorted at its east end,
+        between ground strips, with a coupling region and port `coupling` at its
+        west end.
     """
     return _components.resonator_quarter_wave(
         length=length,
@@ -451,7 +482,7 @@ def resonator_quarter_wave(
     )
 
 
-@gf.cell(tags=["quantum"])
+@gf.cell
 def transmon(
     pad_width: float = 200.0,
     pad_height: float = 100.0,
@@ -460,9 +491,9 @@ def transmon(
     junction_height: float = 0.3,
     island_width: float = 10.0,
     island_height: float = 4.0,
-    layer_metal: LayerSpec = (1, 0),
-    layer_junction: LayerSpec = (2, 0),
-    layer_island: LayerSpec = (1, 0),
+    layer_metal: tuple[int, int] | str | LayerValue = "WG",
+    layer_junction: tuple[int, int] | str | LayerValue = "SLAB150",
+    layer_island: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates a transmon qubit with Josephson junction.
@@ -485,6 +516,10 @@ def transmon(
 
     Returns:
         Component: A gdsfactory component with the transmon geometry.
+
+    Notes:
+        A transmon: two pads `pad_gap` apart about an island and a Josephson
+        junction; ports `left_pad` and `right_pad` at the pads' outer edges.
     """
     return _components.transmon(
         pad_width=pad_width,
@@ -501,16 +536,16 @@ def transmon(
     )
 
 
-@gf.cell(tags=["quantum"])
+@gf.cell
 def transmon_circular(
     pad_radius: float = 100.0,
     pad_gap: float = 6.0,
     junction_width: float = 0.15,
     junction_height: float = 0.3,
     island_radius: float = 5.0,
-    layer_metal: LayerSpec = (1, 0),
-    layer_junction: LayerSpec = (2, 0),
-    layer_island: LayerSpec = (1, 0),
+    layer_metal: tuple[int, int] | str | LayerValue = "WG",
+    layer_junction: tuple[int, int] | str | LayerValue = "SLAB150",
+    layer_island: tuple[int, int] | str | LayerValue = "WG",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Creates a circular transmon qubit with Josephson junction.
@@ -530,6 +565,9 @@ def transmon_circular(
 
     Returns:
         Component: A gdsfactory component with the circular transmon geometry.
+
+    Notes:
+        A `transmon` with round pads and island.
     """
     return _components.transmon_circular(
         pad_radius=pad_radius,

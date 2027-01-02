@@ -1,14 +1,15 @@
 info: {}
-name: mzi_DL10_LY2_LX0p1_Bbend_euler_Sstraight_SYNone_SXTNone_e9ddb23b
+name: mzi_DL10_LY2_LX0p1_Smmi_3048cab8
 settings:
   add_optical_ports_arms: false
   auto_detect_port_names: false
   auto_rename_ports: true
   bend: bend_euler
+  combiner: ''
   cross_section: strip
-  delta_length: 10
+  delta_length: 10.0
   length_x: 0.1
-  length_y: 2
+  length_y: 2.0
   min_length: 0.01
   mirror_bot: false
   nbends: 2

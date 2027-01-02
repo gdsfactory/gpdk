@@ -1,11 +1,11 @@
 info: {}
-name: folded_spring_BW0p5_BL20_NF4_FG1_AW5_AL3_LWG_PTelectrical
+name: folded_spring_BW0p5_BL2_daea11a6
 settings:
-  anchor_length: 3
-  anchor_width: 5
-  beam_length: 20
+  anchor_length: 3.0
+  anchor_width: 5.0
+  beam_length: 20.0
   beam_width: 0.5
-  fold_gap: 1
+  fold_gap: 1.0
   layer: WG
   n_folds: 4
   port_type: electrical

@@ -1,9 +1,6 @@
 instances:
-  grating_coupler_elliptical:
-    component: grating_coupler_elliptical
-    info:
-      polarization: te
-      wavelength: 1.554
+  grating_coupler_ellipti_da985c35_-190500_0_A270:
+    component: gpdk.cells.grating_couplers.grating_coupler_elliptical
     settings:
       big_last_tooth: false
       cross_section: strip
@@ -20,11 +17,8 @@ instances:
       taper_angle: 40
       taper_length: 16.6
       wavelength: 1.554
-  grating_coupler_elliptical2:
-    component: grating_coupler_elliptical
-    info:
-      polarization: te
-      wavelength: 1.554
+  grating_coupler_ellipti_da985c35_-317500_0_A270:
+    component: gpdk.cells.grating_couplers.grating_coupler_elliptical
     settings:
       big_last_tooth: false
       cross_section: strip
@@ -41,11 +35,8 @@ instances:
       taper_angle: 40
       taper_length: 16.6
       wavelength: 1.554
-  grating_coupler_elliptical3:
-    component: grating_coupler_elliptical
-    info:
-      polarization: te
-      wavelength: 1.554
+  grating_coupler_ellipti_da985c35_-63500_0_A270:
+    component: gpdk.cells.grating_couplers.grating_coupler_elliptical
     settings:
       big_last_tooth: false
       cross_section: strip
@@ -62,11 +53,8 @@ instances:
       taper_angle: 40
       taper_length: 16.6
       wavelength: 1.554
-  grating_coupler_elliptical4:
-    component: grating_coupler_elliptical
-    info:
-      polarization: te
-      wavelength: 1.554
+  grating_coupler_ellipti_da985c35_190500_0_A270:
+    component: gpdk.cells.grating_couplers.grating_coupler_elliptical
     settings:
       big_last_tooth: false
       cross_section: strip
@@ -83,11 +71,8 @@ instances:
       taper_angle: 40
       taper_length: 16.6
       wavelength: 1.554
-  grating_coupler_elliptical5:
-    component: grating_coupler_elliptical
-    info:
-      polarization: te
-      wavelength: 1.554
+  grating_coupler_ellipti_da985c35_317500_0_A270:
+    component: gpdk.cells.grating_couplers.grating_coupler_elliptical
     settings:
       big_last_tooth: false
       cross_section: strip
@@ -104,11 +89,8 @@ instances:
       taper_angle: 40
       taper_length: 16.6
       wavelength: 1.554
-  grating_coupler_elliptical6:
-    component: grating_coupler_elliptical
-    info:
-      polarization: te
-      wavelength: 1.554
+  grating_coupler_ellipti_da985c35_63500_0_A270:
+    component: gpdk.cells.grating_couplers.grating_coupler_elliptical
     settings:
       big_last_tooth: false
       cross_section: strip
@@ -127,40 +109,34 @@ instances:
       wavelength: 1.554
 nets: []
 placements:
-  grating_coupler_elliptical:
-    mirror: false
+  grating_coupler_ellipti_da985c35_-190500_0_A270:
     rotation: 270
-    x: -190.5
+    x: 0.2
     y: 0
-  grating_coupler_elliptical2:
-    mirror: false
+  grating_coupler_ellipti_da985c35_-317500_0_A270:
     rotation: 270
-    x: -317.5
+    x: 0
     y: 0
-  grating_coupler_elliptical3:
-    mirror: false
+  grating_coupler_ellipti_da985c35_-63500_0_A270:
     rotation: 270
-    x: -63.5
+    x: 0.4
     y: 0
-  grating_coupler_elliptical4:
-    mirror: false
+  grating_coupler_ellipti_da985c35_190500_0_A270:
     rotation: 270
-    x: 190.5
+    x: 0.8
     y: 0
-  grating_coupler_elliptical5:
-    mirror: false
+  grating_coupler_ellipti_da985c35_317500_0_A270:
     rotation: 270
-    x: 317.5
+    x: 1
     y: 0
-  grating_coupler_elliptical6:
-    mirror: false
+  grating_coupler_ellipti_da985c35_63500_0_A270:
     rotation: 270
-    x: 63.5
+    x: 0.6
     y: 0
 ports:
-  o0: grating_coupler_elliptical2,o1
-  o1: grating_coupler_elliptical,o1
-  o2: grating_coupler_elliptical3,o1
-  o3: grating_coupler_elliptical6,o1
-  o4: grating_coupler_elliptical4,o1
-  o5: grating_coupler_elliptical5,o1
+  o0: grating_coupler_ellipti_da985c35_-317500_0_A270,o1
+  o1: grating_coupler_ellipti_da985c35_-190500_0_A270,o1
+  o2: grating_coupler_ellipti_da985c35_-63500_0_A270,o1
+  o3: grating_coupler_ellipti_da985c35_63500_0_A270,o1
+  o4: grating_coupler_ellipti_da985c35_190500_0_A270,o1
+  o5: grating_coupler_ellipti_da985c35_317500_0_A270,o1

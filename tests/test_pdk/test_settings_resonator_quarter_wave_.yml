@@ -1,21 +1,12 @@
-info:
-  frequency_estimate: 30
-  gap: 6
-  length: 2500
-  resonator_type: quarter_wave
-  width: 10
-name: resonator_quarter_wave_L2500_W10_G6_SSL50_CG5_CL100_LM1_57f58e11
+info: {}
+name: resonator_quarter_wave__03372f1e
 settings:
-  coupling_gap: 5
-  coupling_length: 100
-  gap: 6
-  layer_gap:
-  - 2
-  - 0
-  layer_metal:
-  - 1
-  - 0
-  length: 2500
+  coupling_gap: 5.0
+  coupling_length: 100.0
+  gap: 6.0
+  layer_gap: SLAB150
+  layer_metal: WG
+  length: 2500.0
   port_type: electrical
-  short_stub_length: 50
-  width: 10
+  short_stub_length: 50.0
+  width: 10.0

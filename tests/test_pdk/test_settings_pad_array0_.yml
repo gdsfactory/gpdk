@@ -1,12 +1,11 @@
 info: {}
-name: pad_array0_Ppad_C1_R3_CP150_RP150_PO0_SNone_LMTOP_CPFal_657dd119
+name: pad_array0_C1_R3_CP150__9aa25de2
 settings:
-  auto_rename_ports: false
-  centered_ports: false
-  column_pitch: 150
+  column_pitch: 150.0
   columns: 1
   layer: MTOP
-  pad: pad
-  port_orientation: 0
-  row_pitch: 150
+  row_pitch: 150.0
   rows: 3
+  size:
+  - 100.0
+  - 100.0

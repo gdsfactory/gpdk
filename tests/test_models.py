@@ -15,10 +15,69 @@ def test_get_models_returns_callables():
     assert all(callable(m) for m in models.values())
 
 
-def test_models_are_registered_on_the_pdk():
-    """The PDK exposes the models."""
-    assert gpdk.PDK.models
-    assert set(gpdk.PDK.models) == set(gpdk.models.get_models())
+def test_models_are_declared_with_gf_model():
+    """Every model of gpdk_py_models is declared once, by name, with ``@gf.model``.
+
+    gdsfactory 10 has no ``Pdk.models``; ``gf.models()`` lists the declarations.
+    """
+    from gpdk.models import declarations
+
+    declared = declarations.declarations()
+    assert declared
+    assert {d.name for d in declared} == {
+        f"{declarations.PREFIX}{name}" for name in gpdk_py_models.get_models()
+    }
+    assert set(declarations.MODELS) == set(gpdk_py_models.get_models())
+    assert all(d.engine == declarations.ENGINE for d in declared)
+
+
+def test_model_cell_links_name_existing_cells():
+    """A model links to the GPDK cell of the same name, and only to cells that exist."""
+    from gpdk.models import declarations
+
+    linked = {
+        d.name.removeprefix(declarations.PREFIX): d.cells
+        for d in declarations.declarations()
+        if d.cells
+    }
+    # the cells with a model of their own name (see gpdk._schematic for the SAX links)
+    assert {
+        "straight",
+        "bend_euler",
+        "bend_s",
+        "coupler",
+        "coupler_ring",
+        "crossing",
+        "mmi1x2",
+        "mmi2x2",
+        "taper",
+        "taper_strip_to_ridge",
+        "grating_coupler_elliptical",
+        "grating_coupler_rectangular",
+        "wire_corner",
+        "straight_heater_metal_undercut",
+    } <= set(linked)
+    for name, cells in linked.items():
+        assert cells == (f"{gpdk.PDK.cells[name].__module__}.{name}",), name
+        # PDK.cells is keyed by leaf name; the link is the qualified name
+        assert cells[0].rsplit(".", 1)[-1] in gpdk.PDK.cells, name
+
+
+def test_declared_model_matches_the_direct_model():
+    """A declared wrapper has the signature of its model and returns its S-dict."""
+    import inspect
+
+    from gpdk.models import declarations
+
+    for name in ("straight", "coupler", "mmi1x2"):
+        direct = gpdk_py_models.get_models()[name]
+        wrapped = declarations.MODELS[name]
+        assert inspect.signature(wrapped) == inspect.signature(direct)
+        s_direct = direct(wl=1.55)
+        s_wrapped = wrapped(wl=1.55)
+        assert set(s_wrapped) == set(s_direct)
+        for key, value in s_direct.items():
+            np.testing.assert_array_equal(s_wrapped[key], value)
 
 
 def test_straight_model_returns_an_sdict():

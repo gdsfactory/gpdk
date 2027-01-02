@@ -6,26 +6,35 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    photodiode_schematic,
-)
 
-
-@gf.cell(tags=["detectors"], schematic_function=photodiode_schematic)
+@gf.cell
 def ge_detector_straight_si_contacts(
     length: float = 40.0,
-    cross_section: CrossSectionSpec = "pn_ge_detector_si_contacts",
-    via_stack: ComponentSpec = "via_stack_slab_m3",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "pn_ge_detector_si_contacts",
+    via_stack: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via_stack_slab_m3",
     via_stack_width: float = 10.0,
     via_stack_spacing: float = 5.0,
     via_stack_offset: float = 0.0,
     taper_length: float = 20.0,
     taper_width: float = 0.8,
-    taper_cros_section: CrossSectionSpec = "strip",
+    taper_cros_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Returns a straight Ge on Si detector with silicon contacts.
 
@@ -46,6 +55,12 @@ def ge_detector_straight_si_contacts(
         taper_length: length of the taper.
         taper_width: width of the taper.
         taper_cros_section: cross_section of the taper.
+
+    Notes:
+        A straight Ge-on-Si detector with silicon contacts (gdsfactory9's
+        `ge_detector_straight_si_contacts`): a `straight` on the
+        `pn_ge_detector_si_contacts` profile with a `taper` in from the west, and
+        a `via_stack` above and below (`top`/`bot` ports).
     """
     return _components.ge_detector_straight_si_contacts(
         length=length,

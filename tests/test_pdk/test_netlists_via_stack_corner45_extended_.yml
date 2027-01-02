@@ -1,9 +1,9 @@
+connections:
+  via_stack_S10_3_LM1_M2__7fb7fd5b_-1500_-6061_A270,e1: via_stack_corner45_W2p1_e0f0bc2c_0_0,e1
+  via_stack_S10_3_LM1_M2__7fb7fd5b_16061_11500,e1: via_stack_corner45_W2p1_e0f0bc2c_0_0,e2
 instances:
-  via_stack:
-    component: via_stack
-    info:
-      xsize: 10
-      ysize: 3
+  via_stack_S10_3_LM1_M2__7fb7fd5b_-1500_-6061_A270:
+    component: gpdk.cells.vias.via_stack
     settings:
       correct_size: false
       layer_offsets: null
@@ -16,7 +16,7 @@ instances:
       - 180
       - 90
       - 0
-      - -90
+      - 270
       size:
       - 10
       - 3
@@ -26,11 +26,8 @@ instances:
       - via1
       - via2
       - null
-  via_stack2:
-    component: via_stack
-    info:
-      xsize: 10
-      ysize: 3
+  via_stack_S10_3_LM1_M2__7fb7fd5b_16061_11500:
+    component: gpdk.cells.vias.via_stack
     settings:
       correct_size: false
       layer_offsets: null
@@ -43,7 +40,7 @@ instances:
       - 180
       - 90
       - 0
-      - -90
+      - 270
       size:
       - 10
       - 3
@@ -53,10 +50,8 @@ instances:
       - via1
       - via2
       - null
-  via_stack_corner45:
-    component: via_stack_corner45
-    info:
-      layer: MTOP
+  via_stack_corner45_W2p1_e0f0bc2c_0_0:
+    component: gpdk.cells.vias.via_stack_corner45
     settings:
       correct_size: false
       layer_offsets: null
@@ -69,26 +64,21 @@ instances:
       - via1
       - via2
       - null
-      width: 2.121
+      width: 2.12132034356
 nets:
-- p1: via_stack2,e1
-  p2: via_stack_corner45,e2
-- p1: via_stack,e1
-  p2: via_stack_corner45,e1
+- p1: via_stack_S10_3_LM1_M2__7fb7fd5b_-1500_-6061_A270,e1
+  p2: via_stack_corner45_W2p1_e0f0bc2c_0_0,e1
+- p1: via_stack_S10_3_LM1_M2__7fb7fd5b_16061_11500,e1
+  p2: via_stack_corner45_W2p1_e0f0bc2c_0_0,e2
 placements:
-  via_stack:
-    mirror: false
+  via_stack_S10_3_LM1_M2__7fb7fd5b_-1500_-6061_A270:
     rotation: 270
-    x: -1.5
-    y: -6.061
-  via_stack2:
-    mirror: false
-    rotation: 0
-    x: 16.061
-    y: 11.5
-  via_stack_corner45:
-    mirror: false
-    rotation: 0
     x: 0
     y: 0
+  via_stack_S10_3_LM1_M2__7fb7fd5b_16061_11500:
+    x: 0.2
+    y: 0.16
+  via_stack_corner45_W2p1_e0f0bc2c_0_0:
+    x: 0
+    y: 0.16
 ports: {}

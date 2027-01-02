@@ -4,28 +4,81 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  wheel-contents:
+    name: Check wheel contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv build --wheel --out-dir wheelhouse
+      - uses: doplaydo/pdk-ci-workflow-public/actions/check_wheel_contents@d3b1de9a88a307c79e6228b22764827a6c14e2ba
+
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uvx --python 3.12 pre-commit@4.7.0 run --all-files
+
   test:
-    uses: doplaydo/pdk-ci-workflow-public/.github/workflows/test_code.yml@main
-    secrets:
-      GFP_API_KEY: ${{ secrets.GFP_API_KEY }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked --python 3.12 --extra dev --extra klayout
+      - run: uv run --locked --no-sync pytest -q tests --cov=gpdk --cov-report=xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-xml
+          path: coverage.xml
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: difftest-report-test_code
+          path: test_diffs/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  test-no-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --python 3.12 --no-dev
+      - name: Build and export a cell with the core dependencies
+        run: |
+          uv run --locked --no-sync python -I - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+
+          import gpdk
+
+          assert gpdk.PDK.tech is gpdk.TECH
+          assert not gpdk.PDK.models
+          with TemporaryDirectory() as directory:
+              output = Path(directory) / "straight.gds"
+              gpdk.PDK.cells["straight"]().write_gds(output)
+              assert output.stat().st_size > 0
+          PY
+
   coverage:
     needs: test
     if: ${{ !cancelled() }}
-    permissions:
-      contents: read
     uses: doplaydo/pdk-ci-workflow-public/.github/workflows/test_coverage.yml@main
   model-checks:
     uses: doplaydo/pdk-ci-workflow-public/.github/workflows/model_regression.yml@main
     with:
       enforce-model-metadata: ${{ vars.ENFORCE_MODEL_METADATA == 'true' }}
-    secrets:
-      GFP_API_KEY: ${{ secrets.GFP_API_KEY }}
-  model-regression:
-    needs: [test, model-checks]
-    if: ${{ !cancelled() }}
-    permissions:
-      contents: read
-    uses: doplaydo/pdk-ci-workflow-public/.github/workflows/model_test_results.yml@main
-    with:
-      checks-result: ${{ needs.model-checks.result }}

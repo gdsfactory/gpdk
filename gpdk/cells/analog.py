@@ -6,20 +6,15 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
 from gdsfactory import components as _components
-from gdsfactory.components.analog.transformers import (
-    via3 as _default_via3,
-)
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    capacitor_schematic,
-    inductor_schematic,
-)
 
-
-@gf.cell(tags=["analog"], schematic_function=inductor_schematic)
+@gf.cell
 def inductor(
     width: float = 2.0,
     space: float = 2.1,
@@ -27,10 +22,10 @@ def inductor(
     resistance: float = 0.5777,
     inductance: float = 3.3303e-11,
     turns: int = 1,
-    layer_metal: LayerSpec = "M3",
-    layer_inductor: LayerSpec = "M1",
-    layer_metal_pin: LayerSpec = "WG_PIN",
-    layers_no_fill: LayerSpecs = ("DEVREC", "NO_TILE_SI"),
+    layer_metal: tuple[int, int] | str | LayerValue = "M3",
+    layer_inductor: tuple[int, int] | str | LayerValue = "M1",
+    layer_metal_pin: tuple[int, int] | str | LayerValue = "WG_PIN",
+    layers_no_fill: tuple[str, str] = ("DEVREC", "NO_TILE_SI"),
 ) -> gf.Component:
     r"""Create a 2-turn inductor.
 
@@ -48,6 +43,14 @@ def inductor(
 
     Returns:
         Component with inductor layout.
+
+    Notes:
+        A one-turn octagonal inductor of `diameter`: an octagon of `width`
+        metal open at the bottom, two leads down to ports `P1` and `P2`, an
+        inductor-marker octagon round it (also on the `layers_no_fill`,
+        `DEVREC` and `NO_TILE_SI` by default) and pin squares at the leads'
+        feet. `resistance`, `inductance` and `turns` are recorded as metadata.
+        The winding's ends are ports `o1` and `o2`.
     """
     return _components.inductor(
         width=width,
@@ -63,13 +66,13 @@ def inductor(
     )
 
 
-@gf.cell(tags=["analog"], schematic_function=capacitor_schematic)
+@gf.cell
 def interdigital_capacitor(
     fingers: int = 4,
-    finger_length: float | int = 20.0,
-    finger_gap: float | int = 2.0,
-    thickness: float | int = 5.0,
-    layer: LayerSpec = "M1",
+    finger_length: float = 20.0,
+    finger_gap: float = 2.0,
+    thickness: float = 5.0,
+    layer: tuple[int, int] | str | LayerValue = "M1",
 ) -> gf.Component:
     r"""Generate an interdigital capacitor component with ports on both ends.
 
@@ -96,6 +99,10 @@ def interdigital_capacitor(
     Returns:
         Component: A gdsfactory component with the interdigital capacitor geometry
         and two electrical ports ('e1' and 'e2') on opposing sides.
+
+    Notes:
+        Two combs of `fingers` interleaved fingers, ports `e1` west and `e2`
+        east.
     """
     return _components.interdigital_capacitor(
         fingers=fingers,
@@ -106,15 +113,15 @@ def interdigital_capacitor(
     )
 
 
-@gf.cell(tags=["analog"])
+@gf.cell
 def interdigitated_electrodes(
     n_fingers: int = 10,
     finger_width: float = 0.5,
     finger_length: float = 10.0,
     finger_gap: float = 0.5,
     bus_width: float = 2.0,
-    bus_length: float | None = None,
-    layer: LayerSpec = "MTOP",
+    bus_length: float | None = 0.0,
+    layer: tuple[int, int] | str | LayerValue = "MTOP",
     port_type: str = "electrical",
 ) -> gf.Component:
     r"""Interdigitated electrode pattern.
@@ -130,10 +137,14 @@ def interdigitated_electrodes(
         finger_length: Length of each finger in um.
         finger_gap: Gap between adjacent fingers (edge to edge) in um.
         bus_width: Width (height) of each bus bar in um.
-        bus_length: Length of each bus bar in um. Defaults to the total width
-            needed to accommodate all fingers.
+        bus_length: Length of each bus bar in um. Defaults to the total width needed to accommodate all fingers.
         layer: Layer specification for all geometry.
         port_type: Port type for electrical ports at bus bar ends.
+
+    Notes:
+        Two bus bars with `n_fingers` fingers reaching alternately from each,
+        centred on the origin; a port at each end of each bus. `bus_length` 0
+        means just longer than the fingers' span.
     """
     return _components.interdigitated_electrodes(
         n_fingers=n_fingers,
@@ -147,7 +158,7 @@ def interdigitated_electrodes(
     )
 
 
-@gf.cell(tags=["analog"])
+@gf.cell
 def stacked_transformer(
     d_out: float = 150.0,
     N1: int = 3,
@@ -157,21 +168,29 @@ def stacked_transformer(
     spacing: float = 2.0,
     center_tap_primary: bool = False,
     center_tap_secondary: bool = False,
-    via_extent: float | None = None,
-    port_spacing: float | None = None,
-    via_primary: ComponentSpec = _default_via3,
-    via_secondary: ComponentSpec = "via1",
+    via_extent: float | None = 0.0,
+    port_spacing: float | None = 0.0,
+    via_primary: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via3",
+    via_secondary: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via1",
     resistance: float = 0.5777,
     inductance: float = 3.3303e-11,
     add_pgs: bool = False,
     pgs_diameter: float = 180.0,
     pgs_width: float = 4.0,
     pgs_spacing: float = 2.0,
-    layer_winding_primary: LayerSpec | None = None,
-    layer_crossing_primary: LayerSpec = "M3",
-    layer_winding_secondary: LayerSpec = "M2",
-    layer_crossing_secondary: LayerSpec = "M1",
-    layers_pgs: LayerSpecs = (),
+    layer_winding_primary: tuple[int, int] | str | LayerValue = "M4",
+    layer_crossing_primary: tuple[int, int] | str | LayerValue = "M3",
+    layer_winding_secondary: tuple[int, int] | str | LayerValue = "M2",
+    layer_crossing_secondary: tuple[int, int] | str | LayerValue = "M1",
+    layers_pgs: collections.abc.Sequence[tuple[int, int] | str | LayerValue] = (),
 ) -> gf.Component:
     r"""Stacked transformer.
 
@@ -182,7 +201,7 @@ def stacked_transformer(
     mirrored to sit on the opposite side of d_out so the two windings
     stack vertically over the same footprint.
 
-    LAYER STACK: this gdsfactory generic PDK only has 3 real metals
+    LAYER STACK: this gdsfactory9 generic PDK only has 3 real metals
     (M1/M2/M3). A fully isolated stacked transformer needs 4 independent
     metals (primary winding, primary crossing, secondary winding,
     secondary crossing), so the defaults here use an EXTRA, non-native
@@ -215,23 +234,15 @@ def stacked_transformer(
         sides: Number of polygon sides per full turn (8 = octagonal).
         width: Metal trace width in micrometers.
         spacing: Gap between adjacent turns in micrometers.
-        center_tap_primary: When True, add a center-tap bridge and CT_P
-            port to the primary winding.
-        center_tap_secondary: When True, add a center-tap bridge and CT_S
-            port to the secondary winding.
-        via_extent: Length crossing routes extend past their crossing box,
-            and the box size used to size the crossing/centertap via
-            arrays, for both halves. If None, it's derived independently
-            for each half from that half's own via geometry (same
-            derivation spiral_inductor/symmetric_inductor use).
-        port_spacing: Horizontal spacing of both differential port pairs.
-            Defaults to spacing.
+        center_tap_primary: When True, add a center-tap bridge and CT_P port to the primary winding.
+        center_tap_secondary: When True, add a center-tap bridge and CT_S port to the secondary winding.
+        via_extent: Length crossing routes extend past their crossing box, and the box size used to size the crossing/centertap via arrays, for both halves. If None, it's derived independently for each half from that half's own via geometry (same derivation spiral_inductor/symmetric_inductor use).
+        port_spacing: Horizontal spacing of both differential port pairs. Defaults to spacing.
         via_primary: via ComponentSpec connecting layer_winding_primary <-> layer_crossing_primary.
         via_secondary: via ComponentSpec connecting layer_winding_secondary <-> layer_crossing_secondary.
         resistance: Series resistance in ohms, stored as metadata only.
         inductance: Inductance in henries, stored as metadata only.
-        add_pgs: When True, add a patterned ground shield on layers_pgs.
-            See the layer-stack caveat above before enabling this.
+        add_pgs: When True, add a patterned ground shield on layers_pgs. See the layer-stack caveat above before enabling this.
         pgs_diameter: Bounding size D of the ground shield square, in micrometers.
         pgs_width: Strip width w of each ground shield finger, in micrometers.
         pgs_spacing: Gap s between adjacent ground shield fingers, in micrometers.
@@ -247,6 +258,13 @@ def stacked_transformer(
           S+ / S-    ->  secondary differential terminals (layer_winding_secondary)
           CT_P       ->  present if center_tap_primary=True
           CT_S       ->  present if center_tap_secondary=True
+
+    Notes:
+        A stacked transformer: two windings over the same footprint, the primary
+        on `layer_winding_primary` (M4 by default) and the secondary on
+        `layer_winding_secondary`, each with its crossings on the next layer down
+        and a via array at every crossing. Ports `P+`/`P-` and `S+`/`S-`, plus
+        `CT_P`/`CT_S` when a centre tap is asked for.
     """
     return _components.stacked_transformer(
         d_out=d_out,
@@ -275,7 +293,7 @@ def stacked_transformer(
     )
 
 
-@gf.cell(tags=["analog"])
+@gf.cell
 def symmetric_transformer(
     d_out: float = 150.0,
     N1: int = 2,
@@ -285,18 +303,22 @@ def symmetric_transformer(
     spacing: float = 2.0,
     center_tap_primary: bool = False,
     center_tap_secondary: bool = False,
-    via_extent: float | None = None,
-    port_spacing: float | None = None,
-    via: ComponentSpec = "via2",
+    via_extent: float | None = 0.0,
+    port_spacing: float | None = 0.0,
     resistance: float = 0.5777,
     inductance: float = 3.3303e-11,
     add_pgs: bool = False,
     pgs_diameter: float = 180.0,
     pgs_width: float = 4.0,
     pgs_spacing: float = 2.0,
-    layer_winding: LayerSpec = "M3",
-    layer_underpass: LayerSpec = "M2",
-    layers_pgs: LayerSpecs = ("M1",),
+    layer_winding: tuple[int, int] | str | LayerValue = "M3",
+    layer_underpass: tuple[int, int] | str | LayerValue = "M2",
+    layers_pgs: collections.abc.Sequence[tuple[int, int] | str | LayerValue] = ("M1",),
+    via: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via2",
 ) -> gf.Component:
     r"""Symmetric (interleaved) transformer.
 
@@ -310,21 +332,13 @@ def symmetric_transformer(
         d_out: Outer diameter of the winding structure, in micrometers.
         N1: Number of turns in the primary winding.
         N2: Number of turns in the secondary winding.
-        sides: Number of polygon sides per full turn (8 = octagonal).
-            Must be a multiple of 4 (quadrant angle lists use sides // 4).
+        sides: Number of polygon sides per full turn (8 = octagonal). Must be a multiple of 4 (quadrant angle lists use sides // 4).
         width: Metal trace width in micrometers.
         spacing: Gap between adjacent turns in micrometers.
-        center_tap_primary: When True, add a center-tap bridge (and CT1 or
-            CT2 port, depending on parity) for the primary winding.
-        center_tap_secondary: When True, add a center-tap bridge (and CT1
-            or CT2 port, depending on parity) for the secondary winding.
-        via_extent: Length crossing/bridge routes extend past their
-            crossing box on layer_underpass, and the box size used to size
-            the crossing/centertap via arrays. If None, it's derived from
-            the chosen via's own geometry the same way spiral_inductor and
-            symmetric_inductor derive their "extend" value.
+        center_tap_primary: When True, add a center-tap bridge (and CT1 or CT2 port, depending on parity) for the primary winding.
+        center_tap_secondary: When True, add a center-tap bridge (and CT1 or CT2 port, depending on parity) for the secondary winding.
+        via_extent: Length crossing/bridge routes extend past their crossing box on layer_underpass, and the box size used to size the crossing/centertap via arrays. If None, it's derived from the chosen via's own geometry the same way spiral_inductor and symmetric_inductor derive their "extend" value.
         port_spacing: Horizontal spacing of the differential port pairs.
-        via: via ComponentSpec connecting winding <-> crossing/centertap.
         resistance: Series resistance in ohms, stored as metadata only.
         inductance: Inductance in henries, stored as metadata only.
         add_pgs: When True, add a patterned ground shield on layers_pgs.
@@ -333,8 +347,8 @@ def symmetric_transformer(
         pgs_spacing: Gap s between adjacent ground shield fingers, in micrometers.
         layer_winding: Metal layer for the main winding (top metal).
         layer_underpass: Metal layer for crossings and center-tap bridges (one layer below layer_winding).
-        layers_pgs: Layers on which the patterned ground shield is drawn,
-            kept separate from both layer_winding and layer_underpass
+        layers_pgs: Layers on which the patterned ground shield is drawn, kept separate from both layer_winding and layer_underpass
+        via: via ComponentSpec connecting winding <-> crossing/centertap.
 
     Returns:
         Component with 4-6 ports:
@@ -342,6 +356,16 @@ def symmetric_transformer(
           P2+ / P2-  ->  secondary differential terminals (top, layer_winding)
           CT1        ->  present if a center tap lands on the bottom side
           CT2        ->  present if a center tap lands on the top side
+
+    Notes:
+        A symmetric (interleaved) transformer: two windings (primary `N1` turns,
+        secondary `N2`) sharing one octagonal spiral, alternating turn by turn.
+        A turn boundary that jumps between quadrants is routed on
+        `layer_underpass`; the top/bottom/left/right quadrant segments are bridged
+        directly on `layer_winding`. Ports `P1+`/`P1-` (primary, bottom) and
+        `P2+`/`P2-` (secondary, top), plus `CT1`/`CT2` when a centre tap lands on
+        the bottom or top side; vias connect the winding to the crossings (the
+        `via` is gdsfactory9's `via2`).
     """
     return _components.symmetric_transformer(
         d_out=d_out,
@@ -354,7 +378,6 @@ def symmetric_transformer(
         center_tap_secondary=center_tap_secondary,
         via_extent=via_extent,
         port_spacing=port_spacing,
-        via=via,
         resistance=resistance,
         inductance=inductance,
         add_pgs=add_pgs,
@@ -364,6 +387,57 @@ def symmetric_transformer(
         layer_winding=layer_winding,
         layer_underpass=layer_underpass,
         layers_pgs=layers_pgs,
+        via=via,
+    )
+
+
+@gf.cell
+def transformer_concentric_secondary(
+    width: float = 3.0,
+    space: float = 3.1,
+    diameter: float = 50.0,
+    layer_metal: tuple[int, int] | str | LayerValue = "M2",
+    layer_jumper: tuple[int, int] | str | LayerValue = "M1",
+    via_size: float = 3.0,
+    via: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "via1",
+) -> gf.Component:
+    r"""Single-turn octagonal coil, the secondary of transformer_concentric.
+
+    The two leads jump to a lower metal (layer_jumper) right where
+    they meet the coil body, so the leads can be routed straight out
+    past an outer coil without shorting it.
+
+    Args:
+        width: Metal trace width in micrometers.
+        space: Space between the coil and the leads/gap, in micrometers.
+        diameter: Coil diameter in micrometers.
+        layer_metal: Layer for the coil body.
+        layer_jumper: Layer for the two leads (must be via-connectable to layer_metal).
+        via_size: Side length of the square via_stack junction pad, in micrometers. via_stack() requires this to be large enough to enclose at least one via square with its enclosure margin — too small raises a ValueError from via_stack() itself.
+        via: via ComponentSpec connecting layer_jumper <-> layer_metal.
+
+    Returns:
+        Component with ports P1, P2 on layer_jumper.
+
+    Notes:
+        A one-turn octagonal coil of `diameter`, the `transformer_concentric`
+        secondary: its two leads dropped to `layer_jumper` at the coil's bottom gap
+        and joined to the coil by a `via_stack`, so they pass under an outer coil.
+        Ports `e1`/`e2` are the coil's ends on `layer_metal`, `P1`/`P2` the leads'
+        feet on `layer_jumper`.
+    """
+    return _components.transformer_concentric_secondary(
+        width=width,
+        space=space,
+        diameter=diameter,
+        layer_metal=layer_metal,
+        layer_jumper=layer_jumper,
+        via_size=via_size,
+        via=via,
     )
 
 
@@ -382,6 +456,10 @@ def via3(
         size: (width, height) of the via square, in um.
         enclosure: metal enclosure around the via, in um.
         pitch: via array pitch, in um.
+
+    Notes:
+        A via on `VIA3` (M3 to M4), centred on the origin, recording its size,
+        `enclosure` and `pitch` in `info` for `stacked_transformer`'s via arrays.
     """
     return _components.via3(
         size=size,
@@ -396,5 +474,6 @@ __all__ = [
     "interdigitated_electrodes",
     "stacked_transformer",
     "symmetric_transformer",
+    "transformer_concentric_secondary",
     "via3",
 ]

@@ -1,7 +1,7 @@
 info: {}
-name: taper_meander_XTNone_WTNone_ML1000_SF3_MS0p5_LWG
+name: taper_meander_XTNone_WT_e4a9a270
 settings:
   layer: WG
-  meander_length: 1000
+  meander_length: 1000.0
   min_spacing: 0.5
-  spacing_factor: 3
+  spacing_factor: 3.0

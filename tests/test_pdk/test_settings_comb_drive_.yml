@@ -1,15 +1,15 @@
 info: {}
-name: comb_drive_FW0p5_FL10_FG0p5_NF20_FO5_SW5_SL30_SW0p5_SL2_419f6736
+name: comb_drive_FW0p5_FL10_F_c329115b
 settings:
-  anchor_size: 10
+  anchor_size: 10.0
   finger_gap: 0.5
-  finger_length: 10
-  finger_overlap: 5
+  finger_length: 10.0
+  finger_overlap: 5.0
   finger_width: 0.5
   layer: WG
   n_fingers: 20
   n_spring_folds: 4
-  shuttle_length: 30
-  shuttle_width: 5
-  spring_length: 20
+  shuttle_length: 30.0
+  shuttle_width: 5.0
+  spring_length: 20.0
   spring_width: 0.5

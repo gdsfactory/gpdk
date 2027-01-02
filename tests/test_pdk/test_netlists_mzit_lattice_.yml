@@ -1,7 +1,6 @@
 instances:
-  mzit:
-    component: mzit
-    info: {}
+  mzit_W0p5_W0p45_W0p55_D_0f01e398_0_0:
+    component: gpdk.cells.mzis.mzit
     settings:
       bend90: bend_euler
       coupler1: coupler
@@ -22,13 +21,11 @@ instances:
       w2: 0.55
 nets: []
 placements:
-  mzit:
-    mirror: false
-    rotation: 0
+  mzit_W0p5_W0p45_W0p55_D_0f01e398_0_0:
     x: 0
     y: 0
 ports:
-  o1: mzit,o1
-  o2: mzit,o2
-  o3: mzit,o3
-  o4: mzit,o4
+  o1: mzit_W0p5_W0p45_W0p55_D_0f01e398_0_0,o1
+  o2: mzit_W0p5_W0p45_W0p55_D_0f01e398_0_0,o2
+  o3: mzit_W0p5_W0p45_W0p55_D_0f01e398_0_0,o3
+  o4: mzit_W0p5_W0p45_W0p55_D_0f01e398_0_0,o4

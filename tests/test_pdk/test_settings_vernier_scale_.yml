@@ -1,13 +1,11 @@
 info: {}
-name: vernier_scale_ND10_PM10_PV9p8_MW1_MHM20_MHV15_LMWG_LV2_0
+name: vernier_scale_ND10_PM10_66a2681e
 settings:
   layer_main: WG
-  layer_vernier:
-  - 2
-  - 0
-  mark_height_main: 20
-  mark_height_vernier: 15
-  mark_width: 1
+  layer_vernier: SLAB150
+  mark_height_main: 20.0
+  mark_height_vernier: 15.0
+  mark_width: 1.0
   n_divisions: 10
-  pitch_main: 10
+  pitch_main: 10.0
   pitch_vernier: 9.8

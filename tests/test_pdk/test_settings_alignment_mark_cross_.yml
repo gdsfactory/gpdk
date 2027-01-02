@@ -1,6 +1,7 @@
 info: {}
-name: alignment_mark_cross_AW2_AL20_LWG_PTNone
+name: alignment_mark_cross_AW_23d1d6dc
 settings:
-  arm_length: 20
-  arm_width: 2
+  arm_length: 20.0
+  arm_width: 2.0
   layer: WG
+  port_type: ''

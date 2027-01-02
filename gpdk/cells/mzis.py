@@ -6,47 +6,85 @@ Run ``make cells-regen`` to regenerate, ``make cells-check`` to verify.
 
 from __future__ import annotations
 
+import collections.abc
+import functools
+
 import gdsfactory as gf
+import gdsfactory.component_functions.mzis.mzi_pads_center
 from gdsfactory import components as _components
-from gdsfactory.components.mzis.mzit import (
-    mzit as _default_mzit,
-)
 from gdsfactory.typings import *  # noqa: F403
 
-from gpdk.cells._schematic import (
-    ckt_schematic,
-    mzi_2x2_schematic,
-)
 
-
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzi(
     delta_length: float = 10.0,
     length_y: float = 2.0,
     length_x: float | None = 0.1,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    straight_y: ComponentSpec | None = None,
-    straight_x_top: ComponentSpec | None = None,
-    straight_x_bot: ComponentSpec | None = None,
-    splitter: ComponentSpec = "mmi1x2",
-    combiner: ComponentSpec | None = None,
+    splitter: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi1x2",
+    combiner: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
     with_splitter: bool = True,
     port_e1_splitter: str = "o2",
     port_e0_splitter: str = "o3",
     port_e1_combiner: str = "o2",
     port_e0_combiner: str = "o3",
+    straight_x_top: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = None,
+    straight_x_bot: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = None,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_x_top: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    cross_section_x_bot: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection]
+    | None = None,
+    auto_rename_ports: bool = True,
+    bend: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    straight_y: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component
+    | None = None,
     port1: str = "o1",
     port2: str = "o2",
     nbends: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_x_top: CrossSectionSpec | None = None,
-    cross_section_x_bot: CrossSectionSpec | None = None,
     mirror_bot: bool = False,
-    add_optical_ports_arms: bool = False,
     min_length: float = 0.01,
-    auto_rename_ports: bool = True,
     auto_detect_port_names: bool = False,
+    add_optical_ports_arms: bool = False,
 ) -> gf.Component:
     r"""Mzi.
 
@@ -54,30 +92,29 @@ def mzi(
         delta_length: bottom arm vertical extra length.
         length_y: vertical length for both and top arms.
         length_x: horizontal length. None uses to the straight_x_bot/top defaults.
-        bend: 90 degrees bend library.
-        straight: straight function.
-        straight_y: straight for length_y and delta_length.
-        straight_x_top: top straight for length_x.
-        straight_x_bot: bottom straight for length_x.
         splitter: splitter function.
         combiner: combiner function.
+        straight: straight function.
         with_splitter: if False removes splitter.
         port_e1_splitter: east top splitter port.
         port_e0_splitter: east bot splitter port.
         port_e1_combiner: east top combiner port.
         port_e0_combiner: east bot combiner port.
-        port1: input port name.
-        port2: output port name.
-        nbends: from straight top/bot to combiner (at least 2).
+        straight_x_top: top straight for length_x.
+        straight_x_bot: bottom straight for length_x.
         cross_section: for routing (sxtop/sxbot to combiner).
         cross_section_x_top: optional top cross_section (defaults to cross_section).
         cross_section_x_bot: optional bottom cross_section (defaults to cross_section).
-        mirror_bot: if true, mirrors the bottom arm.
-        add_optical_ports_arms: add all other optical ports in the arms
-            with top\\_ and bot\\_ prefix.
-        min_length: minimum length for the straight.
         auto_rename_ports: if True, renames ports.
+        bend: 90 degrees bend library.
+        straight_y: straight for length_y and delta_length.
+        port1: input port name.
+        port2: output port name.
+        nbends: from straight top/bot to combiner (at least 2).
+        mirror_bot: if true, mirrors the bottom arm.
+        min_length: minimum length for the straight.
         auto_detect_port_names: whether to auto detect ports names. Ignores port_e* arguments if True.
+        add_optical_ports_arms: add all other optical ports in the arms with top\\_ and bot\\_ prefix.
 
     ```text
                        b2______b3
@@ -95,96 +132,64 @@ def mzi(
                      b6__sxbot__b7
                           Lx
     ```
+
+    Notes:
+        A Mach-Zehnder interferometer: `splitter` and `combiner` (the splitter
+        when empty) joined by two arms of 90-degree Euler bends and straights, the
+        lower arm `delta_length` longer (upper when negative). The combiner's
+        lower port is joined to that arm in the recorded circuit. `straight_x_top`/
+        `straight_x_bot` (a straight when empty) are the long top/bottom straights,
+        `length_x` below 0 uses their own length. gdsfactory9 takes the splitter,
+        combiner, bend and straights as specs; here they are resolved by name
+        through the demo's `get_component`.
     """
     return _components.mzi(
         delta_length=delta_length,
         length_y=length_y,
         length_x=length_x,
-        bend=bend,
-        straight=straight,
-        straight_y=straight_y,
-        straight_x_top=straight_x_top,
-        straight_x_bot=straight_x_bot,
         splitter=splitter,
         combiner=combiner,
+        straight=straight,
         with_splitter=with_splitter,
         port_e1_splitter=port_e1_splitter,
         port_e0_splitter=port_e0_splitter,
         port_e1_combiner=port_e1_combiner,
         port_e0_combiner=port_e0_combiner,
-        port1=port1,
-        port2=port2,
-        nbends=nbends,
+        straight_x_top=straight_x_top,
+        straight_x_bot=straight_x_bot,
         cross_section=cross_section,
         cross_section_x_top=cross_section_x_top,
         cross_section_x_bot=cross_section_x_bot,
-        mirror_bot=mirror_bot,
-        add_optical_ports_arms=add_optical_ports_arms,
-        min_length=min_length,
         auto_rename_ports=auto_rename_ports,
+        bend=bend,
+        straight_y=straight_y,
+        port1=port1,
+        port2=port2,
+        nbends=nbends,
+        mirror_bot=mirror_bot,
+        min_length=min_length,
         auto_detect_port_names=auto_detect_port_names,
+        add_optical_ports_arms=add_optical_ports_arms,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzi1x2(
     delta_length: float = 10.0,
     length_y: float = 2.0,
-    length_x: float | None = 0.1,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    straight_y: ComponentSpec | None = None,
-    straight_x_top: ComponentSpec | None = None,
-    straight_x_bot: ComponentSpec | None = None,
-    splitter: ComponentSpec = "mmi1x2",
-    combiner: ComponentSpec | None = "mmi1x2",
-    with_splitter: bool = True,
-    port_e1_splitter: str = "o2",
-    port_e0_splitter: str = "o3",
-    port_e1_combiner: str = "o2",
-    port_e0_combiner: str = "o3",
-    port1: str = "o1",
-    port2: str = "o2",
-    nbends: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_x_top: CrossSectionSpec | None = None,
-    cross_section_x_bot: CrossSectionSpec | None = None,
-    mirror_bot: bool = False,
-    add_optical_ports_arms: bool = False,
-    min_length: float = 0.01,
-    auto_rename_ports: bool = True,
-    auto_detect_port_names: bool = False,
+    length_x: float = 0.1,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Mzi.
+    r"""A `mzi` with the 1x2 MMI as both splitter and combiner.
 
     Args:
         delta_length: bottom arm vertical extra length.
         length_y: vertical length for both and top arms.
         length_x: horizontal length. None uses to the straight_x_bot/top defaults.
-        bend: 90 degrees bend library.
-        straight: straight function.
-        straight_y: straight for length_y and delta_length.
-        straight_x_top: top straight for length_x.
-        straight_x_bot: bottom straight for length_x.
-        splitter: splitter function.
-        combiner: combiner function.
-        with_splitter: if False removes splitter.
-        port_e1_splitter: east top splitter port.
-        port_e0_splitter: east bot splitter port.
-        port_e1_combiner: east top combiner port.
-        port_e0_combiner: east bot combiner port.
-        port1: input port name.
-        port2: output port name.
-        nbends: from straight top/bot to combiner (at least 2).
         cross_section: for routing (sxtop/sxbot to combiner).
-        cross_section_x_top: optional top cross_section (defaults to cross_section).
-        cross_section_x_bot: optional bottom cross_section (defaults to cross_section).
-        mirror_bot: if true, mirrors the bottom arm.
-        add_optical_ports_arms: add all other optical ports in the arms
-            with top\\_ and bot\\_ prefix.
-        min_length: minimum length for the straight.
-        auto_rename_ports: if True, renames ports.
-        auto_detect_port_names: whether to auto detect ports names. Ignores port_e* arguments if True.
 
     ```text
                        b2______b3
@@ -207,91 +212,27 @@ def mzi1x2(
         delta_length=delta_length,
         length_y=length_y,
         length_x=length_x,
-        bend=bend,
-        straight=straight,
-        straight_y=straight_y,
-        straight_x_top=straight_x_top,
-        straight_x_bot=straight_x_bot,
-        splitter=splitter,
-        combiner=combiner,
-        with_splitter=with_splitter,
-        port_e1_splitter=port_e1_splitter,
-        port_e0_splitter=port_e0_splitter,
-        port_e1_combiner=port_e1_combiner,
-        port_e0_combiner=port_e0_combiner,
-        port1=port1,
-        port2=port2,
-        nbends=nbends,
         cross_section=cross_section,
-        cross_section_x_top=cross_section_x_top,
-        cross_section_x_bot=cross_section_x_bot,
-        mirror_bot=mirror_bot,
-        add_optical_ports_arms=add_optical_ports_arms,
-        min_length=min_length,
-        auto_rename_ports=auto_rename_ports,
-        auto_detect_port_names=auto_detect_port_names,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzi1x2_2x2(
     delta_length: float = 10.0,
     length_y: float = 2.0,
-    length_x: float | None = 0.1,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    straight_y: ComponentSpec | None = None,
-    straight_x_top: ComponentSpec | None = None,
-    straight_x_bot: ComponentSpec | None = None,
-    splitter: ComponentSpec = "mmi1x2",
-    combiner: ComponentSpec | None = "mmi2x2",
-    with_splitter: bool = True,
-    port_e1_splitter: str = "o2",
-    port_e0_splitter: str = "o3",
-    port_e1_combiner: str = "o3",
-    port_e0_combiner: str = "o4",
-    port1: str = "o1",
-    port2: str = "o2",
-    nbends: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_x_top: CrossSectionSpec | None = None,
-    cross_section_x_bot: CrossSectionSpec | None = None,
-    mirror_bot: bool = False,
-    add_optical_ports_arms: bool = False,
-    min_length: float = 0.01,
-    auto_rename_ports: bool = True,
-    auto_detect_port_names: bool = False,
+    length_x: float = 0.1,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Mzi.
+    r"""A `mzi` with an `mmi1x2` splitter and an `mmi2x2` combiner (gdsfactory9's alias).
 
     Args:
         delta_length: bottom arm vertical extra length.
         length_y: vertical length for both and top arms.
         length_x: horizontal length. None uses to the straight_x_bot/top defaults.
-        bend: 90 degrees bend library.
-        straight: straight function.
-        straight_y: straight for length_y and delta_length.
-        straight_x_top: top straight for length_x.
-        straight_x_bot: bottom straight for length_x.
-        splitter: splitter function.
-        combiner: combiner function.
-        with_splitter: if False removes splitter.
-        port_e1_splitter: east top splitter port.
-        port_e0_splitter: east bot splitter port.
-        port_e1_combiner: east top combiner port.
-        port_e0_combiner: east bot combiner port.
-        port1: input port name.
-        port2: output port name.
-        nbends: from straight top/bot to combiner (at least 2).
         cross_section: for routing (sxtop/sxbot to combiner).
-        cross_section_x_top: optional top cross_section (defaults to cross_section).
-        cross_section_x_bot: optional bottom cross_section (defaults to cross_section).
-        mirror_bot: if true, mirrors the bottom arm.
-        add_optical_ports_arms: add all other optical ports in the arms
-            with top\\_ and bot\\_ prefix.
-        min_length: minimum length for the straight.
-        auto_rename_ports: if True, renames ports.
-        auto_detect_port_names: whether to auto detect ports names. Ignores port_e* arguments if True.
 
     ```text
                        b2______b3
@@ -314,91 +255,25 @@ def mzi1x2_2x2(
         delta_length=delta_length,
         length_y=length_y,
         length_x=length_x,
-        bend=bend,
-        straight=straight,
-        straight_y=straight_y,
-        straight_x_top=straight_x_top,
-        straight_x_bot=straight_x_bot,
-        splitter=splitter,
-        combiner=combiner,
-        with_splitter=with_splitter,
-        port_e1_splitter=port_e1_splitter,
-        port_e0_splitter=port_e0_splitter,
-        port_e1_combiner=port_e1_combiner,
-        port_e0_combiner=port_e0_combiner,
-        port1=port1,
-        port2=port2,
-        nbends=nbends,
         cross_section=cross_section,
-        cross_section_x_top=cross_section_x_top,
-        cross_section_x_bot=cross_section_x_bot,
-        mirror_bot=mirror_bot,
-        add_optical_ports_arms=add_optical_ports_arms,
-        min_length=min_length,
-        auto_rename_ports=auto_rename_ports,
-        auto_detect_port_names=auto_detect_port_names,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
-def mzi2x2_2x2(
-    delta_length: float = 10.0,
+@gf.cell
+def mzi1x2_2x2_heater(
+    delta_length: float = 0.0,
     length_y: float = 2.0,
-    length_x: float | None = None,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    straight_y: ComponentSpec | None = None,
-    straight_x_top: ComponentSpec | None = None,
-    straight_x_bot: ComponentSpec | None = None,
-    splitter: ComponentSpec = "mmi2x2",
-    combiner: ComponentSpec | None = "mmi2x2",
-    with_splitter: bool = True,
-    port_e1_splitter: str = "o3",
-    port_e0_splitter: str = "o4",
-    port_e1_combiner: str = "o3",
-    port_e0_combiner: str = "o4",
-    port1: str = "o1",
-    port2: str = "o2",
-    nbends: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_x_top: CrossSectionSpec | None = None,
-    cross_section_x_bot: CrossSectionSpec | None = None,
-    mirror_bot: bool = False,
-    add_optical_ports_arms: bool = False,
-    min_length: float = 0.01,
-    auto_rename_ports: bool = True,
-    auto_detect_port_names: bool = False,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Mzi.
+    r"""A `mzi` with an `mmi1x2` splitter, an `mmi2x2` combiner and a `straight_heater_metal` top arm (gdsfactory9's alias).
 
     Args:
         delta_length: bottom arm vertical extra length.
         length_y: vertical length for both and top arms.
-        length_x: horizontal length. None uses to the straight_x_bot/top defaults.
-        bend: 90 degrees bend library.
-        straight: straight function.
-        straight_y: straight for length_y and delta_length.
-        straight_x_top: top straight for length_x.
-        straight_x_bot: bottom straight for length_x.
-        splitter: splitter function.
-        combiner: combiner function.
-        with_splitter: if False removes splitter.
-        port_e1_splitter: east top splitter port.
-        port_e0_splitter: east bot splitter port.
-        port_e1_combiner: east top combiner port.
-        port_e0_combiner: east bot combiner port.
-        port1: input port name.
-        port2: output port name.
-        nbends: from straight top/bot to combiner (at least 2).
         cross_section: for routing (sxtop/sxbot to combiner).
-        cross_section_x_top: optional top cross_section (defaults to cross_section).
-        cross_section_x_bot: optional bottom cross_section (defaults to cross_section).
-        mirror_bot: if true, mirrors the bottom arm.
-        add_optical_ports_arms: add all other optical ports in the arms
-            with top\\_ and bot\\_ prefix.
-        min_length: minimum length for the straight.
-        auto_rename_ports: if True, renames ports.
-        auto_detect_port_names: whether to auto detect ports names. Ignores port_e* arguments if True.
 
     ```text
                        b2______b3
@@ -417,95 +292,93 @@ def mzi2x2_2x2(
                           Lx
     ```
     """
-    return _components.mzi2x2_2x2(
+    return _components.mzi1x2_2x2_heater(
         delta_length=delta_length,
         length_y=length_y,
-        length_x=length_x,
-        bend=bend,
-        straight=straight,
-        straight_y=straight_y,
-        straight_x_top=straight_x_top,
-        straight_x_bot=straight_x_bot,
-        splitter=splitter,
-        combiner=combiner,
-        with_splitter=with_splitter,
-        port_e1_splitter=port_e1_splitter,
-        port_e0_splitter=port_e0_splitter,
-        port_e1_combiner=port_e1_combiner,
-        port_e0_combiner=port_e0_combiner,
-        port1=port1,
-        port2=port2,
-        nbends=nbends,
         cross_section=cross_section,
-        cross_section_x_top=cross_section_x_top,
-        cross_section_x_bot=cross_section_x_bot,
-        mirror_bot=mirror_bot,
-        add_optical_ports_arms=add_optical_ports_arms,
-        min_length=min_length,
-        auto_rename_ports=auto_rename_ports,
-        auto_detect_port_names=auto_detect_port_names,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
+def mzi2x2_2x2(
+    delta_length: float = 10.0,
+    length_y: float = 2.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    splitter: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi2x2",
+    combiner: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi2x2",
+    with_splitter: bool = True,
+) -> gf.Component:
+    r"""A `mzi` with an `mmi2x2` splitter and combiner (gdsfactory9's alias).
+
+    Args:
+        delta_length: bottom arm vertical extra length.
+        length_y: vertical length for both and top arms.
+        cross_section: for routing (sxtop/sxbot to combiner).
+        splitter: splitter function.
+        combiner: combiner function.
+        with_splitter: if False removes splitter.
+
+    ```text
+                       b2______b3
+                      |  sxtop  |
+              straight_y        |
+                      |         |
+                      b1        b4
+            splitter==|         |==combiner
+                      b5        b8
+                      |         |
+              straight_y        |
+                      |         |
+        delta_length/2          |
+                      |         |
+                     b6__sxbot__b7
+                          Lx
+    ```
+
+    Notes:
+        gdsfactory9's alias is the generic `mzi` with these settings, so it still
+        takes `splitter`/`combiner`/`with_splitter`: a caller (the `mzi_lattice`s)
+        that has built its own MMI couplers passes them in and they override the
+        preset.
+    """
+    return _components.mzi2x2_2x2(
+        delta_length=delta_length,
+        length_y=length_y,
+        cross_section=cross_section,
+        splitter=splitter,
+        combiner=combiner,
+        with_splitter=with_splitter,
+    )
+
+
+@gf.cell
 def mzi2x2_2x2_phase_shifter(
     delta_length: float = 10.0,
     length_y: float = 2.0,
-    length_x: float | None = 200,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    straight_y: ComponentSpec | None = None,
-    straight_x_top: ComponentSpec | None = "straight_heater_metal",
-    straight_x_bot: ComponentSpec | None = None,
-    splitter: ComponentSpec = "mmi2x2",
-    combiner: ComponentSpec | None = "mmi2x2",
-    with_splitter: bool = True,
-    port_e1_splitter: str = "o3",
-    port_e0_splitter: str = "o4",
-    port_e1_combiner: str = "o3",
-    port_e0_combiner: str = "o4",
-    port1: str = "o1",
-    port2: str = "o2",
-    nbends: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_x_top: CrossSectionSpec | None = None,
-    cross_section_x_bot: CrossSectionSpec | None = None,
-    mirror_bot: bool = False,
-    add_optical_ports_arms: bool = False,
-    min_length: float = 0.01,
-    auto_rename_ports: bool = True,
-    auto_detect_port_names: bool = False,
+    length_x: float = 200.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Mzi.
+    r"""A `mzi` with `mmi2x2` splitter and combiner and a `straight_heater_metal` top arm (gdsfactory9's alias).
 
     Args:
         delta_length: bottom arm vertical extra length.
         length_y: vertical length for both and top arms.
         length_x: horizontal length. None uses to the straight_x_bot/top defaults.
-        bend: 90 degrees bend library.
-        straight: straight function.
-        straight_y: straight for length_y and delta_length.
-        straight_x_top: top straight for length_x.
-        straight_x_bot: bottom straight for length_x.
-        splitter: splitter function.
-        combiner: combiner function.
-        with_splitter: if False removes splitter.
-        port_e1_splitter: east top splitter port.
-        port_e0_splitter: east bot splitter port.
-        port_e1_combiner: east top combiner port.
-        port_e0_combiner: east bot combiner port.
-        port1: input port name.
-        port2: output port name.
-        nbends: from straight top/bot to combiner (at least 2).
         cross_section: for routing (sxtop/sxbot to combiner).
-        cross_section_x_top: optional top cross_section (defaults to cross_section).
-        cross_section_x_bot: optional bottom cross_section (defaults to cross_section).
-        mirror_bot: if true, mirrors the bottom arm.
-        add_optical_ports_arms: add all other optical ports in the arms
-            with top\\_ and bot\\_ prefix.
-        min_length: minimum length for the straight.
-        auto_rename_ports: if True, renames ports.
-        auto_detect_port_names: whether to auto detect ports names. Ignores port_e* arguments if True.
 
     ```text
                        b2______b3
@@ -528,91 +401,39 @@ def mzi2x2_2x2_phase_shifter(
         delta_length=delta_length,
         length_y=length_y,
         length_x=length_x,
-        bend=bend,
-        straight=straight,
-        straight_y=straight_y,
-        straight_x_top=straight_x_top,
-        straight_x_bot=straight_x_bot,
-        splitter=splitter,
-        combiner=combiner,
-        with_splitter=with_splitter,
-        port_e1_splitter=port_e1_splitter,
-        port_e0_splitter=port_e0_splitter,
-        port_e1_combiner=port_e1_combiner,
-        port_e0_combiner=port_e0_combiner,
-        port1=port1,
-        port2=port2,
-        nbends=nbends,
         cross_section=cross_section,
-        cross_section_x_top=cross_section_x_top,
-        cross_section_x_bot=cross_section_x_bot,
-        mirror_bot=mirror_bot,
-        add_optical_ports_arms=add_optical_ports_arms,
-        min_length=min_length,
-        auto_rename_ports=auto_rename_ports,
-        auto_detect_port_names=auto_detect_port_names,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzi_coupler(
     delta_length: float = 10.0,
     length_y: float = 2.0,
-    length_x: float | None = None,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    straight_y: ComponentSpec | None = None,
-    straight_x_top: ComponentSpec | None = None,
-    straight_x_bot: ComponentSpec | None = None,
-    splitter: ComponentSpec = "coupler",
-    combiner: ComponentSpec | None = "coupler",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    splitter: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler",
+    combiner: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler",
     with_splitter: bool = True,
-    port_e1_splitter: str = "o3",
-    port_e0_splitter: str = "o4",
-    port_e1_combiner: str = "o3",
-    port_e0_combiner: str = "o4",
-    port1: str = "o1",
-    port2: str = "o2",
-    nbends: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_x_top: CrossSectionSpec | None = None,
-    cross_section_x_bot: CrossSectionSpec | None = None,
-    mirror_bot: bool = False,
-    add_optical_ports_arms: bool = False,
-    min_length: float = 0.01,
-    auto_rename_ports: bool = True,
-    auto_detect_port_names: bool = False,
 ) -> gf.Component:
-    r"""Mzi.
+    r"""A `mzi` with a `coupler` as splitter and combiner (gdsfactory9's alias).
 
     Args:
         delta_length: bottom arm vertical extra length.
         length_y: vertical length for both and top arms.
-        length_x: horizontal length. None uses to the straight_x_bot/top defaults.
-        bend: 90 degrees bend library.
-        straight: straight function.
-        straight_y: straight for length_y and delta_length.
-        straight_x_top: top straight for length_x.
-        straight_x_bot: bottom straight for length_x.
+        cross_section: for routing (sxtop/sxbot to combiner).
         splitter: splitter function.
         combiner: combiner function.
         with_splitter: if False removes splitter.
-        port_e1_splitter: east top splitter port.
-        port_e0_splitter: east bot splitter port.
-        port_e1_combiner: east top combiner port.
-        port_e0_combiner: east bot combiner port.
-        port1: input port name.
-        port2: output port name.
-        nbends: from straight top/bot to combiner (at least 2).
-        cross_section: for routing (sxtop/sxbot to combiner).
-        cross_section_x_top: optional top cross_section (defaults to cross_section).
-        cross_section_x_bot: optional bottom cross_section (defaults to cross_section).
-        mirror_bot: if true, mirrors the bottom arm.
-        add_optical_ports_arms: add all other optical ports in the arms
-            with top\\_ and bot\\_ prefix.
-        min_length: minimum length for the straight.
-        auto_rename_ports: if True, renames ports.
-        auto_detect_port_names: whether to auto detect ports names. Ignores port_e* arguments if True.
 
     ```text
                        b2______b3
@@ -630,45 +451,33 @@ def mzi_coupler(
                      b6__sxbot__b7
                           Lx
     ```
+
+    Notes:
+        Like `mzi2x2_2x2`, gdsfactory9's alias is the generic `mzi` with these
+        settings, so `splitter`/`combiner`/`with_splitter` are still accepted and
+        override the preset.
     """
     return _components.mzi_coupler(
         delta_length=delta_length,
         length_y=length_y,
-        length_x=length_x,
-        bend=bend,
-        straight=straight,
-        straight_y=straight_y,
-        straight_x_top=straight_x_top,
-        straight_x_bot=straight_x_bot,
+        cross_section=cross_section,
         splitter=splitter,
         combiner=combiner,
         with_splitter=with_splitter,
-        port_e1_splitter=port_e1_splitter,
-        port_e0_splitter=port_e0_splitter,
-        port_e1_combiner=port_e1_combiner,
-        port_e0_combiner=port_e0_combiner,
-        port1=port1,
-        port2=port2,
-        nbends=nbends,
-        cross_section=cross_section,
-        cross_section_x_top=cross_section_x_top,
-        cross_section_x_bot=cross_section_x_bot,
-        mirror_bot=mirror_bot,
-        add_optical_ports_arms=add_optical_ports_arms,
-        min_length=min_length,
-        auto_rename_ports=auto_rename_ports,
-        auto_detect_port_names=auto_detect_port_names,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzi_lattice(
-    coupler_lengths: Sequence[float] = (10.0, 20.0),
-    coupler_gaps: Sequence[float] = (0.2, 0.3),
-    delta_lengths: Sequence[float] = (10.0,),
+    coupler_lengths: collections.abc.Sequence[float] = (10.0, 20.0),
+    coupler_gaps: collections.abc.Sequence[float] = (0.2, 0.3),
+    delta_lengths: collections.abc.Sequence[float] = (10.0,),
     mzi: str = "mzi_coupler",
-    splitter: str = "coupler",
-    **kwargs: Any,
+    splitter: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler",
 ) -> gf.Component:
     r"""Mzi lattice filter.
 
@@ -678,7 +487,6 @@ def mzi_lattice(
         delta_lengths: list of length differences.
         mzi: function for the mzi.
         splitter: splitter function.
-        kwargs: additional settings.
 
     Keyword Args:
         length_y: vertical length for both and top arms.
@@ -702,6 +510,12 @@ def mzi_lattice(
               |______|           |      |
                                  |______|
     ```
+
+    Notes:
+        A lattice of `mzi`s: `coupler_lengths`/`coupler_gaps` per `splitter`,
+        `delta_lengths` per stage. gdsfactory9's `mzi` spec is resolved and called with
+        its own arguments (gdsfactory9's alias names, e.g. `mzi_coupler`, are the
+        default).
     """
     return _components.mzi_lattice(
         coupler_lengths=coupler_lengths,
@@ -709,13 +523,12 @@ def mzi_lattice(
         delta_lengths=delta_lengths,
         mzi=mzi,
         splitter=splitter,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzi_lattice_mmi(
-    coupler_widths: tuple[float | None, float | None] = (None, None),
+    coupler_widths: tuple[float | None, float | None] = (0.0, 0.0),
     coupler_widths_tapers: tuple[float, ...] = (1.0, 1.0),
     coupler_lengths_tapers: tuple[float, ...] = (10.0, 10.0),
     coupler_lengths_mmis: tuple[float, ...] = (5.5, 5.5),
@@ -726,8 +539,11 @@ def mzi_lattice_mmi(
     cross_sections_mmis: tuple[str, ...] = ("strip", "strip"),
     delta_lengths: tuple[float, ...] = (10.0,),
     mzi: str = "mzi2x2_2x2",
-    splitter: str = "mmi2x2",
-    **kwargs: Any,
+    splitter: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mmi2x2",
 ) -> gf.Component:
     r"""Mzi lattice filter, with MMI couplers.
 
@@ -744,7 +560,6 @@ def mzi_lattice_mmi(
         delta_lengths: list of length differences.
         mzi: function for the mzi.
         splitter: splitter function.
-        kwargs: additional settings.
 
     Keyword Args:
         length_y: vertical length for both and top arms.
@@ -768,6 +583,15 @@ def mzi_lattice_mmi(
               |______|           |      |
                                  |______|
     ```
+
+    Notes:
+        A lattice of `mzi`s with MMI couplers: each coupler's `width`,
+        `width_taper`, `length_taper`, `length_mmi`, `width_mmi`, `gap_mmi`,
+        `taper`, `straight` and `cross_section` per position, and `delta_lengths`
+        per stage. gdsfactory9 takes the mzi and the splitter as specs; here both are
+        resolved through `get_component`, and gdsfactory9's `mzi` alias name
+        (`mzi2x2_2x2`) is the default. A coupler width of 0 means the
+        cross-section's.
     """
     return _components.mzi_lattice_mmi(
         coupler_widths=coupler_widths,
@@ -782,18 +606,33 @@ def mzi_lattice_mmi(
         delta_lengths=delta_lengths,
         mzi=mzi,
         splitter=splitter,
-        **kwargs,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=ckt_schematic)
+@gf.cell
 def mzi_pads_center(
-    ps_top: ComponentSpec = "straight_heater_metal",
-    ps_bot: ComponentSpec = "straight_heater_metal",
-    mzi: ComponentSpec = "mzi",
-    pad: ComponentSpec = "pad_small",
-    length_x: float = 500,
-    length_y: float = 40,
+    ps_top: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight_heater_metal",
+    ps_bot: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight_heater_metal",
+    mzi: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mzi",
+    pad: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "pad_small",
+    length_x: float = 500.0,
+    length_y: float = 40.0,
     mzi_sig_top: str | None = "top_r_e2",
     mzi_gnd_top: str | None = "top_l_e2",
     mzi_sig_bot: str | None = "bot_l_e2",
@@ -803,37 +642,45 @@ def mzi_pads_center(
     pad_gnd_bot: str = "e4_1_2",
     pad_gnd_top: str = "e2_1_2",
     delta_length: float = 40.0,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_metal: CrossSectionSpec = "metal_routing",
-    pad_pitch: float | str = "pad_pitch",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
+    cross_section_metal: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "metal_routing",
+    pad_pitch: float = 100.0,
     auto_taper: bool = False,
-    **kwargs: Any,
+    **kwargs: Unpack[
+        gdsfactory.component_functions.mzis.mzi_pads_center.MziPadsCenterOptions
+    ],
 ) -> gf.Component:
     r"""Return Mzi phase shifter with pads in the middle.
 
     GND is the middle pad and is shared between top and bottom phase shifters.
 
     Args:
-        ps_top: phase shifter top.
-        ps_bot: phase shifter bottom.
-        mzi: interferometer.
-        pad: pad function.
-        length_x: horizontal length.
-        length_y: vertical length.
-        mzi_sig_top: port name for top phase shifter signal. None if no connection.
-        mzi_gnd_top: port name for top phase shifter GND. None if no connection.
-        mzi_sig_bot: port name for top phase shifter signal. None if no connection.
-        mzi_gnd_bot: port name for top phase shifter GND. None if no connection.
-        pad_sig_bot: port name for top pad.
-        pad_sig_top: port name for top pad.
-        pad_gnd_bot: port name for top pad.
-        pad_gnd_top: port name for top pad.
-        delta_length: mzi length imbalance.
-        cross_section: for the mzi.
-        cross_section_metal: for routing metal.
-        pad_pitch: pad pitch in um.
-        auto_taper: add taper if cross_section width is different between mzi and pad.
-        kwargs: routing settings.
+        ps_top: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        ps_bot: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        mzi: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        pad: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        length_x: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        length_y: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        mzi_sig_top: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        mzi_gnd_top: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        mzi_sig_bot: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        mzi_gnd_bot: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        pad_sig_bot: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        pad_sig_top: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        pad_gnd_bot: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        pad_gnd_top: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        delta_length: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        cross_section: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        cross_section_metal: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        pad_pitch: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        auto_taper: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
+        **kwargs: see :func:`gdsfactory.components.mzis.mzi_pads_center.mzi_pads_center` for details.
     """
     return _components.mzi_pads_center(
         ps_top=ps_top,
@@ -859,65 +706,23 @@ def mzi_pads_center(
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzi_phase_shifter(
     delta_length: float = 10.0,
     length_y: float = 2.0,
-    length_x: float | None = 200,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    straight_y: ComponentSpec | None = None,
-    straight_x_top: ComponentSpec | None = "straight_heater_metal",
-    straight_x_bot: ComponentSpec | None = None,
-    splitter: ComponentSpec = "mmi1x2",
-    combiner: ComponentSpec | None = None,
-    with_splitter: bool = True,
-    port_e1_splitter: str = "o2",
-    port_e0_splitter: str = "o3",
-    port_e1_combiner: str = "o2",
-    port_e0_combiner: str = "o3",
-    port1: str = "o1",
-    port2: str = "o2",
-    nbends: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_x_top: CrossSectionSpec | None = None,
-    cross_section_x_bot: CrossSectionSpec | None = None,
-    mirror_bot: bool = False,
-    add_optical_ports_arms: bool = False,
-    min_length: float = 0.01,
-    auto_rename_ports: bool = True,
-    auto_detect_port_names: bool = False,
+    length_x: float = 200.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Mzi.
+    r"""A `mzi` with a `straight_heater_metal` top arm (gdsfactory9's alias).
 
     Args:
         delta_length: bottom arm vertical extra length.
         length_y: vertical length for both and top arms.
         length_x: horizontal length. None uses to the straight_x_bot/top defaults.
-        bend: 90 degrees bend library.
-        straight: straight function.
-        straight_y: straight for length_y and delta_length.
-        straight_x_top: top straight for length_x.
-        straight_x_bot: bottom straight for length_x.
-        splitter: splitter function.
-        combiner: combiner function.
-        with_splitter: if False removes splitter.
-        port_e1_splitter: east top splitter port.
-        port_e0_splitter: east bot splitter port.
-        port_e1_combiner: east top combiner port.
-        port_e0_combiner: east bot combiner port.
-        port1: input port name.
-        port2: output port name.
-        nbends: from straight top/bot to combiner (at least 2).
         cross_section: for routing (sxtop/sxbot to combiner).
-        cross_section_x_top: optional top cross_section (defaults to cross_section).
-        cross_section_x_bot: optional bottom cross_section (defaults to cross_section).
-        mirror_bot: if true, mirrors the bottom arm.
-        add_optical_ports_arms: add all other optical ports in the arms
-            with top\\_ and bot\\_ prefix.
-        min_length: minimum length for the straight.
-        auto_rename_ports: if True, renames ports.
-        auto_detect_port_names: whether to auto detect ports names. Ignores port_e* arguments if True.
 
     ```text
                        b2______b3
@@ -940,91 +745,27 @@ def mzi_phase_shifter(
         delta_length=delta_length,
         length_y=length_y,
         length_x=length_x,
-        bend=bend,
-        straight=straight,
-        straight_y=straight_y,
-        straight_x_top=straight_x_top,
-        straight_x_bot=straight_x_bot,
-        splitter=splitter,
-        combiner=combiner,
-        with_splitter=with_splitter,
-        port_e1_splitter=port_e1_splitter,
-        port_e0_splitter=port_e0_splitter,
-        port_e1_combiner=port_e1_combiner,
-        port_e0_combiner=port_e0_combiner,
-        port1=port1,
-        port2=port2,
-        nbends=nbends,
         cross_section=cross_section,
-        cross_section_x_top=cross_section_x_top,
-        cross_section_x_bot=cross_section_x_bot,
-        mirror_bot=mirror_bot,
-        add_optical_ports_arms=add_optical_ports_arms,
-        min_length=min_length,
-        auto_rename_ports=auto_rename_ports,
-        auto_detect_port_names=auto_detect_port_names,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzi_phase_shifter_top_heater_metal(
     delta_length: float = 10.0,
     length_y: float = 2.0,
-    length_x: float | None = 200,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    straight_y: ComponentSpec | None = None,
-    straight_x_top: ComponentSpec | None = "straight_heater_metal",
-    straight_x_bot: ComponentSpec | None = None,
-    splitter: ComponentSpec = "mmi1x2",
-    combiner: ComponentSpec | None = None,
-    with_splitter: bool = True,
-    port_e1_splitter: str = "o2",
-    port_e0_splitter: str = "o3",
-    port_e1_combiner: str = "o2",
-    port_e0_combiner: str = "o3",
-    port1: str = "o1",
-    port2: str = "o2",
-    nbends: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_x_top: CrossSectionSpec | None = None,
-    cross_section_x_bot: CrossSectionSpec | None = None,
-    mirror_bot: bool = False,
-    add_optical_ports_arms: bool = False,
-    min_length: float = 0.01,
-    auto_rename_ports: bool = True,
-    auto_detect_port_names: bool = False,
+    length_x: float = 200.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Mzi.
+    r"""`mzi_phase_shifter` (gdsfactory9's alias).
 
     Args:
         delta_length: bottom arm vertical extra length.
         length_y: vertical length for both and top arms.
         length_x: horizontal length. None uses to the straight_x_bot/top defaults.
-        bend: 90 degrees bend library.
-        straight: straight function.
-        straight_y: straight for length_y and delta_length.
-        straight_x_top: top straight for length_x.
-        straight_x_bot: bottom straight for length_x.
-        splitter: splitter function.
-        combiner: combiner function.
-        with_splitter: if False removes splitter.
-        port_e1_splitter: east top splitter port.
-        port_e0_splitter: east bot splitter port.
-        port_e1_combiner: east top combiner port.
-        port_e0_combiner: east bot combiner port.
-        port1: input port name.
-        port2: output port name.
-        nbends: from straight top/bot to combiner (at least 2).
         cross_section: for routing (sxtop/sxbot to combiner).
-        cross_section_x_top: optional top cross_section (defaults to cross_section).
-        cross_section_x_bot: optional bottom cross_section (defaults to cross_section).
-        mirror_bot: if true, mirrors the bottom arm.
-        add_optical_ports_arms: add all other optical ports in the arms
-            with top\\_ and bot\\_ prefix.
-        min_length: minimum length for the straight.
-        auto_rename_ports: if True, renames ports.
-        auto_detect_port_names: whether to auto detect ports names. Ignores port_e* arguments if True.
 
     ```text
                        b2______b3
@@ -1047,91 +788,27 @@ def mzi_phase_shifter_top_heater_metal(
         delta_length=delta_length,
         length_y=length_y,
         length_x=length_x,
-        bend=bend,
-        straight=straight,
-        straight_y=straight_y,
-        straight_x_top=straight_x_top,
-        straight_x_bot=straight_x_bot,
-        splitter=splitter,
-        combiner=combiner,
-        with_splitter=with_splitter,
-        port_e1_splitter=port_e1_splitter,
-        port_e0_splitter=port_e0_splitter,
-        port_e1_combiner=port_e1_combiner,
-        port_e0_combiner=port_e0_combiner,
-        port1=port1,
-        port2=port2,
-        nbends=nbends,
         cross_section=cross_section,
-        cross_section_x_top=cross_section_x_top,
-        cross_section_x_bot=cross_section_x_bot,
-        mirror_bot=mirror_bot,
-        add_optical_ports_arms=add_optical_ports_arms,
-        min_length=min_length,
-        auto_rename_ports=auto_rename_ports,
-        auto_detect_port_names=auto_detect_port_names,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzi_pin(
     delta_length: float = 0.0,
     length_y: float = 2.0,
-    length_x: float | None = 100,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    straight_y: ComponentSpec | None = None,
-    straight_x_top: ComponentSpec | None = "straight_pin",
-    straight_x_bot: ComponentSpec | None = None,
-    splitter: ComponentSpec = "mmi1x2",
-    combiner: ComponentSpec | None = None,
-    with_splitter: bool = True,
-    port_e1_splitter: str = "o2",
-    port_e0_splitter: str = "o3",
-    port_e1_combiner: str = "o2",
-    port_e0_combiner: str = "o3",
-    port1: str = "o1",
-    port2: str = "o2",
-    nbends: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_x_top: CrossSectionSpec | None = "pin",
-    cross_section_x_bot: CrossSectionSpec | None = None,
-    mirror_bot: bool = False,
-    add_optical_ports_arms: bool = False,
-    min_length: float = 0.01,
-    auto_rename_ports: bool = True,
-    auto_detect_port_names: bool = False,
+    length_x: float = 100.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Mzi.
+    r"""An mzi whose top long straight is a `straight_pin` on the `pin` profile (gdsfactory9's alias).
 
     Args:
         delta_length: bottom arm vertical extra length.
         length_y: vertical length for both and top arms.
         length_x: horizontal length. None uses to the straight_x_bot/top defaults.
-        bend: 90 degrees bend library.
-        straight: straight function.
-        straight_y: straight for length_y and delta_length.
-        straight_x_top: top straight for length_x.
-        straight_x_bot: bottom straight for length_x.
-        splitter: splitter function.
-        combiner: combiner function.
-        with_splitter: if False removes splitter.
-        port_e1_splitter: east top splitter port.
-        port_e0_splitter: east bot splitter port.
-        port_e1_combiner: east top combiner port.
-        port_e0_combiner: east bot combiner port.
-        port1: input port name.
-        port2: output port name.
-        nbends: from straight top/bot to combiner (at least 2).
         cross_section: for routing (sxtop/sxbot to combiner).
-        cross_section_x_top: optional top cross_section (defaults to cross_section).
-        cross_section_x_bot: optional bottom cross_section (defaults to cross_section).
-        mirror_bot: if true, mirrors the bottom arm.
-        add_optical_ports_arms: add all other optical ports in the arms
-            with top\\_ and bot\\_ prefix.
-        min_length: minimum length for the straight.
-        auto_rename_ports: if True, renames ports.
-        auto_detect_port_names: whether to auto detect ports names. Ignores port_e* arguments if True.
 
     ```text
                        b2______b3
@@ -1154,51 +831,52 @@ def mzi_pin(
         delta_length=delta_length,
         length_y=length_y,
         length_x=length_x,
-        bend=bend,
-        straight=straight,
-        straight_y=straight_y,
-        straight_x_top=straight_x_top,
-        straight_x_bot=straight_x_bot,
-        splitter=splitter,
-        combiner=combiner,
-        with_splitter=with_splitter,
-        port_e1_splitter=port_e1_splitter,
-        port_e0_splitter=port_e0_splitter,
-        port_e1_combiner=port_e1_combiner,
-        port_e0_combiner=port_e0_combiner,
-        port1=port1,
-        port2=port2,
-        nbends=nbends,
         cross_section=cross_section,
-        cross_section_x_top=cross_section_x_top,
-        cross_section_x_bot=cross_section_x_bot,
-        mirror_bot=mirror_bot,
-        add_optical_ports_arms=add_optical_ports_arms,
-        min_length=min_length,
-        auto_rename_ports=auto_rename_ports,
-        auto_detect_port_names=auto_detect_port_names,
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzit(
     w0: float = 0.5,
     w1: float = 0.45,
     w2: float = 0.55,
-    dy: Delta = 2.0,
+    dy: float = 2.0,
     delta_length: float = 10.0,
     length: float = 1.0,
     coupler_length1: float = 5.0,
     coupler_length2: float = 10.0,
     coupler_gap1: float = 0.2,
     coupler_gap2: float = 0.3,
-    taper: ComponentSpec = "taper",
+    taper: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "taper",
     taper_length: float = 5.0,
-    bend90: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    coupler1: ComponentSpec | None = "coupler",
-    coupler2: ComponentSpec = "coupler",
-    cross_section: str = "strip",
+    bend90: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "bend_euler",
+    straight: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "straight",
+    coupler1: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler",
+    coupler2: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "coupler",
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
     r"""Mzi tolerant to fabrication variations.
 
@@ -1244,6 +922,16 @@ def mzit(
             1   1
                            cp2
     ```
+
+    Notes:
+        A Mach-Zehnder of two `coupler`s whose arms are `w1` and `w2` wide (the
+        couplers' ports `w0`), the outer arm `delta_length` longer, folded back
+        on itself by Euler bends.
+
+        gdsfactory9's takes its taper, bend, straight and couplers as components; here
+        they are resolved by name through the demo's `get_component`, and
+        `coupler1=None` leaves the outer coupler off (its arms' ports are then the
+        component's `o3`/`o4`).
     """
     return _components.mzit(
         w0=w0,
@@ -1266,20 +954,23 @@ def mzit(
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzit_lattice(
-    coupler_lengths: Sequence[float] = (10.0, 20.0),
-    coupler_gaps: Sequence[float] = (0.2, 0.3),
-    delta_lengths: Sequence[float] = (10.0,),
-    mzi: ComponentSpec = _default_mzit,
+    coupler_lengths: collections.abc.Sequence[float] = (10.0, 20.0),
+    coupler_gaps: collections.abc.Sequence[float] = (0.2, 0.3),
+    delta_lengths: collections.abc.Sequence[float] = (10.0,),
+    mzi: str
+    | collections.abc.Callable[..., Component]
+    | dict[str, object]
+    | functools.partial[Component]
+    | Component = "mzit",
 ) -> gf.Component:
     r"""Mzi fab tolerant lattice filter.
 
     Args:
         coupler_lengths: list of coupler lengths, in um. One per coupler.
         coupler_gaps: list of coupler gaps, in um. One per coupler.
-        delta_lengths: list of length differences between the MZI arms, in um.
-            One per MZI, so one less than the number of couplers.
+        delta_lengths: list of length differences between the MZI arms, in um. One per MZI, so one less than the number of couplers.
         mzi: MZI component spec.
 
     ```text
@@ -1302,6 +993,12 @@ def mzit_lattice(
     o1  o1                      \___w0___t2___w1_____/
                     cpN       o4
     ```
+
+    Notes:
+        A lattice of `mzit`s: `coupler_lengths`/`coupler_gaps` per coupler and
+        `delta_lengths` per stage. gdsfactory9 takes the mzi as a spec; here it is
+        resolved through the demo's `get_component`. Every stage after the first is
+        an `mzit` with `coupler1=None`, alternate ones mirrored.
     """
     return _components.mzit_lattice(
         coupler_lengths=coupler_lengths,
@@ -1311,65 +1008,23 @@ def mzit_lattice(
     )
 
 
-@gf.cell(tags=["mzis"], schematic_function=mzi_2x2_schematic)
+@gf.cell
 def mzm(
     delta_length: float = 10.0,
     length_y: float = 2.0,
-    length_x: float | None = 200,
-    bend: ComponentSpec = "bend_euler",
-    straight: ComponentSpec = "straight",
-    straight_y: ComponentSpec | None = None,
-    straight_x_top: ComponentSpec | None = "straight_pin",
-    straight_x_bot: ComponentSpec | None = "straight_pin",
-    splitter: ComponentSpec = "mmi1x2",
-    combiner: ComponentSpec | None = None,
-    with_splitter: bool = True,
-    port_e1_splitter: str = "o2",
-    port_e0_splitter: str = "o3",
-    port_e1_combiner: str = "o2",
-    port_e0_combiner: str = "o3",
-    port1: str = "o1",
-    port2: str = "o2",
-    nbends: int = 2,
-    cross_section: CrossSectionSpec = "strip",
-    cross_section_x_top: CrossSectionSpec | None = None,
-    cross_section_x_bot: CrossSectionSpec | None = None,
-    mirror_bot: bool = False,
-    add_optical_ports_arms: bool = False,
-    min_length: float = 0.01,
-    auto_rename_ports: bool = True,
-    auto_detect_port_names: bool = False,
+    length_x: float = 200.0,
+    cross_section: CrossSection
+    | str
+    | dict[str, object]
+    | collections.abc.Callable[..., CrossSection] = "strip",
 ) -> gf.Component:
-    r"""Mzi.
+    r"""An mzi whose top and bottom long straights are `straight_pin`s (gdsfactory9's `mzm` alias).
 
     Args:
         delta_length: bottom arm vertical extra length.
         length_y: vertical length for both and top arms.
         length_x: horizontal length. None uses to the straight_x_bot/top defaults.
-        bend: 90 degrees bend library.
-        straight: straight function.
-        straight_y: straight for length_y and delta_length.
-        straight_x_top: top straight for length_x.
-        straight_x_bot: bottom straight for length_x.
-        splitter: splitter function.
-        combiner: combiner function.
-        with_splitter: if False removes splitter.
-        port_e1_splitter: east top splitter port.
-        port_e0_splitter: east bot splitter port.
-        port_e1_combiner: east top combiner port.
-        port_e0_combiner: east bot combiner port.
-        port1: input port name.
-        port2: output port name.
-        nbends: from straight top/bot to combiner (at least 2).
         cross_section: for routing (sxtop/sxbot to combiner).
-        cross_section_x_top: optional top cross_section (defaults to cross_section).
-        cross_section_x_bot: optional bottom cross_section (defaults to cross_section).
-        mirror_bot: if true, mirrors the bottom arm.
-        add_optical_ports_arms: add all other optical ports in the arms
-            with top\\_ and bot\\_ prefix.
-        min_length: minimum length for the straight.
-        auto_rename_ports: if True, renames ports.
-        auto_detect_port_names: whether to auto detect ports names. Ignores port_e* arguments if True.
 
     ```text
                        b2______b3
@@ -1392,29 +1047,7 @@ def mzm(
         delta_length=delta_length,
         length_y=length_y,
         length_x=length_x,
-        bend=bend,
-        straight=straight,
-        straight_y=straight_y,
-        straight_x_top=straight_x_top,
-        straight_x_bot=straight_x_bot,
-        splitter=splitter,
-        combiner=combiner,
-        with_splitter=with_splitter,
-        port_e1_splitter=port_e1_splitter,
-        port_e0_splitter=port_e0_splitter,
-        port_e1_combiner=port_e1_combiner,
-        port_e0_combiner=port_e0_combiner,
-        port1=port1,
-        port2=port2,
-        nbends=nbends,
         cross_section=cross_section,
-        cross_section_x_top=cross_section_x_top,
-        cross_section_x_bot=cross_section_x_bot,
-        mirror_bot=mirror_bot,
-        add_optical_ports_arms=add_optical_ports_arms,
-        min_length=min_length,
-        auto_rename_ports=auto_rename_ports,
-        auto_detect_port_names=auto_detect_port_names,
     )
 
 
@@ -1422,6 +1055,7 @@ __all__ = [
     "mzi",
     "mzi1x2",
     "mzi1x2_2x2",
+    "mzi1x2_2x2_heater",
     "mzi2x2_2x2",
     "mzi2x2_2x2_phase_shifter",
     "mzi_coupler",

@@ -1,11 +1,11 @@
 info: {}
-name: meander_channel_CW1_NT5_TS5_SL20_RL5_RH5_LWG_PToptical
+name: meander_channel_CW1_NT5_50e7baea
 settings:
-  channel_width: 1
+  channel_width: 1.0
   layer: WG
   n_turns: 5
   port_type: optical
-  reservoir_height: 5
-  reservoir_length: 5
-  straight_length: 20
-  turn_spacing: 5
+  reservoir_height: 5.0
+  reservoir_length: 5.0
+  straight_length: 20.0
+  turn_spacing: 5.0

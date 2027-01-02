@@ -1,13 +1,15 @@
 info: {}
-name: add_fiber_array_optical_south_electrical_north_Cstraigh_863e48a5
+name: add_fiber_array_optical_9a8225d2
 settings:
   auto_taper_pads: true
   component: straight_heater_metal
   cross_section_metal: metal_routing
-  electrical_port_orientation: 90
+  electrical_port_names: []
+  electrical_port_orientation: 90.0
   grating_coupler: grating_coupler_te
+  npads: 0
   pad: pad
-  pad_gc_spacing: 250
-  pad_pitch: 100
-  pitch: 127
+  pad_gc_spacing: 250.0
+  pad_pitch: 100.0
+  pitch: 127.0
   with_loopback: true

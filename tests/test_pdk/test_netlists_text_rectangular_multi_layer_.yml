@@ -1,48 +1,8 @@
 instances:
-  text_rectangular:
-    component: text_rectangular
-    info: {}
+  text_rectangular_Tabcd__116ec657_0_0:
+    component: gpdk.cells.texts.text_rectangular
     settings:
-      font: rectangular_font
-      justify: left
-      layer: WG
-      layers: null
-      position:
-      - 0
-      - 0
-      size: 10
-      text: abcd
-  text_rectangular2:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
-      justify: left
-      layer: MTOP
-      layers: null
-      position:
-      - 0
-      - 0
-      size: 10
-      text: abcd
-  text_rectangular3:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
-      justify: left
-      layer: M1
-      layers: null
-      position:
-      - 0
-      - 0
-      size: 10
-      text: abcd
-  text_rectangular4:
-    component: text_rectangular
-    info: {}
-    settings:
-      font: rectangular_font
+      font: null
       justify: left
       layer: M2
       layers: null
@@ -51,26 +11,54 @@ instances:
       - 0
       size: 10
       text: abcd
+  text_rectangular_Tabcd__722594aa_0_0:
+    component: gpdk.cells.texts.text_rectangular
+    settings:
+      font: null
+      justify: left
+      layer: M1
+      layers: null
+      position:
+      - 0
+      - 0
+      size: 10
+      text: abcd
+  text_rectangular_Tabcd__eadf92aa_0_0:
+    component: gpdk.cells.texts.text_rectangular
+    settings:
+      font: null
+      justify: left
+      layer: MTOP
+      layers: null
+      position:
+      - 0
+      - 0
+      size: 10
+      text: abcd
+  text_rectangular_Tabcd__ffd962d6_0_0:
+    component: gpdk.cells.texts.text_rectangular
+    settings:
+      font: null
+      justify: left
+      layer: WG
+      layers: null
+      position:
+      - 0
+      - 0
+      size: 10
+      text: abcd
 nets: []
 placements:
-  text_rectangular:
-    mirror: false
-    rotation: 0
+  text_rectangular_Tabcd__116ec657_0_0:
     x: 0
     y: 0
-  text_rectangular2:
-    mirror: false
-    rotation: 0
+  text_rectangular_Tabcd__722594aa_0_0:
     x: 0
-    y: 0
-  text_rectangular3:
-    mirror: false
-    rotation: 0
+    y: 0.16
+  text_rectangular_Tabcd__eadf92aa_0_0:
     x: 0
-    y: 0
-  text_rectangular4:
-    mirror: false
-    rotation: 0
+    y: 0.32
+  text_rectangular_Tabcd__ffd962d6_0_0:
     x: 0
-    y: 0
+    y: 0.48
 ports: {}
