@@ -39,12 +39,12 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --python 3.12 --extra dev --extra klayout
       - run: uv run --locked --no-sync pytest -q tests --cov=gpdk --cov-report=xml
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf643e8b6fd33ac0654aef350131 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-xml
           path: coverage.xml
           if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf643e8b6fd33ac0654aef350131 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: difftest-report-test_code
