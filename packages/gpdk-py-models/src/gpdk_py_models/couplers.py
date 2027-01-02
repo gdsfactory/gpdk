@@ -140,6 +140,7 @@ def directional_coupler(
         wl=wl,
         coupler_length=length,
         gap=gap,
+        offset=offset,
         bend_radius=bend_radius,
         cross_section=cross_section,
     )
@@ -234,7 +235,8 @@ def coupler_ring(  # this is not the complete model!!!!
     # Bends sit on ports o2 and o3 only; o1 and o4 are the bus. They are pure
     # two-port transmissions, so composing them is a product; no nested
     # sax.circuit, which keeps the model JIT- and grad-friendly.
-    bend = bend_euler(wl=wl, radius=radius)["o1", "o2"]
+    # Each bend is a quarter turn, so its path length follows from the radius.
+    bend = bend_euler(wl=wl, length=jnp.pi * radius / 2)["o1", "o2"]
     c = coupler_ring_coupling_area(
         wl=wl,
         gap=gap,
