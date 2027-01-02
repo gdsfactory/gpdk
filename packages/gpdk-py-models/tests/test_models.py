@@ -13,6 +13,7 @@ import gpdk_py_models as models
 import jax
 import numpy as np
 import sax
+from gpdk_py_models import couplers
 
 
 class StandaloneModels(unittest.TestCase):
@@ -73,6 +74,33 @@ class StandaloneModels(unittest.TestCase):
                 )(gap)
                 self.assertTrue(np.isfinite(gradient))
                 self.assertNotEqual(float(gradient), 0)
+
+    def test_ring_coupler_bends_follow_radius(self):
+        """The ring path of the coupler includes two quarter turns of the radius."""
+        for radius in (10.0, 40.0):
+            with self.subTest(radius=radius):
+                settings = {"wl": 1.55, "gap": 0.2, "radius": radius}
+                ring = couplers.coupler_ring(**settings)
+                area = couplers.coupler_ring_coupling_area(**settings)
+                half_turn = models.straight(wl=1.55, length=np.pi * radius)
+                np.testing.assert_allclose(
+                    ring["o2", "o3"] / area["o2", "o3"],
+                    half_turn["o1", "o2"],
+                    rtol=1e-4,
+                )
+
+    def test_directional_coupler_splitting_follows_offset(self):
+        """The coupled-to-through ratio is the one tabulated for the offset."""
+        for offset in (5.0, 20.0, 40.0):
+            with self.subTest(offset=offset):
+                settings = {"wl": 1.55, "gap": 0.2, "offset": offset}
+                full = couplers.directional_coupler(**settings)
+                table = couplers.directional_coupler_no_phase(**settings)
+                np.testing.assert_allclose(
+                    full["o1", "o3"] / full["o1", "o4"],
+                    table["o1", "o3"] / table["o1", "o4"],
+                    rtol=1e-6,
+                )
 
     def test_no_layout_imports_or_package_requirements(self):
         """Neither imports nor distribution metadata introduce a layout dependency."""
