@@ -8,19 +8,19 @@
 `define GPDK_OPTICAL_REFERENCE 1.0
 `endif
 
-nature cl_optical_potential;
+nature optical_potential;
     units = "sqrt(W*Ohm)";
     access = OpticalPotential;
     abstol = 1e-12;
 endnature
-nature cl_optical_flow;
+nature optical_flow;
     units = "sqrt(W/Ohm)";
     access = OpticalFlow;
     abstol = 1e-13;
 endnature
 discipline optical;
-    potential cl_optical_potential;
-    flow cl_optical_flow;
+    potential optical_potential;
+    flow optical_flow;
 enddiscipline
 nature cl_wave_amplitude;
     units = "sqrt(W)";

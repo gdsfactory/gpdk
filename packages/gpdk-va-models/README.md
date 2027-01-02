@@ -37,7 +37,7 @@ still require fresh qualification against that closure.
 The manifest describes each OSDI 0.5 binary, its descriptor, terminals,
 parameters, target and checksum. A simulator can load these files directly.
 Descriptor names remain stable; the pack identity is
-`gpdk-generic-models@0.2.0`. The pack schema version is independent of the Python
+`gpdk-generic-models@0.3.0`. The pack schema version is independent of the Python
 package version. GPDK and both model packages use matching release versions.
 
 ## Waveguide carrier dispersion
@@ -96,7 +96,7 @@ Permanent release bundles preserve those exact compiler archives after the run
 artifacts expire. `compiler.json` pins each platform bundle's URL and SHA-256,
 as well as the compiler source identity. Before executing the compiler, CI checks
 the bundle checksum, source/target provenance and safe extraction. It then tests
-compiler metadata and real-array support, compiles all 35 models for a generic
+compiler metadata and real-array support, compiles all 54 models for a generic
 CPU, and loads every binary to check its
 OSDI ABI, descriptor name and terminal count. Native binary architecture and
 SHA-256 checks precede loading. Each wheel contains these exact verified files.

@@ -1,7 +1,15 @@
 # Installation and release boundaries
 
+The gdsfactory 10 port tests a commit newer than the published `10.0.0rc3`.
+Publishing GPDK requires switching the lockfile to a compatible PyPI build of
+gdsfactory and passing the layout and model checks with that build.
+
+CI tests cell export with the core dependencies and runs the layout and model
+suite with KLayout. The GDSFactory+ test jobs and hosted DRC require a
+GDSFactory+ release that supports gdsfactory 10.
+
 The root project builds `gpdk-core`; `packages/gpdk` builds the backward
-compatible full aggregate. Both carry version 0.0.4, aligned exactly with
+compatible full aggregate. Both carry version 0.0.5, aligned exactly with
 `gpdk-py-models` and optional `gpdk-va-models`. No Python implementation file is
 shared between distributions. Development installs use `uv sync --locked`;
 the dev dependency group includes the full local aggregate.
@@ -25,7 +33,7 @@ and Circulax. The full `gpdk` aggregate and `gpdk-core[models]` explicitly selec
 For source capture alongside layout and compiled models, install:
 
 ```sh
-python -m pip install gpdk-core==0.0.4 gpdk-va-models==0.0.4 gpdk-py-models==0.0.4
+python -m pip install gpdk-core==0.0.5 gpdk-va-models==0.0.5 gpdk-py-models==0.0.5
 python -m pip check
 python -I tools/packaging/check_install.py --sources --va
 ```
@@ -46,11 +54,11 @@ make build
 uv build packages/gpdk-py-models --out-dir dist
 GPDK_VA_MODELS_PACK=/absolute/qualified-pack uv build packages/gpdk-va-models --wheel --out-dir dist
 python -m venv /tmp/gpdk-light
-/tmp/gpdk-light/bin/pip install --find-links dist gpdk-core==0.0.4 gpdk-va-models==0.0.4
+/tmp/gpdk-light/bin/pip install --find-links dist gpdk-core==0.0.5 gpdk-va-models==0.0.5
 /tmp/gpdk-light/bin/pip check
 /tmp/gpdk-light/bin/python -I tools/packaging/check_install.py --va
 python -m venv /tmp/gpdk-full
-/tmp/gpdk-full/bin/pip install --find-links dist 'gpdk[active,verilog-a]==0.0.4'
+/tmp/gpdk-full/bin/pip install --find-links dist 'gpdk[active,verilog-a]==0.0.5'
 /tmp/gpdk-full/bin/pip check
 /tmp/gpdk-full/bin/python -I tools/packaging/check_install.py --full --va
 /tmp/gpdk-full/bin/python -I -m unittest discover -s packages/gpdk-py-models/tests -v
@@ -90,7 +98,7 @@ Before installing the split cohort, remove only the old `gpdk` distribution:
 
 ```sh
 python -m pip uninstall gpdk
-python -m pip install gpdk==0.0.4
+python -m pip install gpdk==0.0.5
 python -m pip check
 ```
 
@@ -98,7 +106,7 @@ This is a one-time ownership migration. It neither removes JAX dependencies
 nor creates the lightweight contract by modifying a full environment. Use a
 fresh environment for a JAX-free installation. Once on the split cohort,
 normal aggregate/core co-installation, upgrades and removal preserve ownership.
-If a direct upgrade already damaged core, reinstall `gpdk-core==0.0.4` with
-`python -m pip install --force-reinstall gpdk-core==0.0.4`, then run `pip check`.
+If a direct upgrade already damaged core, reinstall `gpdk-core==0.0.5` with
+`python -m pip install --force-reinstall gpdk-core==0.0.5`, then run `pip check`.
 The analogous BOSDI ownership transfer requires removing old `bosdi` before
 installing `bosdi==0.1.13`; its numerical JAX bounds are unchanged.

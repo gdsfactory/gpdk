@@ -7,7 +7,7 @@ requires = ["flit_core>=3.2,<5"]
 [dependency-groups]
 dev = [
   # Not the full gpdk: it brings doroutes and playdough, which do not run on gdsfactory 10 yet.
-  "gpdk-py-models[jax]==0.0.4",
+  "gpdk-py-models[jax]==0.0.5",
   "ruff>=0.16.5"
 ]
 
@@ -29,11 +29,11 @@ license = { file = "LICENSE" }
 name = "gpdk-core"
 readme = "README.md"
 requires-python = "~=3.12.0"
-version = "0.0.4"
+version = "0.0.5"
 
 [project.optional-dependencies]
 active = [
-  "gpdk-py-models[active]==0.0.4"
+  "gpdk-py-models[active]==0.0.5"
 ]
 dev = [
   "jsondiff",
@@ -73,11 +73,11 @@ femwell = [
   "tqdm"
 ]
 klayout = ["klayout>=0.30"]
-models = ["gpdk-py-models[jax]==0.0.4"]
+models = ["gpdk-py-models[jax]==0.0.5"]
 plugins = ["gplugins~=2.1.0"]
 # kfactory-based routers; not yet checked against gdsfactory 10.
 routing = ["doroutes>=1.5,<1.7", "playdough>=0.5.2,<0.7.0"]
-verilog-a = ["gpdk-va-models==0.0.4"]
+verilog-a = ["gpdk-va-models==0.0.5"]
 
 [tool.codespell]
 ignore-words-list = "te, te/tm, ba, fpr, fpr_spacing, ro, nd, donot, schem, distrubuted, intered, thi, whe, Aline, Adrea, inout"
@@ -86,6 +86,7 @@ ignore-words-list = "te, te/tm, ba, fpr, fpr_spacing, ro, nd, donot, schem, dist
 name = "gpdk"
 
 [tool.gdsfactoryplus]
+generation = 3
 name = "gpdk"
 
 [tool.gdsfactoryplus.drc]
@@ -164,7 +165,7 @@ message_template = "Bump to {new_version}"
 tag_template = "v{new_version}"
 
 [tool.tbump.version]
-current = "0.0.4"
+current = "0.0.5"
 regex = '''
   (?P<major>\d+)
   \.

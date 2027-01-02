@@ -1,6 +1,6 @@
 {
   "id": "gpdk-generic-models",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "models": [
     {
       "id": "capacitor",
@@ -3177,6 +3177,995 @@
         "port_references[0]",
         "port_references[1]",
         "port_references[2]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_straight",
+      "descriptor": "cl_sax_straight",
+      "source": "photonics/sax_straight.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "wl0": 1.55,
+        "neff": 2.34,
+        "ng": 3.4,
+        "length": 10.0,
+        "loss_dB_cm": 0.0,
+        "port_references": [
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "wl0": "um",
+        "neff": "1",
+        "ng": "1",
+        "length": "um",
+        "loss_dB_cm": "dB/cm",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "wl0": "positive",
+        "neff": "finite",
+        "ng": "finite",
+        "length": "finite",
+        "loss_dB_cm": "finite",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_bend",
+      "descriptor": "cl_sax_bend",
+      "source": "photonics/sax_bend.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "wl0": 1.55,
+        "neff": 2.34,
+        "ng": 3.4,
+        "length": 10.0,
+        "loss_dB_cm": 0.1,
+        "port_references": [
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "wl0": "um",
+        "neff": "1",
+        "ng": "1",
+        "length": "um",
+        "loss_dB_cm": "dB/cm",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "wl0": "positive",
+        "neff": "finite",
+        "ng": "finite",
+        "length": "finite",
+        "loss_dB_cm": "finite",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_attenuator",
+      "descriptor": "cl_sax_attenuator",
+      "source": "photonics/sax_attenuator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "loss": 0.0,
+        "port_references": [
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "loss": "dB",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "loss": "finite",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_phase_shifter",
+      "descriptor": "cl_sax_phase_shifter",
+      "source": "photonics/sax_phase_shifter.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "neff": 2.34,
+        "voltage": 0.0,
+        "length": 10.0,
+        "loss": 0.0,
+        "port_references": [
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "neff": "1",
+        "voltage": "V",
+        "length": "um",
+        "loss": "dB/um",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "neff": "finite",
+        "voltage": "finite",
+        "length": "finite",
+        "loss": "finite",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_splitter_ideal",
+      "descriptor": "cl_sax_splitter_ideal",
+      "source": "photonics/sax_splitter_ideal.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "coupling": 0.5,
+        "port_references": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "coupling": "1",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "coupling": "unit interval",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]",
+        "port_references[2]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_mmi1x2_ideal",
+      "descriptor": "cl_sax_mmi1x2_ideal",
+      "source": "photonics/sax_mmi1x2_ideal.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "port_references": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]",
+        "port_references[2]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_mmi1x2",
+      "descriptor": "cl_sax_mmi1x2",
+      "source": "photonics/sax_mmi1x2.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "wl0": 1.55,
+        "fwhm": 0.2,
+        "loss_dB": 0.3,
+        "port_references": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX main 4cd9c77 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm. MMI response follows SAX main 4cd9c77; wavelengths are independent.",
+      "parameter_units": {
+        "wl": "um",
+        "wl0": "um",
+        "fwhm": "um",
+        "loss_dB": "dB",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX main 4cd9c77 Apache-2.0 MMI law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_main_4cd9c77_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "wl0": "positive",
+        "fwhm": "positive",
+        "loss_dB": "finite",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]",
+        "port_references[2]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_coupler_ideal",
+      "descriptor": "cl_sax_coupler_ideal",
+      "source": "photonics/sax_coupler_ideal.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im",
+        "p3_re",
+        "p3_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "coupling": 0.5,
+        "port_references": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "coupling": "1",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "coupling": "unit interval",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]",
+        "port_references[2]",
+        "port_references[3]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_mmi2x2_ideal",
+      "descriptor": "cl_sax_mmi2x2_ideal",
+      "source": "photonics/sax_mmi2x2_ideal.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im",
+        "p3_re",
+        "p3_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "port_references": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]",
+        "port_references[2]",
+        "port_references[3]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_coupler",
+      "descriptor": "cl_sax_coupler",
+      "source": "photonics/sax_coupler.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im",
+        "p3_re",
+        "p3_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "wl0": 1.55,
+        "length": 0.0,
+        "coupling0": 0.2,
+        "dk1": 1.2435,
+        "dk2": 5.3022,
+        "dn": 0.02,
+        "dn1": 0.1169,
+        "dn2": 0.4821,
+        "port_references": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "wl0": "um",
+        "length": "um",
+        "coupling0": "1",
+        "dk1": "1/um",
+        "dk2": "1/um^2",
+        "dn": "1",
+        "dn1": "1/um",
+        "dn2": "1/um^2",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "wl0": "positive",
+        "length": "finite",
+        "coupling0": "finite",
+        "dk1": "finite",
+        "dk2": "finite",
+        "dn": "finite",
+        "dn1": "finite",
+        "dn2": "finite",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]",
+        "port_references[2]",
+        "port_references[3]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_mmi2x2",
+      "descriptor": "cl_sax_mmi2x2",
+      "source": "photonics/sax_mmi2x2.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im",
+        "p3_re",
+        "p3_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "wl0": 1.55,
+        "fwhm": 0.2,
+        "loss_dB": 0.3,
+        "shift": 0.0,
+        "loss_dB_cross": -1.0,
+        "loss_dB_thru": -1.0,
+        "splitting_ratio_cross": 0.5,
+        "splitting_ratio_thru": 0.5,
+        "port_references": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX main 4cd9c77 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm. MMI response follows SAX main 4cd9c77; wavelengths are independent. loss_dB_cross and loss_dB_thru default to -1, which uses loss_dB; nonnegative values, including zero, override it.",
+      "parameter_units": {
+        "wl": "um",
+        "wl0": "um",
+        "fwhm": "um",
+        "loss_dB": "dB",
+        "shift": "um",
+        "loss_dB_cross": "dB",
+        "loss_dB_thru": "dB",
+        "splitting_ratio_cross": "1",
+        "splitting_ratio_thru": "1",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX main 4cd9c77 Apache-2.0 MMI law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_main_4cd9c77_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "wl0": "positive",
+        "fwhm": "positive",
+        "loss_dB": "finite",
+        "shift": "finite",
+        "loss_dB_cross": "finite",
+        "loss_dB_thru": "finite",
+        "splitting_ratio_cross": "unit interval",
+        "splitting_ratio_thru": "unit interval",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]",
+        "port_references[2]",
+        "port_references[3]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_crossing_ideal",
+      "descriptor": "cl_sax_crossing_ideal",
+      "source": "photonics/sax_crossing_ideal.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im",
+        "p3_re",
+        "p3_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "port_references": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]",
+        "port_references[2]",
+        "port_references[3]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_grating_coupler",
+      "descriptor": "cl_sax_grating_coupler",
+      "source": "photonics/sax_grating_coupler.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "wl0": 1.55,
+        "loss": 0.0,
+        "reflection": 0.0,
+        "reflection_fiber": 0.0,
+        "bandwidth": 0.04,
+        "port_references": [
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "wl0": "um",
+        "loss": "dB",
+        "reflection": "1",
+        "reflection_fiber": "1",
+        "bandwidth": "um",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "wl0": "positive",
+        "loss": "finite",
+        "reflection": "unit interval",
+        "reflection_fiber": "finite",
+        "bandwidth": "positive",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_isolator",
+      "descriptor": "cl_sax_isolator",
+      "source": "photonics/sax_isolator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "insertion_loss_dB": 0.0,
+        "isolation_dB": 40.0,
+        "port_references": [
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "insertion_loss_dB": "dB",
+        "isolation_dB": "1",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "insertion_loss_dB": "finite",
+        "isolation_dB": "finite",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_circulator",
+      "descriptor": "cl_sax_circulator",
+      "source": "photonics/sax_circulator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "insertion_loss_dB": 0.0,
+        "isolation_dB": 40.0,
+        "port_references": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "insertion_loss_dB": "dB",
+        "isolation_dB": "1",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "insertion_loss_dB": "finite",
+        "isolation_dB": "finite",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]",
+        "port_references[2]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_reflector",
+      "descriptor": "cl_sax_reflector",
+      "source": "photonics/sax_reflector.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "reflection": 0.5,
+        "loss_dB": 0.0,
+        "port_references": [
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "reflection": "1",
+        "loss_dB": "dB",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "reflection": "unit interval",
+        "loss_dB": "finite",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_mirror",
+      "descriptor": "cl_sax_mirror",
+      "source": "photonics/sax_mirror.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "reflection": 1.0,
+        "loss_dB": 0.0,
+        "port_references": [
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "reflection": "1",
+        "loss_dB": "dB",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "reflection": "unit interval",
+        "loss_dB": "finite",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_terminator",
+      "descriptor": "cl_sax_terminator",
+      "source": "photonics/sax_terminator.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "reflection": 0.0,
+        "port_references": [
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm.",
+      "parameter_units": {
+        "wl": "um",
+        "reflection": "1",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "reflection": "unit interval",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]"
+      ],
+      "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
+    },
+    {
+      "id": "sax_ideal_probe",
+      "descriptor": "cl_sax_ideal_probe",
+      "source": "photonics/sax_ideal_probe.va",
+      "domain": "photonics",
+      "ports": [
+        "p0_re",
+        "p0_im",
+        "p1_re",
+        "p1_im",
+        "p2_re",
+        "p2_im",
+        "p3_re",
+        "p3_im"
+      ],
+      "parameters": {
+        "wl": 1.55,
+        "port_references": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "parameter_contract": "SAX 0.18.2 fixed-port optical law at one wavelength; wl/wl0 and geometric lengths are in um. Parameters and scattering coefficients are real or split into real/imaginary quadratures. port_references is one positive real array in Ohm. Ports p0,p1,p2,p3 map to in,out,tap_fwd,tap_bwd.",
+      "parameter_units": {
+        "wl": "um",
+        "port_references": "Ohm"
+      },
+      "canonical_contract": {},
+      "pure_recomputing_eval": false,
+      "delay": false,
+      "storage": false,
+      "absolute_time": false,
+      "provenance": "Port of SAX 0.18.2 Apache-2.0 optical base law; see NOTICE.",
+      "reference_parameter_names": {},
+      "origin": "sax_0_18_2_power_wave_port",
+      "parameter_domains": {
+        "wl": "positive",
+        "port_references": "positive elements"
+      },
+      "optical_port_references": [
+        "port_references[0]",
+        "port_references[1]",
+        "port_references[2]",
+        "port_references[3]"
       ],
       "optical_coordinate_convention": "U_i=sqrt(R_i)*(a_i+b_i), J_i=(a_i-b_i)/sqrt(R_i); R_i is ordered optical_port_references[i], not physical modal impedance or S-data renormalization"
     }

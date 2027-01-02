@@ -1,9 +1,11 @@
+# Hosted DRC requires a GDSFactory+ release compatible with gdsfactory 10.
+DRC_WORKFLOW := 0
+
 install:
 	uv venv --python 3.12
 	uv sync --locked --extra docs --extra dev
 
 dev: install
-	curl -sf https://raw.githubusercontent.com/doplaydo/pdk-ci-workflow-public/main/templates/.pre-commit-config.yaml -o .pre-commit-config.yaml
 	uv run pre-commit clean
 	uv run pre-commit install
 

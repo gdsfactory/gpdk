@@ -8,7 +8,28 @@ The source package now also contains optical authoring examples under
 `gpdk_va_models/photonics/examples/wave_helpers/`, with shared
 `optical_waves.vams`, `optical_math.vams` and `photonic_disciplines.vams` alongside
 the photonic catalog. These are source examples with bounded local verification;
-they do not extend the published 35-model binary inventory automatically.
+they do not extend the binary inventory automatically. The 19 SAX optical ports
+in the production catalog use the same power-wave helpers.
+
+## SAX optical base-model ports
+
+The production catalog adds `sax_*` Verilog-A ports for all 19 fixed-port
+optical models exported by SAX 0.18.2. The public Python counterparts are in
+`gpdk_py_models.sax_models`. Each Verilog-A module uses real and imaginary
+optical terminals, one `port_references` array, and the shared `SROWN`,
+`SROW_TERM` and `WAVE_QUAD` power-wave equations. SAX optical order maps `o1`
+through `o4` to `p0` through `p3`; `sax_ideal_probe` maps `in`, `out`,
+`tap_fwd`, `tap_bwd` in that order. The generator is
+`packages/gpdk-va-models/generate_sax_models.py`.
+
+The Verilog-A `wl` parameter is a local wavelength in micrometers; a caller
+must set it for each carrier when sweeping. The dispersive MMI functions use
+the independent Gaussian response from
+[SAX main commit 4cd9c77](https://github.com/gdsfactory/sax/commit/4cd9c77),
+so scalar evaluation and a wavelength sweep agree. VA parameters are real, and the documented
+parameter domains describe the supported physical subset of SAX inputs.
+Compilation and producer descriptor checks cover the new sources; optical
+numerical qualification for each analysis and host remains a separate gate.
 
 ## Natures and disciplines
 
@@ -16,7 +37,7 @@ they do not extend the published 35-model binary inventory automatically.
 
 | Discipline | Potential nature / accessor | Flow or residual nature / accessor |
 | --- | --- | --- |
-| `optical` | `cl_optical_potential` / `OpticalPotential`, `sqrt(W*Ohm)` | `cl_optical_flow` / `OpticalFlow`, `sqrt(W/Ohm)` |
+| `optical` | `optical_potential` / `OpticalPotential`, `sqrt(W*Ohm)` | `optical_flow` / `OpticalFlow`, `sqrt(W/Ohm)` |
 | `optical_amplitude` | `cl_wave_amplitude` / `OpticalAmplitude`, `sqrt(W)` | `cl_wave_residual` / `OpticalResidual`, `W^0.5` |
 | `cl_current_state` | `cl_current_value` / `StateCurrent`, `A` | `cl_current_residual` / `CurrentResidual`, `ampere` |
 

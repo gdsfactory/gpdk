@@ -15,16 +15,33 @@ SOURCES = PACK / "src-python/gpdk_va_models"
 SPEC = importlib.util.spec_from_file_location("base_va_build", PACK / "build.py")
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
+GENERATOR_SPEC = importlib.util.spec_from_file_location(
+    "sax_va_generator", PACK / "generate_sax_models.py"
+)
+generator = importlib.util.module_from_spec(GENERATOR_SPEC)
+GENERATOR_SPEC.loader.exec_module(generator)
 
 
 class BaseModelsVa(unittest.TestCase):
     """Verify source inventory and transactional target-aware builds."""
 
+    def test_optical_discipline_keeps_circuitsim_base_natures(self):
+        """Pin the shared optical nature names used by CircuitSim."""
+        source = (SOURCES / "photonics/photonic_disciplines.vams").read_text()
+        for nature in ("optical_potential", "optical_flow"):
+            self.assertRegex(source, rf"(?m)^nature {nature};$")
+        discipline = re.search(r"(?ms)^discipline optical;(.*?)^enddiscipline$", source)
+        self.assertIsNotNone(discipline)
+        self.assertEqual(
+            re.findall(r"^\s*(potential|flow)\s+(\w+);$", discipline.group(1), re.M),
+            [("potential", "optical_potential"), ("flow", "optical_flow")],
+        )
+
     def test_complete_declared_inventory_and_unit_defaults(self):
         """Preserve every source, parameter default and physical declaration."""
         catalog = json.loads((PACK / "catalog.json").read_text())
         models = catalog["models"]
-        self.assertEqual(len(models), 35)
+        self.assertEqual(len(models), 54)
         self.assertEqual(len(catalog["former_catalog_disposition"]), 26)
         self.assertEqual(
             {m["source"] for m in models},
@@ -70,7 +87,7 @@ class BaseModelsVa(unittest.TestCase):
     def test_optical_catalog_and_examples_use_one_reference_array(self):
         """Keep the shared default and one real array across all optical sources."""
         sources = list((SOURCES / "photonics").rglob("*.va"))
-        self.assertEqual(len(sources), 32)
+        self.assertEqual(len(sources), 51)
         for path in sources:
             with self.subTest(source=path.relative_to(SOURCES)):
                 source = path.read_text()
@@ -88,6 +105,48 @@ class BaseModelsVa(unittest.TestCase):
                     source, r"parameter real (?:r0|reference_(?:p\d+|[pqrs]))\b"
                 )
                 self.assertNotRegex(source, r"port_references\[\d+\].*from ")
+
+    def test_sax_ports_use_shared_power_wave_equations(self):
+        """Keep generated SAX terminals and sparse rows aligned with the catalog."""
+        catalog = json.loads((PACK / "catalog.json").read_text())
+        sax_models = [m for m in catalog["models"] if m["id"].startswith("sax_")]
+        self.assertEqual(len(sax_models), 19)
+        for model in sax_models:
+            with self.subTest(model=model["id"]):
+                source = (SOURCES / model["source"]).read_text()
+                self.assertIn('`include "optical_waves.vams"', source)
+                self.assertIn("`SROW_TERM(", source)
+                self.assertEqual(source.count("`WAVE_QUAD("), len(model["ports"]))
+                self.assertEqual(source.count("`READ_WAVE("), len(model["ports"]) // 2)
+                module = re.search(r"module \w+\(([^)]+)\);", source)
+                self.assertIsNotNone(module)
+                self.assertEqual(
+                    [port.strip() for port in module.group(1).split(",")],
+                    model["ports"],
+                )
+
+    def test_sax_generated_sources_and_catalog_are_current(self):
+        """Regeneration must reproduce every committed SAX source and catalog entry."""
+        with tempfile.TemporaryDirectory() as directory:
+            generated = Path(directory)
+            generated_catalog = generated / "catalog.json"
+            generated_catalog.write_bytes((PACK / "catalog.json").read_bytes())
+            generated_sources = generated / "photonics"
+            generated_sources.mkdir()
+            with (
+                mock.patch.object(generator, "CATALOG", generated_catalog),
+                mock.patch.object(generator, "SOURCES", generated_sources),
+            ):
+                generator.main()
+            self.assertEqual(
+                generated_catalog.read_bytes(), (PACK / "catalog.json").read_bytes()
+            )
+            for name in generator.MODELS:
+                with self.subTest(model=name):
+                    self.assertEqual(
+                        (generated_sources / f"sax_{name}.va").read_bytes(),
+                        (SOURCES / "photonics" / f"sax_{name}.va").read_bytes(),
+                    )
 
     @unittest.skipIf(os.name == "nt", "fixture executable uses a POSIX shebang")
     def test_browser_linker_keeps_its_dispatch_name(self):
@@ -118,7 +177,7 @@ class BaseModelsVa(unittest.TestCase):
                 compiler_runtime_provenance='{"runtime":"sha256"}',
             )
             data = json.loads(manifest.read_text())
-            self.assertEqual(len(data["artifacts"]), 35)
+            self.assertEqual(len(data["artifacts"]), 54)
             self.assertEqual(
                 {artifact["abi"] for artifact in data["artifacts"]},
                 {"osdi-0.5"},

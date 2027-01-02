@@ -46,7 +46,7 @@ if find_spec("gpdk_py_models") is not None and not _missing_model_modules():
     # Importing it declares the models, which is how ``gf.models()`` finds them.
     from gpdk.models import declarations as _model_declarations  # noqa: F401
 
-__version__ = "0.0.4"
+__version__ = "0.0.5"
 
 # Every cell of ``gpdk.cells`` and, apart, those of ``gpdk.cells.containers`` (which are
 # among the first too), by leaf name.

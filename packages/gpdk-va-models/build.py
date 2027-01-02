@@ -25,7 +25,12 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def validate_artifact(path: Path, descriptor: str, terminals: int) -> None:
+def validate_artifact(
+    path: Path,
+    descriptor: str,
+    terminals: int,
+    optical_references: list[str] | None = None,
+) -> None:
     """Inspect trusted compiler output only, after checking the ABI version."""
     library = ctypes.CDLL(str(path.resolve()))
     version = tuple(
@@ -40,16 +45,94 @@ def validate_artifact(path: Path, descriptor: str, terminals: int) -> None:
     if ctypes.c_uint32.in_dll(library, "OSDI_NUM_DESCRIPTORS").value != 1:
         raise ValueError(f"{path}: expected one independently compiled descriptor")
 
+    class Parameter(ctypes.Structure):
+        _fields_ = [
+            ("names", ctypes.POINTER(ctypes.c_char_p)),
+            ("aliases", ctypes.c_uint32),
+            ("description", ctypes.c_char_p),
+            ("units", ctypes.c_char_p),
+            ("flags", ctypes.c_uint32),
+            ("length", ctypes.c_uint32),
+        ]
+
     class Prefix(ctypes.Structure):
         _fields_ = [
             ("name", ctypes.c_char_p),
             ("nodes", ctypes.c_uint32),
             ("terminals", ctypes.c_uint32),
+            ("node_ptr", ctypes.c_void_p),
+            ("jacobian_entries", ctypes.c_uint32),
+            ("jacobian_ptr", ctypes.c_void_p),
+            ("collapsible", ctypes.c_uint32),
+            ("collapsible_ptr", ctypes.c_void_p),
+            ("collapsed_offset", ctypes.c_uint32),
+            ("noise_ptr", ctypes.c_void_p),
+            ("noise_sources", ctypes.c_uint32),
+            ("parameters", ctypes.c_uint32),
+            ("instance_parameters", ctypes.c_uint32),
+            ("opvars", ctypes.c_uint32),
+            ("parameter_ptr", ctypes.POINTER(Parameter)),
         ]
 
     model = Prefix.in_dll(library, "OSDI_DESCRIPTORS")
     if model.name.decode() != descriptor or model.terminals != terminals:
         raise ValueError(f"{path}: descriptor or port count mismatch")
+    if optical_references is None:
+        return
+
+    class Nature(ctypes.Structure):
+        _fields_ = [("name", ctypes.c_char_p)] + [
+            (name, ctypes.c_uint32)
+            for name in ("parent", "ddt", "idt", "attr_start", "num_attr")
+        ]
+
+    class Discipline(ctypes.Structure):
+        _fields_ = [("name", ctypes.c_char_p)] + [
+            (name, ctypes.c_uint32)
+            for name in (
+                "flow",
+                "potential",
+                "domain",
+                "attr_start",
+                "num_flow_attr",
+                "num_potential_attr",
+                "num_user_attr",
+            )
+        ]
+
+    nature_count = ctypes.c_uint32.in_dll(library, "OSDI_NATURES_LEN").value
+    discipline_count = ctypes.c_uint32.in_dll(library, "OSDI_DISCIPLINES_LEN").value
+    natures = (Nature * nature_count).in_dll(library, "OSDI_NATURES")
+    disciplines = (Discipline * discipline_count).in_dll(library, "OSDI_DISCIPLINES")
+    optical = [d for d in disciplines if d.name == b"optical"]
+
+    def base_name(index: int) -> bytes:
+        while natures[index].parent != 0xFFFFFFFF:
+            index = natures[index].parent
+        return natures[index].name
+
+    if len(optical) != 1 or (
+        base_name(optical[0].potential) != b"optical_potential"
+        or base_name(optical[0].flow) != b"optical_flow"
+    ):
+        raise ValueError(f"{path}: compiled optical base natures differ from source")
+    references = [
+        model.parameter_ptr[i]
+        for i in range(model.parameters)
+        if model.parameter_ptr[i].names[0] == b"port_references"
+    ]
+    if (
+        len(references) != 1
+        or references[0].length != len(optical_references)
+        or references[0].flags & 3 != 0  # OSDI parameter type: real
+    ):
+        raise ValueError(
+            f"{path}: compiled optical reference array differs from catalog"
+        )
+    if optical_references != [
+        f"port_references[{i}]" for i in range(references[0].length)
+    ]:
+        raise ValueError(f"{path}: optical reference slot order differs from catalog")
 
 
 def native_target() -> str:
@@ -172,6 +255,14 @@ def build(
                         model["descriptor"],
                         "--terminals",
                         str(len(model["ports"])),
+                        *(
+                            [
+                                "--optical-references",
+                                json.dumps(model["optical_port_references"]),
+                            ]
+                            if "optical_port_references" in model
+                            else []
+                        ),
                     ],
                     check=True,
                     env=env,
@@ -264,6 +355,7 @@ def main() -> None:
     parser.add_argument("--inspect", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--descriptor", help=argparse.SUPPRESS)
     parser.add_argument("--terminals", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--optical-references", help=argparse.SUPPRESS)
     parser.add_argument(
         "--openvaf",
         type=Path,
@@ -285,7 +377,12 @@ def main() -> None:
     )
     args = parser.parse_args()
     if args.inspect:
-        validate_artifact(args.inspect, args.descriptor, args.terminals)
+        validate_artifact(
+            args.inspect,
+            args.descriptor,
+            args.terminals,
+            json.loads(args.optical_references) if args.optical_references else None,
+        )
         return
     if args.openvaf is None or args.output is None:
         parser.error("--openvaf and --output are required")
